@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MoviesHub APK - Layout Preview</title>
+  <style>
+    :root {
+      --bg: #0f141a;
+      --surface: #18202a;
+      --surface-2: #222d3b;
+      --text: #f3f6f9;
+      --muted: #9aa7b8;
+      --accent: #00b894; /* Castle se alag colour palette */
+      --accent-2: #0984e3;
+      --border: #2c394a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 76px; }
+    .topbar { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--border); padding: 10px 12px; display: flex; gap: 8px; align-items: center; }
+    .search { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 9px 14px; color: var(--text); font-size: 14px; }
+    .pill-btn { background: var(--accent); color: #06211b; border: none; border-radius: 999px; padding: 8px 12px; font-weight: 700; font-size: 12px; cursor: pointer; }
+    .subtabs { display: flex; gap: 16px; padding: 10px 14px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+    .subtab { color: var(--muted); font-weight: 600; font-size: 14px; cursor: pointer; white-space: nowrap; }
+    .subtab.active { color: var(--accent); border-bottom: 2px solid var(--accent); padding-bottom: 4px; }
+    .section { padding: 12px 14px; }
+    .section-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .hero { background: linear-gradient(135deg, var(--surface-2), var(--surface)); border: 1px solid var(--border); border-radius: 14px; padding: 18px; text-align: center; }
+    .hero h2 { font-size: 20px; letter-spacing: 1px; }
+    .hero p { color: var(--muted); font-size: 13px; margin: 6px 0 12px; }
+    .banner { background: linear-gradient(90deg, var(--accent-2), var(--accent)); color: #fff; border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; }
+    .h-scroll { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+    .lang-card { min-width: 126px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 12px; }
+    .lang-card strong { display: block; font-size: 15px; }
+    .lang-card span { color: var(--muted); font-size: 12px; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .chip { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 999px; padding: 6px 12px; font-size: 12px; cursor: pointer; }
+    .chip.active { background: var(--accent); color: #06211b; border-color: var(--accent); font-weight: 700; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .thumb { height: 128px; background: var(--surface-2); position: relative; padding: 6px; display: flex; flex-direction: column; justify-content: space-between; }
+    .tag { align-self: flex-start; background: rgba(0,0,0,0.65); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
+    .timer { background: var(--accent-2); color: #fff; font-size: 10px; padding: 3px 6px; border-radius: 4px; font-weight: 700; }
+    .card-body { padding: 8px; font-size: 11px; color: var(--muted); }
+    .tv-split { display: grid; grid-template-columns: 115px 1fr; gap: 10px; }
+    .rail { background: var(--surface); border-radius: 10px; padding: 6px; display: flex; flex-direction: column; gap: 4px; }
+    .rail div { padding: 8px; border-radius: 8px; font-size: 12px; color: var(--muted); }
+    .rail div.active { background: var(--surface-2); color: var(--accent); font-weight: 700; }
+    .channel-list { display: flex; flex-direction: column; gap: 8px; }
+    .channel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 13px; display: flex; justify-content: space-between; }
+    .vip-box { background: linear-gradient(135deg, #1b3b36, var(--surface)); border: 1px solid var(--accent); border-radius: 14px; padding: 16px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .ad-strip { background: #2d2614; border: 1px dashed #e1b12c; color: #ffeaa7; padding: 10px; border-radius: 10px; font-size: 12px; text-align: center; margin-top: 10px; }
+    .hidden { display: none; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 4px; }
+    .nav-item { text-align: center; font-size: 11px; color: var(--muted); cursor: pointer; }
+    .nav-item.active { color: var(--accent); font-weight: 700; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; width: 100%; max-width: 380px; }
+    .modal h3 { margin-bottom: 8px; }
+    .modal p { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <input id="searchInput" class="search" placeholder="Search MoviesHub categories..." />
+    <button class="pill-btn" onclick="openModal('update')">APK v1.1</button>
+  </div>
+
+  <!-- TAB 1: HOME -->
+  <div id="tab-home">
+    <div class="subtabs">
+      <div class="subtab active" onclick="setSubtab(this)">Home</div>
+      <div class="subtab" onclick="setSubtab(this)">Shows</div>
+      <div class="subtab" onclick="setSubtab(this)">Movie</div>
+      <div class="subtab" onclick="setSubtab(this)">Anime</div>
+    </div>
+
+    <div class="section">
+      <div class="hero">
+        <h2>MOVIESHUB</h2>
+        <p>Castle-style interface • Custom colour • 72h Early Access</p>
+        <button class="pill-btn" onclick="handlePlay()">▶ PLAY</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="banner">
+        <span>Friday Early Access: 72h VIP Window</span>
+        <button class="pill-btn" onclick="switchTab('me')">₹100/mo</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span>Explore In Your Language</span><span>›</span></div>
+      <div class="h-scroll" id="langCards"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span>Category Feed (No Title Mode)</span><span id="vipBadge">FREE + ADS</span></div>
+      <div class="grid-3" id="homeGrid"></div>
+      <div id="adBanner" class="ad-strip">Ad Slot (Free User Only) — Upgrade to ₹100/month VIP to hide ads</div>
+    </div>
+  </div>
+
+  <!-- TAB 2: FIND -->
+  <div id="tab-find" class="hidden">
+    <div class="section">
+      <div class="section-title"><span>Filter By Category</span></div>
+      <div class="chips" id="langChips"></div>
+      <div class="chips">
+        <div class="chip active" onclick="toggleChip(this)">All Type</div>
+        <div class="chip" onclick="toggleChip(this)">Movies</div>
+        <div class="chip" onclick="toggleChip(this)">TV Shows</div>
+        <div class="chip" onclick="toggleChip(this)">Anime</div>
+      </div>
+      <div class="grid-3" id="findGrid"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: TV -->
+  <div id="tab-tv" class="hidden">
+    <div class="section">
+      <div class="hero" style="margin-bottom:12px;">
+        <p style="margin:0;">Live Channel Preview Box</p>
+      </div>
+      <div class="tv-split">
+        <div class="rail">
+          <div class="active">All (335)</div>
+          <div>Live Cricket</div>
+          <div>Sports</div>
+          <div>News</div>
+          <div>Movies</div>
+          <div>Music</div>
+        </div>
+        <div class="channel-list">
+          <div class="channel"><span>Channel Category 01</span><span>LIVE</span></div>
+          <div class="channel"><span>Channel Category 02</span><span>HD</span></div>
+          <div class="channel"><span>Channel Category 03</span><span>LIVE</span></div>
+          <div class="channel"><span>Channel Category 04</span><span>HD</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: DOWNLOAD -->
+  <div id="tab-download" class="hidden">
+    <div class="subtabs">
+      <div class="subtab active">Download</div>
+      <div class="subtab">Data-free sharing</div>
+    </div>
+    <div class="section">
+      <div class="hero">
+        <h2>Offline Queue</h2>
+        <p>VIP users: unlimited downloads • Free users: ad unlock after 72h</p>
+        <button class="pill-btn" onclick="openModal('apk')">Download MoviesHub APK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: ME -->
+  <div id="tab-me" class="hidden">
+    <div class="section">
+      <div class="vip-box">
+        <div class="row-between">
+          <div>
+            <h3>MoviesHub VIP</h3>
+            <p style="color:var(--muted);font-size:13px;">₹100 / month • Ad-Free • 72h Early Access • HD</p>
+          </div>
+          <button class="pill-btn" id="vipToggleBtn" onclick="toggleVip()">Activate VIP</button>
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span>Watch History & Watchlist</span></div>
+      <div class="grid-3" id="meGrid"></div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="switchTab('home', this)">Home</div>
+    <div class="nav-item" onclick="switchTab('find', this)">Find</div>
+    <div class="nav-item" onclick="switchTab('tv', this)">TV</div>
+    <div class="nav-item" onclick="switchTab('download', this)">Download</div>
+    <div class="nav-item" onclick="switchTab('me', this)">Me</div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modalBg" class="modal-bg" onclick="closeModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <h3 id="modalTitle"></h3>
+      <p id="modalBody"></p>
+      <button class="pill-btn" onclick="closeModal()">OK</button>
+    </div>
+  </div>
+
+  <script>
+    const languages = ["Hindi", "Tamil", "Kannada", "English", "Marathi", "Gujarati", "Hindi Dubbed"];
+    const unlockAt = Date.now() + 72 * 3600 * 1000;
+    let isVip = false;
+    let selectedLang = "All";
+
+    const langCards = document.getElementById("langCards");
+    const langChips = document.getElementById("langChips");
+    const allChip = document.createElement("div");
+    allChip.className = "chip active";
+    allChip.textContent = "All";
+    allChip.onclick = () => selectLang("All", allChip);
+    langChips.appendChild(allChip);
+
+    languages.forEach(lang => {
+      const c = document.createElement("div");
+      c.className = "lang-card";
+      c.innerHTML = `<strong>${lang}</strong><span>Category ›</span>`;
+      c.onclick = () => { switchTab("find"); selectLang(lang); };
+      langCards.appendChild(c);
+
+      const chip = document.createElement("div");
+      chip.className = "chip";
+      chip.textContent = lang;
+      chip.onclick = () => selectLang(lang, chip);
+      langChips.appendChild(chip);
+    });
+
+    function selectLang(lang, el) {
+      selectedLang = lang;
+      document.querySelectorAll("#langChips .chip").forEach(x => x.classList.remove("active"));
+      if (el) el.classList.add("active");
+      renderGrids();
+    }
+
+    function formatCountdown() {
+      const diff = Math.max(0, unlockAt - Date.now());
+      const h = String(Math.floor(diff / 3600000)).padStart(2, "0");
+      const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+      const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
+
+    function renderGrids() {
+      const cd = formatCountdown();
+      const items = languages
+        .filter(l => selectedLang === "All" || l === selectedLang)
+        .map((l, i) => `
+          <div class="card" onclick="handlePlay('${l}')">
+            <div class="thumb">
+              <span class="tag">${l.toUpperCase()}</span>
+              <span class="timer">${isVip ? "VIP UNLOCKED" : "FREE IN " + cd}</span>
+            </div>
+            <div class="card-body">Slot #${i + 1} • ${isVip ? "No Ads" : "Ads"}</div>
+          </div>
+        `).join("");
+      document.getElementById("homeGrid").innerHTML = items;
+      document.getElementById("findGrid").innerHTML = items;
+      document.getElementById("meGrid").innerHTML = items.slice(0, 3);
+      document.getElementById("adBanner").classList.toggle("hidden", isVip);
+      document.getElementById("vipBadge").textContent = isVip ? "VIP ₹100 • AD-FREE" : "FREE + ADS";
+      document.getElementById("vipToggleBtn").textContent = isVip ? "VIP Active" : "Activate VIP";
+    }
+
+    function toggleVip() { isVip = !isVip; renderGrids(); }
+    function switchTab(name, el) {
+      ["home", "find", "tv", "download", "me"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
+      });
+      if (el) {
+        document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+        el.classList.add("active");
+      }
+    }
+    function setSubtab(el) {
+      el.parentElement.querySelectorAll(".subtab").forEach(s => s.classList.remove("active"));
+      el.classList.add("active");
+    }
+    function toggleChip(el) {
+      el.parentElement.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      el.classList.add("active");
+    }
+    function handlePlay(cat = "Feed") {
+      if (isVip) openModal("Playing Ad-Free", `${cat} category unlocked immediately with ₹100/month VIP.`);
+      else openModal("72-Hour Early Access", `Free users wait ${formatCountdown()} (with ads). Activate ₹100/month VIP in Me tab for instant access.`);
+    }
+    function openModal(type) {
+      const mTitle = document.getElementById("modalTitle");
+      const mBody = document.getElementById("modalBody");
+      if (type === "update") {
+        mTitle.textContent = "MoviesHub APK Update (v1.1)";
+        mBody.textContent = "New version available from your host link. Users can download & install directly without Play Store.";
+      } else if (type === "apk") {
+        mTitle.textContent = "Direct APK Download";
+        mBody.textContent = "Point this button to your hosted MoviesHub.apk URL and show Unknown Sources install steps.";
+      } else {
+        mTitle.textContent = arguments[0];
+        mBody.textContent = arguments[1];
+      }
+      document.getElementById("modalBg").style.display = "flex";
+    }
+    function closeModal(e) {
+      if (!e || e.target.id === "modalBg" || e.target.tagName === "BUTTON") {
+        document.getElementById("modalBg").style.display = "none";
+      }
+    }
+
+    renderGrids();
+    setInterval(renderGrids, 1000);
+  </script>
+</body>
+</html>
