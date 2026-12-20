@@ -467,7 +467,7 @@ if (localStorage.getItem("movieshub_vip_status") === "pending" && pUtr)
 
   status.style.color = '#15803d';
   status.innerHTML =
-    'VIP Pending (' + utr + ')<br>' +
+    VIP Pending (' + utr.slice(-4) + ')<br>' +
     '<a href="' + waLink + '" target="_blank" style="display:inline-block;margin-top:6px;background:#16a34a;color:#fff;padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:700;">WhatsApp par UTR Bhejein</a>';
 }
 
