@@ -445,17 +445,30 @@
     document.getElementById('vipModal').style.display = 'none';
   }
   function submitUtr() {
-    const utr = document.getElementById('utrInput').value.trim();
-    const status = document.getElementById('utrStatus');
-    if (utr.length < 8) {
-      status.style.color = '#dc2626';
-      status.textContent = 'Sahi 12-digit UTR / Reference number dalein.';
-      return;
-    }
-    localStorage.setItem('movieshub_pending_utr', utr);
-    status.style.color = '#15803d';
-    status.textContent = 'UTR (' + utr + ') submit ho gaya! Verification ke baad VIP active hoga.';
+  const utr = document.getElementById('utrInput').value.trim();
+  const status = document.getElementById('utrStatus');
+
+  if (!/^\d{12}$/.test(utr)) {
+    status.style.color = '#dc2626';
+    status.textContent = '12-digit number UTR dalein.';
+    return;
   }
+
+  const line = document.getElementById('selectedLineLabel').textContent;
+  localStorage.setItem('movieshub_pending_utr', utr);
+  localStorage.setItem('movieshub_vip_status', 'pending');
+
+  const msg = encodeURIComponent(
+    'MoviesHub VIP\nAmount: ₹100\nLine: ' + line + '\nUTR: ' + utr
+  );
+  const waLink = 'https://wa.me/916355435023?text=' + msg;
+
+  status.style.color = '#15803d';
+  status.innerHTML =
+    'VIP Pending (' + utr + ')<br>' +
+    '<a href="' + waLink + '" target="_blank" style="display:inline-block;margin-top:6px;background:#16a34a;color:#fff;padding:6px 12px;border-radius:8px;text-decoration:none;font-weight:700;">WhatsApp par UTR Bhejein</a>';
+}
+
 </script>
 <!-- ===== END MOVIESHUB CASTLE-STYLE CHECKOUT MODAL ===== -->
 
