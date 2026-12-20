@@ -258,7 +258,9 @@
       document.getElementById("vipBadge").textContent = isVip ? "VIP ₹100 • AD-FREE" : "FREE + ADS";
       document.getElementById("vipToggleBtn").textContent = isVip ? "VIP Active" : "Activate VIP";
     }
-
+     const pUtr = localStorage.getItem("movieshub_pending_utr");
+if (localStorage.getItem("movieshub_vip_status") === "pending" && pUtr)
+  document.getElementById("vipBadge").textContent = "VIP Pending (" + pUtr.slice(-4) + ")";
     function toggleVip() { isVip = !isVip; renderGrids(); }
     function switchTab(name, el) {
       ["home", "find", "tv", "download", "me"].forEach(t => {
