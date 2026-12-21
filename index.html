@@ -611,6 +611,7 @@
         rating: document.getElementById("upRating").value.trim(),
         language: document.getElementById("upLang").value.trim()
       });
+      window.catalog = catalog;
       localStorage.setItem(KEYS.catalog, JSON.stringify(catalog));
       ["upTitle","upGenre","upReleaseDate","upPoster","upStream","upQuality","upRating","upLang"].forEach(id => document.getElementById(id).value = "");
       syncCatalogJsonBox(); renderAll(); toast("Slot added");
@@ -624,7 +625,7 @@
       document.getElementById("catalogJsonOut").value = JSON.stringify(payload, null, 2);
     }
     function copyCatalogJson() { syncCatalogJsonBox(); navigator.clipboard?.writeText(document.getElementById("catalogJsonOut").value).catch(()=>{}); toast("catalog.json copied"); }
-    function clearCatalog() { catalog = []; localStorage.removeItem(KEYS.catalog); renderAll(); toast("Reset to empty slots"); }
+    function clearCatalog() { catalog = []; window.catalog = catalog; localStorage.removeItem(KEYS.catalog); renderAll(); toast("Reset to empty slots"); }
     function toggleCardTags() { showTags = !showTags; localStorage.setItem(KEYS.tags, String(showTags)); document.getElementById("tagToggleState").textContent = showTags ? "ON" : "OFF"; renderAll(); }
     function openSettingsModal() {
       document.getElementById("tagToggleState").textContent = showTags ? "ON" : "OFF";
@@ -637,7 +638,7 @@
       const hist = getArr(KEYS.hist).filter(x => x !== item.title); hist.unshift(item.title); setArr(KEYS.hist, hist.slice(0,8));
       renderMe();
       if (item.url) window.open(item.url, "_blank", "noopener");
-      else toast(item.title);
+      else toast(item.title + (item.url ? "" : " — Stream URL khali hai"));
     }
     function clearHistory() { localStorage.removeItem(KEYS.hist); renderMe(); }
     function renderMe() {
@@ -658,6 +659,11 @@
     function shareAppLink() { navigator.clipboard?.writeText(location.href).catch(()=>{}); toast("Link copied"); }
     function renderAll() { renderHome(); renderFind(); renderTvChannels(); renderMe(); }
 
+    /* Global exposure for catalog-auto.js (Bug #1 Fix) */
+    window.catalog = catalog;
+    window.KEYS = KEYS;
+    window.renderAll = renderAll;
+
     setInterval(() => {
       const rem = Math.max(0, Math.floor((offerEnd - Date.now()) / 1000));
       document.getElementById("offerTimer").textContent = `${String(Math.floor(rem/60)).padStart(2,"0")}:${String(rem%60).padStart(2,"0")}`;
@@ -666,5 +672,6 @@
     document.getElementById("installedVerText").textContent = INSTALLED_VER;
     renderAll(); checkAppUpdate(); startSplash();
   </script>
+  <script src="./catalog-auto.js"></script>
 </body>
 </html>
