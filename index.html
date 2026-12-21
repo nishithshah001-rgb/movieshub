@@ -92,5 +92,407 @@
   <div id="tab-home">
     <div class="subtabs">
       <div class="subtab active" onclick="setSubtab(this)">Home</div>
-      <div class="subtab"
-        
+      <div class="subtab" onclick="setSubtab(this)">Shows</div>
+      <div class="subtab" onclick="setSubtab(this)">Movie</div>
+      <div class="subtab" onclick="setSubtab(this)">Anime</div>
+    </div>
+
+    <div class="section">
+      <div class="hero">
+        <h2>MOVIESHUB</h2>
+        <p>Castle-style interface • Custom colour • 72h Early Access</p>
+        <button class="pill-btn" onclick="openInfoModal('Playing', 'MoviesHub category stream ready.')">▶ PLAY</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="banner">
+        <span>Friday Early Access: 72h VIP Window</span>
+        <button class="pill-btn" onclick="openVipModal()">₹100/mo</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span>Explore In Your Language</span><span>›</span></div>
+      <div class="h-scroll" id="langCards"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <span>Category Feed (No Title Mode)</span>
+        <span id="vipBadge" style="font-size:12px;color:var(--accent);">FREE + ADS</span>
+      </div>
+      <div class="grid-3" id="homeGrid"></div>
+      <div id="adBanner" class="ad-strip">Ad Slot • Upgrade to VIP ₹100 for Ad-Free</div>
+    </div>
+  </div>
+
+  <!-- TAB 2: FIND -->
+  <div id="tab-find" class="hidden">
+    <div class="section">
+      <div class="section-title"><span>Filter By Category</span></div>
+      <div class="chips" id="langChips"></div>
+      <div class="grid-3" id="findGrid"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: TV -->
+  <div id="tab-tv" class="hidden">
+    <div class="section">
+      <div class="hero" style="margin-bottom:12px;">
+        <p style="margin:0;">Live Channel Preview Box</p>
+      </div>
+      <div class="tv-split">
+        <div class="rail">
+          <div class="active">All (335)</div>
+          <div>Live Cricket</div>
+          <div>Sports</div>
+          <div>News</div>
+          <div>Movies</div>
+        </div>
+        <div class="channel-list">
+          <div class="channel"><span>Channel Category 01</span><span>LIVE</span></div>
+          <div class="channel"><span>Channel Category 02</span><span>HD</span></div>
+          <div class="channel"><span>Channel Category 03</span><span>LIVE</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: DOWNLOAD -->
+  <div id="tab-download" class="hidden">
+    <div class="section">
+      <div class="hero">
+        <h2>Offline Queue</h2>
+        <p>VIP users: instant access • Free users: 72h wait</p>
+        <button class="pill-btn" onclick="openVipModal()">Unlock with VIP ₹100</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: ME (VIP UNLOCK CODE YAHAN HAI) -->
+  <div id="tab-me" class="hidden">
+    <div class="section">
+      <div class="vip-box">
+        <div class="row-between">
+          <div>
+            <h3>MoviesHub VIP</h3>
+            <p id="meVipText" style="color:var(--muted);font-size:13px;">Free mode • ₹100/mo Ad-Free</p>
+          </div>
+          <button class="pill-btn" onclick="openVipModal()">Buy VIP</button>
+        </div>
+
+        <div class="code-box">
+          <input id="vipCodeInput" class="code-input" type="text" placeholder="VIP Unlock Code dalein" />
+          <button class="pill-btn" onclick="unlockVipWithCode()">Unlock</button>
+        </div>
+        <div id="vipCodeMsg" style="margin-top:6px;font-size:12px;color:var(--muted);"></div>
+
+        <div style="margin-top:10px;display:flex;gap:8px;">
+          <button class="pill-btn secondary" onclick="resetVipStatus()">Reset / Clear Status</button>
+        </div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span>Watch History & Watchlist</span></div>
+      <div class="grid-3" id="meGrid"></div>
+    </div>
+  </div>
+
+  <button id="fabVip" class="fab-vip" onclick="openVipModal()">★ Buy VIP ₹100</button>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="switchTab('home', this)">Home</div>
+    <div class="nav-item" onclick="switchTab('find', this)">Find</div>
+    <div class="nav-item" onclick="switchTab('tv', this)">TV</div>
+    <div class="nav-item" onclick="switchTab('download', this)">Download</div>
+    <div class="nav-item" onclick="switchTab('me', this)">Me</div>
+  </div>
+
+  <!-- VIP CHECKOUT MODAL -->
+  <div id="vipModalBg" class="modal-bg" onclick="closeVipModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div id="vipStepLines">
+        <div class="modal-head">
+          <strong>Select Payment Line</strong>
+          <button class="close-btn" onclick="closeVipModal()">✕</button>
+        </div>
+        <button class="line-btn" onclick="selectPayLine('line01')">line01 — UPI Fast Pay (₹100)</button>
+        <button class="line-btn" onclick="selectPayLine('line02')">line02 — UPI Backup (₹100)</button>
+        <button class="line-btn" onclick="selectPayLine('GPay')">GPay Direct (₹100)</button>
+      </div>
+
+      <div id="vipStepPay" class="hidden">
+        <div class="modal-head">
+          <button class="pill-btn secondary" style="padding:5px 10px;" onclick="showLinesStep()">‹ Lines</button>
+          <span style="color:#0284c7;font-size:12px;font-weight:800;">SECURE PAY</span>
+          <button class="close-btn" onclick="closeVipModal()">✕</button>
+        </div>
+
+        <div class="amount-box">
+          <div style="font-size:12px;color:#64748b;">PAYING AMOUNT</div>
+          <h2>₹100.0</h2>
+          <span class="verified-pill" id="selectedLineBadge">Verified Merchant • line01</span>
+        </div>
+
+        <div class="pay-tabs">
+          <div id="tabPayApp" class="pay-tab active" onclick="setPayMode('app')">Pay with App</div>
+          <div id="tabPayQr" class="pay-tab" onclick="setPayMode('qr')">Show QR Code</div>
+        </div>
+
+        <div id="payAppView">
+          <a id="linkPhonePe" class="upi-row" href="#">PhonePe <span>Pay Now</span></a>
+          <a id="linkPaytm" class="upi-row" href="#">Paytm <span>Pay Now</span></a>
+          <a id="linkGpay" class="upi-row" href="#">Google Pay <span>Pay Now</span></a>
+          <a id="linkOther" class="upi-row" href="#">Other UPI Apps <span>›</span></a>
+        </div>
+
+        <div id="payQrView" class="qr-wrap hidden">
+          <img id="qrImg" alt="UPI QR" style="width:190px;height:190px;" />
+          <div style="font-size:12px;color:#475569;margin-top:6px;">UPI ID: <strong id="upiIdText"></strong></div>
+        </div>
+
+        <div class="note-box">
+          • Do not pay twice for same order.<br/>
+          • Pay ₹100 and submit your 12-digit UTR below.
+        </div>
+
+        <input id="utrInput" class="utr-input" type="text" placeholder="Enter 12-digit UTR number" maxlength="20" />
+        <button class="submit-btn" onclick="submitUtr()">Submit UTR for VIP</button>
+
+        <div id="utrStatus" style="text-align:center;margin-top:10px;font-size:13px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INFO MODAL -->
+  <div id="infoModalBg" class="modal-bg" onclick="closeInfoModal(event)">
+    <div class="modal modal-dark" onclick="event.stopPropagation()">
+      <h3 id="infoTitle" style="margin-bottom:8px;"></h3>
+      <p id="infoBody" style="color:var(--muted);font-size:13px;margin-bottom:14px;"></p>
+      <button class="pill-btn" onclick="closeInfoModal()">OK</button>
+    </div>
+  </div>
+
+  <script>
+    const UPI_ID = "Nis1234567890@ybl";
+    const WA_NUMBER = "916355435023";
+    const VALID_CODES = ["VIP100", "MHVIP100"];
+
+    const languages = ["Hindi", "Tamil", "Kannada", "English", "Marathi", "Gujarati", "Hindi Dubbed"];
+    const unlockAt = Date.now() + 72 * 3600 * 1000;
+    let selectedLang = "All";
+    let currentLine = "line01";
+
+    let isVip = localStorage.getItem("movieshub_vip_unlocked") === "true";
+
+    function formatRemaining(ms) {
+      const diff = Math.max(0, ms);
+      const h = String(Math.floor(diff / 3600000)).padStart(2, "0");
+      const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+      const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
+
+    const langCards = document.getElementById("langCards");
+    const langChips = document.getElementById("langChips");
+    const allChip = document.createElement("div");
+    allChip.className = "chip active";
+    allChip.textContent = "All";
+    allChip.onclick = () => selectLang("All", allChip);
+    langChips.appendChild(allChip);
+
+    languages.forEach(lang => {
+      const c = document.createElement("div");
+      c.className = "lang-card";
+      c.innerHTML = `<strong>${lang}</strong><span>Category ›</span>`;
+      c.onclick = () => { switchTab("find"); selectLang(lang); };
+      langCards.appendChild(c);
+
+      const chip = document.createElement("div");
+      chip.className = "chip";
+      chip.textContent = lang;
+      chip.onclick = () => selectLang(lang, chip);
+      langChips.appendChild(chip);
+    });
+
+    function selectLang(lang, el) {
+      selectedLang = lang;
+      document.querySelectorAll("#langChips .chip").forEach(x => x.classList.remove("active"));
+      if (el) el.classList.add("active");
+      renderGrids();
+    }
+
+    function applyStatusUI() {
+      const pendingUtr = localStorage.getItem("movieshub_pending_utr") || "";
+      const badge = document.getElementById("vipBadge");
+      const meText = document.getElementById("meVipText");
+      const adBanner = document.getElementById("adBanner");
+      const fab = document.getElementById("fabVip");
+
+      if (isVip) {
+        badge.textContent = "VIP ₹100 • AD-FREE";
+        meText.textContent = "VIP Active • Ads band aur HD/Early Access unlocked";
+        adBanner.classList.add("hidden");
+        fab.classList.add("hidden");
+      } else if (pendingUtr) {
+        const last4 = pendingUtr.slice(-4);
+        badge.textContent = `VIP Pending (${last4})`;
+        meText.textContent = `VIP Pending (UTR ...${last4}) • Code milne par unlock karein`;
+        adBanner.classList.remove("hidden");
+        fab.classList.remove("hidden");
+      } else {
+        badge.textContent = "FREE + ADS";
+        meText.textContent = "Free mode • ₹100/mo Ad-Free";
+        adBanner.classList.remove("hidden");
+        fab.classList.remove("hidden");
+      }
+    }
+
+    function renderGrids() {
+      const query = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const cd = formatRemaining(unlockAt - Date.now());
+      const items = languages
+        .filter(l => (selectedLang === "All" || l === selectedLang) && (!query || l.toLowerCase().includes(query)))
+        .map((l, i) => `
+          <div class="card" onclick="openInfoModal('${l}', '${isVip ? "VIP Unlocked • Ad-Free" : "Free Slot • Buy VIP for Early Access"}')">
+            <div class="thumb">
+              <span class="tag">${l.toUpperCase()}</span>
+              <span class="timer">${isVip ? "VIP ACTIVE" : "FREE IN " + cd}</span>
+            </div>
+            <div class="card-body">Slot #${i + 1} • ${isVip ? "Ad-Free" : "Ads"}</div>
+          </div>
+        `).join("");
+
+      document.getElementById("homeGrid").innerHTML = items;
+      document.getElementById("findGrid").innerHTML = items;
+      document.getElementById("meGrid").innerHTML = items.slice(0, 3);
+      applyStatusUI();
+    }
+
+    function unlockVipWithCode() {
+      const code = (document.getElementById("vipCodeInput").value || "").trim().toUpperCase();
+      const msg = document.getElementById("vipCodeMsg");
+
+      if (VALID_CODES.includes(code)) {
+        isVip = true;
+        localStorage.setItem("movieshub_vip_unlocked", "true");
+        localStorage.setItem("movieshub_vip_status", "active");
+        msg.style.color = "#00b894";
+        msg.textContent = "VIP Unlock ho gaya! Ads band aur HD/Early Access active.";
+        renderGrids();
+      } else {
+        msg.style.color = "#ff7675";
+        msg.textContent = "Galat VIP code. WhatsApp par UTR bhej kar code lein.";
+      }
+    }
+
+    function resetVipStatus() {
+      isVip = false;
+      localStorage.removeItem("movieshub_vip_unlocked");
+      localStorage.removeItem("movieshub_vip_status");
+      localStorage.removeItem("movieshub_pending_utr");
+      document.getElementById("vipCodeMsg").textContent = "Status reset ho gaya.";
+      document.getElementById("utrStatus").innerHTML = "";
+      renderGrids();
+    }
+
+    function openVipModal() {
+      document.getElementById("vipModalBg").style.display = "flex";
+      const pendingUtr = localStorage.getItem("movieshub_pending_utr") || "";
+      if (pendingUtr) {
+        selectPayLine(currentLine);
+        document.getElementById("utrInput").value = pendingUtr;
+        showPendingUtrHtml(pendingUtr);
+      } else {
+        showLinesStep();
+      }
+    }
+
+    function closeVipModal(e) {
+      if (!e || e.target.id === "vipModalBg" || e.target.classList.contains("close-btn")) {
+        document.getElementById("vipModalBg").style.display = "none";
+      }
+    }
+
+    function showLinesStep() {
+      document.getElementById("vipStepLines").classList.remove("hidden");
+      document.getElementById("vipStepPay").classList.add("hidden");
+    }
+
+    function selectPayLine(line) {
+      currentLine = line;
+      document.getElementById("vipStepLines").classList.add("hidden");
+      document.getElementById("vipStepPay").classList.remove("hidden");
+      document.getElementById("selectedLineBadge").textContent = `Verified Merchant • ${line}`;
+
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=MoviesHub&am=100&cu=INR&tn=${encodeURIComponent("MoviesHub VIP " + line)}`;
+      document.getElementById("linkPhonePe").href = upiUrl;
+      document.getElementById("linkPaytm").href = upiUrl;
+      document.getElementById("linkGpay").href = upiUrl;
+      document.getElementById("linkOther").href = upiUrl;
+      document.getElementById("upiIdText").textContent = UPI_ID;
+      document.getElementById("qrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
+    }
+
+    function setPayMode(mode) {
+      document.getElementById("tabPayApp").classList.toggle("active", mode === "app");
+      document.getElementById("tabPayQr").classList.toggle("active", mode === "qr");
+      document.getElementById("payAppView").classList.toggle("hidden", mode !== "app");
+      document.getElementById("payQrView").classList.toggle("hidden", mode !== "qr");
+    }
+
+    function showPendingUtrHtml(utr) {
+      const last4 = utr.slice(-4);
+      const waText = encodeURIComponent(`MoviesHub VIP Payment\nAmount: ₹100\nLine: ${currentLine}\nUTR: ${utr}`);
+      document.getElementById("utrStatus").innerHTML = `
+        <div style="color:#065f46;font-weight:700;">VIP Pending (${last4})</div>
+        <a class="wa-btn" href="https://wa.me/${WA_NUMBER}?text=${waText}" target="_blank" rel="noopener">WhatsApp par UTR Bhejein</a>
+      `;
+    }
+
+    function submitUtr() {
+      const utr = (document.getElementById("utrInput").value || "").trim();
+      if (utr.length < 6) {
+        document.getElementById("utrStatus").innerHTML = `<span style="color:#dc2626;">Sahi UTR number dalein.</span>`;
+        return;
+      }
+      localStorage.setItem("movieshub_pending_utr", utr);
+      localStorage.setItem("movieshub_vip_status", "pending");
+      showPendingUtrHtml(utr);
+      renderGrids();
+    }
+
+    function switchTab(name, el) {
+      ["home", "find", "tv", "download", "me"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
+      });
+      if (el) {
+        document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+        el.classList.add("active");
+      }
+    }
+
+    function setSubtab(el) {
+      el.parentElement.querySelectorAll(".subtab").forEach(s => s.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    function openInfoModal(title, body) {
+      document.getElementById("infoTitle").textContent = title;
+      document.getElementById("infoBody").textContent = body;
+      document.getElementById("infoModalBg").style.display = "flex";
+    }
+
+    function closeInfoModal(e) {
+      if (!e || e.target.id === "infoModalBg" || e.target.tagName === "BUTTON") {
+        document.getElementById("infoModalBg").style.display = "none";
+      }
+    }
+
+    renderGrids();
+    setInterval(renderGrids, 1000);
+  </script>
+</body>
+</html>
