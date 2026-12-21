@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MoviesHub APK - VIP & Unlock Code</title>
+  <title>MoviesHub - VIP & Player</title>
   <style>
     :root {
       --bg: #0f141a;
@@ -59,8 +59,8 @@
     .fab-vip { position: fixed; bottom: 72px; right: 16px; background: linear-gradient(90deg,#00d084,#0099ff); color: #041016; border: none; border-radius: 999px; padding: 10px 16px; font-weight: 800; font-size: 13px; box-shadow: 0 4px 16px rgba(0,208,132,0.35); z-index: 40; cursor: pointer; }
 
     /* Modal Styles */
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
-    .modal { background: #f8fafc; color: #0f172a; border-radius: 18px; padding: 18px; width: 100%; max-width: 390px; max-height: 90vh; overflow-y: auto; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+    .modal { background: #f8fafc; color: #0f172a; border-radius: 18px; padding: 18px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; }
     .modal-dark { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .close-btn { background: transparent; border: none; font-size: 20px; cursor: pointer; color: inherit; }
@@ -81,6 +81,8 @@
     .code-box { margin-top: 12px; display: flex; gap: 8px; }
     .code-input { flex: 1; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 13px; }
     .history-empty { color: var(--muted); font-size: 13px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; }
+    .player-box { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; margin-bottom: 12px; }
+    .player-box iframe, .player-box video { width: 100%; height: 100%; border: 0; display: block; }
   </style>
 </head>
 <body>
@@ -101,8 +103,8 @@
     <div class="section">
       <div class="hero">
         <h2>MOVIESHUB</h2>
-        <p>Castle-style interface • Custom colour • 72h Early Access</p>
-        <button class="pill-btn" onclick="openSlot('Featured Stream', 'MoviesHub category stream ready.')">▶ PLAY</button>
+        <p>Free web app • Custom colour • 72h Early Access</p>
+        <button class="pill-btn" onclick="openSlot('Featured Stream', 'MoviesHub featured stream ready.')">▶ PLAY</button>
       </div>
     </div>
 
@@ -165,7 +167,7 @@
     <div class="section">
       <div class="hero">
         <h2>Offline Queue & APK v1.1</h2>
-        <p>APK v1.1 release jaldi upload hoga. Tab tak web app + VIP ₹100 full active hai.</p>
+        <p>Web app sabke liye free hai. APK v1.1 release aate hi yahin free download milega; VIP ₹100 sirf ad-free & early access ke liye optional hai.</p>
         <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
           <button class="pill-btn" onclick="openVipModal()">Unlock with VIP ₹100</button>
           <button class="pill-btn secondary" onclick="switchTab('me', document.querySelectorAll('.nav-item')[4])">Me Tab / Code</button>
@@ -272,12 +274,16 @@
     </div>
   </div>
 
-  <!-- INFO MODAL -->
+  <!-- INFO / PLAYER MODAL -->
   <div id="infoModalBg" class="modal-bg" onclick="closeInfoModal(event)">
     <div class="modal modal-dark" onclick="event.stopPropagation()">
-      <h3 id="infoTitle" style="margin-bottom:8px;"></h3>
+      <div class="modal-head">
+        <h3 id="infoTitle"></h3>
+        <button class="close-btn" onclick="closeInfoModal()">✕</button>
+      </div>
+      <div id="playerContainer" class="player-box hidden"></div>
       <p id="infoBody" style="color:var(--muted);font-size:13px;margin-bottom:14px;"></p>
-      <button class="pill-btn" onclick="closeInfoModal()">OK</button>
+      <button class="pill-btn" onclick="closeInfoModal()">Close</button>
     </div>
   </div>
 
@@ -286,6 +292,21 @@
     const WA_NUMBER = "916355435023";
     const VALID_CODES = ["VIP100", "MHVIP100"];
     const HISTORY_KEY = "movieshub_history";
+
+    // Apne allowed embed links (YouTube /embed/...) ya direct .mp4 links yahan dalein
+    const STREAMS = {
+      "Featured Stream": "",
+      "Hindi": "",
+      "Tamil": "",
+      "Kannada": "",
+      "English": "",
+      "Marathi": "",
+      "Gujarati": "",
+      "Hindi Dubbed": "",
+      "Channel Category 01": "",
+      "Channel Category 02": "",
+      "Channel Category 03": ""
+    };
 
     const languages = ["Hindi", "Tamil", "Kannada", "English", "Marathi", "Gujarati", "Hindi Dubbed"];
     const unlockAt = Date.now() + 72 * 3600 * 1000;
@@ -422,7 +443,22 @@
 
     function openSlot(title, body) {
       addHistory(title);
-      openInfoModal(title, body);
+      const url = (STREAMS[title] || "").trim();
+      const playerBox = document.getElementById("playerContainer");
+
+      if (url) {
+        playerBox.classList.remove("hidden");
+        if (url.toLowerCase().endsWith(".mp4") || url.toLowerCase().includes(".m3u8")) {
+          playerBox.innerHTML = `<video src="${url}" controls autoplay playsinline></video>`;
+        } else {
+          playerBox.innerHTML = `<iframe src="${url}" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+        }
+        openInfoModal(title, body);
+      } else {
+        playerBox.classList.add("hidden");
+        playerBox.innerHTML = "";
+        openInfoModal(title, `${body} (STREAMS["${title}"] mein apna allowed link dalein)`);
+      }
     }
 
     function unlockVipWithCode() {
@@ -549,8 +585,11 @@
     }
 
     function closeInfoModal(e) {
-      if (!e || e.target.id === "infoModalBg" || e.target.tagName === "BUTTON") {
+      if (!e || e.target.id === "infoModalBg" || e.target.classList.contains("close-btn") || e.target.tagName === "BUTTON") {
         document.getElementById("infoModalBg").style.display = "none";
+        const playerBox = document.getElementById("playerContainer");
+        playerBox.innerHTML = "";
+        playerBox.classList.add("hidden");
       }
     }
 
