@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MoviesHub</title>
+  <title>MoviesHub — Layout Skeleton</title>
   <style>
     :root {
       --bg: #0b1514;
@@ -23,7 +23,7 @@
     /* Topbar & Subtabs */
     .topbar { position: sticky; top: 0; z-index: 20; background: rgba(11,21,20,0.95); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 10px 12px; display: flex; gap: 8px; align-items: center; }
     .search { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 9px 14px; color: var(--text); font-size: 13px; }
-    .pill-btn { background: var(--accent); color: var(--accent-ink); border: none; border-radius: 999px; padding: 8px 13px; font-weight: 800; font-size: 12px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
+    .pill-btn { background: var(--accent); color: var(--accent-ink); border: none; border-radius: 999px; padding: 8px 12px; font-weight: 800; font-size: 12px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
     .pill-btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
     .pill-btn.offer { background: var(--offer); color: #1b1202; }
     .subtabs { display: flex; gap: 18px; padding: 10px 14px; border-bottom: 1px solid var(--border); overflow-x: auto; background: var(--bg); }
@@ -39,56 +39,37 @@
     .h-row .poster-card { min-width: 126px; max-width: 126px; scroll-snap-align: start; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 
-    /* Layout-Only Poster Slots */
+    /* Clean Slot Cards (Tags hidden until user adds metadata) */
     .poster-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; cursor: pointer; position: relative; }
-    .poster-art { height: 164px; background: linear-gradient(160deg, var(--surface-2), #0e1918); background-size: cover; background-position: center; position: relative; padding: 6px; display: flex; flex-direction: column; justify-content: space-between; }
+    .poster-art { height: 168px; background: linear-gradient(160deg, var(--surface-2), #0e1918); background-size: cover; background-position: center; position: relative; padding: 6px; display: flex; flex-direction: column; justify-content: space-between; }
     .badge-top { align-self: flex-end; background: rgba(11,21,20,0.85); color: #5eead4; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(94,234,212,0.25); }
     .badge-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 4px; }
     .badge-q { background: rgba(0,0,0,0.78); color: #fff; font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 4px; }
     .badge-rate { color: var(--offer); font-size: 11px; font-weight: 900; }
     .poster-title { padding: 7px 8px; font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 29px; }
     .list-btn { width: calc(100% - 16px); margin: 0 8px 8px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 5px; font-size: 11px; font-weight: 700; cursor: pointer; }
-    .list-btn.saved { border-color: var(--accent); color: #5eead4; }
     .rank-wrap { display: flex; align-items: flex-end; gap: 2px; }
     .rank-num { font-size: 42px; font-weight: 900; line-height: 0.85; color: transparent; -webkit-text-stroke: 1.5px var(--accent); user-select: none; }
 
-    /* Stars & Offer Card */
+    /* Stars & Offer */
     .star-card { min-width: 84px; text-align: center; cursor: pointer; }
-    .star-avatar { width: 76px; height: 76px; margin: 0 auto 6px; border-radius: 999px; background: var(--surface-2); border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; color: #5eead4; }
-    .star-name { font-size: 11px; color: var(--muted); font-weight: 600; min-height: 14px; }
+    .star-avatar { width: 76px; height: 76px; margin: 0 auto 6px; border-radius: 999px; background: var(--surface-2); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 12px; font-weight: 700; }
     .offer-card { background: linear-gradient(125deg, #114e4a, #0f292e 55%, #3b2608); border: 1px solid rgba(245,158,11,0.45); border-radius: 16px; padding: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    .offer-card h3 { font-size: 16px; color: #fff; }
-    .offer-card p { font-size: 12px; color: #cbd5e1; margin-top: 3px; }
     .countdown-pill { background: rgba(0,0,0,0.45); border: 1px solid rgba(245,158,11,0.5); color: #fde68a; font-size: 11px; font-weight: 800; padding: 5px 9px; border-radius: 8px; text-align: center; margin-bottom: 6px; }
 
-    /* Find Filter Chips */
-    .filter-rows { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
-    .chip-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+    /* Filters, TV, Download, Me */
+    .chip-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
     .chip { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .chip.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-
-    /* TV Player & Split */
-    .tv-player { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+    .tv-player { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
     .tv-split { display: grid; grid-template-columns: 112px 1fr; gap: 10px; }
-    .rail { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 6px; display: flex; flex-direction: column; gap: 4px; max-height: 360px; overflow-y: auto; }
-    .rail div { padding: 9px 8px; border-radius: 8px; font-size: 12px; color: var(--muted); cursor: pointer; font-weight: 700; }
+    .rail, .channel-list { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 6px; display: flex; flex-direction: column; gap: 6px; max-height: 340px; overflow-y: auto; }
+    .rail div { padding: 8px; border-radius: 8px; font-size: 12px; color: var(--muted); cursor: pointer; font-weight: 700; }
     .rail div.active { background: var(--surface-2); color: #5eead4; border-left: 3px solid var(--accent); }
-    .channel-list { display: flex; flex-direction: column; gap: 7px; max-height: 360px; overflow-y: auto; }
-    .channel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 700; }
-    .channel.active { border-color: var(--accent); background: var(--surface-2); }
-    .live-tag { background: rgba(20,184,166,0.18); color: #5eead4; font-size: 10px; padding: 2px 7px; border-radius: 999px; }
-
-    /* Download & Me */
-    .empty-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px 16px; text-align: center; }
-    .empty-box h3 { font-size: 17px; margin-bottom: 6px; }
-    .empty-box p { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+    .channel { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 700; }
+    .empty-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px 14px; text-align: center; }
     .me-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
-    .avatar { width: 46px; height: 46px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 900; font-size: 18px; display: flex; align-items: center; justify-content: center; }
-    .auth-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
-    .input { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
-    .history-card { min-width: 148px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; cursor: pointer; }
-    .history-bar { height: 4px; background: var(--surface-2); }
-    .history-fill { height: 100%; background: var(--offer); width: 65%; }
+    .avatar { width: 44px; height: 44px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 900; display: flex; align-items: center; justify-content: center; }
     .settings-group { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
     .setting-row { padding: 13px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 13px; font-weight: 700; }
     .setting-row:last-child { border-bottom: none; }
@@ -99,52 +80,18 @@
     .nav-item { text-align: center; font-size: 11px; color: var(--muted); cursor: pointer; font-weight: 700; }
     .nav-item.active { color: #5eead4; }
 
-    /* Sheets & Modals (Direct UPI, No UTR) */
+    /* Sheets & Modals */
     .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: none; align-items: flex-end; justify-content: center; z-index: 60; }
     .modal-bg.center { align-items: center; padding: 14px; }
-    .sheet { background: #101b1a; color: var(--text); border-top-left-radius: 22px; border-top-right-radius: 22px; border: 1px solid var(--border); padding: 16px; width: 100%; max-width: 480px; max-height: 92vh; overflow-y: auto; }
-    .modal { background: #f8fafc; color: #0f172a; border-radius: 18px; padding: 18px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; }
-    .modal-dark { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .sheet { background: #101b1a; color: var(--text); border-top-left-radius: 22px; border-top-right-radius: 22px; border: 1px solid var(--border); padding: 16px; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; }
+    .modal { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 18px; padding: 16px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .close-btn { background: transparent; border: none; font-size: 20px; cursor: pointer; color: inherit; }
-
-    .perk-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px; margin-bottom: 12px; text-align: center; font-size: 11px; color: var(--muted); }
-    .perk-strip strong { display: block; color: #5eead4; font-size: 12px; margin-bottom: 2px; }
-    .offer-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .std-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
-    .plan-card { background: var(--surface); border: 2px solid var(--border); border-radius: 14px; padding: 10px 8px; text-align: center; cursor: pointer; }
-    .plan-card.active { border-color: var(--offer); background: #1e281d; }
-    .plan-tag { font-size: 9px; font-weight: 900; background: var(--offer); color: #1b1202; border-radius: 999px; padding: 2px 7px; display: inline-block; margin-bottom: 4px; }
-    .plan-price { font-size: 20px; font-weight: 900; color: #fff; }
-    .plan-strike { font-size: 11px; color: var(--muted); text-decoration: line-through; }
-    .plan-cd { font-size: 10px; color: #fde68a; margin-top: 4px; font-weight: 700; }
-
-    .pay-sticky { position: sticky; bottom: -16px; background: #101b1a; padding: 10px 0 4px; border-top: 1px solid var(--border); }
-    .pay-cta { width: 100%; background: linear-gradient(90deg, var(--offer), #fbbf24); color: #1b1202; border: none; border-radius: 14px; padding: 13px; font-size: 15px; font-weight: 900; cursor: pointer; }
-    .gateway-btn { width: 100%; background: #fff; color: #0f172a; border: 2px solid var(--offer); border-radius: 14px; padding: 13px 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 14px; cursor: pointer; }
-    .upi-option { width: 100%; background: #fff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 14px; padding: 13px 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 14px; cursor: pointer; }
-    .upi-option.selected { border-color: #0284c7; background: #f0f9ff; }
-    .radio-dot { width: 18px; height: 18px; border-radius: 999px; border: 2px solid #94a3b8; display: inline-flex; align-items: center; justify-content: center; }
-    .upi-option.selected .radio-dot { border-color: #16a34a; background: #16a34a; color: #fff; font-size: 11px; }
-    .pay-now-btn { width: 100%; background: #0284c7; color: #fff; border: none; border-radius: 14px; padding: 13px; font-size: 15px; font-weight: 900; cursor: pointer; margin-top: 6px; }
-    .intent-link { display: block; text-align: center; margin-top: 10px; color: #0f766e; font-size: 12px; font-weight: 800; text-decoration: none; }
-
-    /* Player + Gestures + Auto Duration */
-    .player-box { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
-    .player-box:fullscreen { width: 100vw; height: 100vh; aspect-ratio: auto; border-radius: 0; }
-    .player-box iframe, .player-box video { width: 100%; height: 100%; border: 0; display: block; }
-    .dim-layer { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 2; }
-    .gesture-layer { position: absolute; inset: 0; z-index: 3; display: grid; grid-template-columns: 1fr 1fr; touch-action: none; }
-    .center-play-btn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 4; width: 54px; height: 54px; border-radius: 999px; border: 2px solid rgba(255,255,255,0.85); background: rgba(0,0,0,0.6); color: #fff; font-size: 20px; cursor: pointer; }
-    .gesture-hud { position: absolute; left: 50%; top: 20%; transform: translateX(-50%); z-index: 5; background: rgba(0,0,0,0.82); color: #fff; border-radius: 999px; padding: 5px 13px; font-size: 12px; font-weight: 800; opacity: 0; pointer-events: none; }
-    .gesture-hud.show { opacity: 1; }
-    .timeline-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; margin-bottom: 10px; }
-    .timeline-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 700; }
-    .timeline-range { width: 100%; accent-color: var(--accent); }
-    .bar-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
-    .c-btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .q-btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
-    .q-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .input, textarea, select.field { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 13px; margin-bottom: 8px; }
+    .plan-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .plan-card { background: var(--surface-2); border: 2px solid var(--border); border-radius: 12px; padding: 10px 6px; text-align: center; cursor: pointer; }
+    .plan-card.active { border-color: var(--offer); }
+    .gateway-btn { width: 100%; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; display: flex; justify-content: space-between; font-weight: 800; cursor: pointer; }
     .toast { position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #5eead4; border: 1px solid var(--accent); padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 800; z-index: 90; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
     .toast.show { opacity: 1; }
   </style>
@@ -153,6 +100,7 @@
   <!-- TOPBAR -->
   <div class="topbar">
     <input id="searchInput" class="search" placeholder="Search..." oninput="renderAll()" />
+    <button class="pill-btn secondary" onclick="openUploadModal()">+ Add</button>
     <button class="pill-btn offer" onclick="openPlanSheet()">Offers</button>
     <button id="apkTopBtn" class="pill-btn" onclick="switchTab('download', 3)">APK v1.1</button>
   </div>
@@ -170,12 +118,12 @@
     <div class="section">
       <div class="offer-card">
         <div>
-          <span class="badge-q" style="background:var(--offer);color:#1b1202;">DISCOUNT OFFER</span>
-          <h3>VIP Pass — Starting ₹100</h3>
-          <p id="vipHomeSub">Ad-Free • HD Quality • Early Access</p>
+          <span class="badge-q" style="background:var(--offer);color:#1b1202;">OFFER</span>
+          <h3 style="margin-top:4px;">VIP Pass — ₹100 / ₹259 / ₹499</h3>
+          <p id="vipHomeSub" style="font-size:12px;color:#cbd5e1;">Direct UPI • No UTR required</p>
         </div>
         <div>
-          <div class="countdown-pill" id="offerTimer">59:43</div>
+          <div class="countdown-pill" id="offerTimer">59:30</div>
           <button class="pill-btn offer" onclick="openPlanSheet()">Claim</button>
         </div>
       </div>
@@ -187,17 +135,12 @@
   <!-- TAB 2: FIND -->
   <div id="tab-find" class="hidden">
     <div class="section">
-      <div class="filter-rows">
-        <div class="chip-row" id="typeChips"></div>
-        <div class="chip-row" id="genreChips"></div>
-        <div class="chip-row" id="langChips"></div>
-      </div>
-      <div class="section-title">
-        <span id="findCountLabel">Slots</span>
-        <select id="sortSelect" class="chip" onchange="renderFindGrid()">
-          <option value="default">Default</option>
-          <option value="title">A–Z</option>
-        </select>
+      <div class="chip-row" id="typeChips"></div>
+      <div class="chip-row" id="genreChips"></div>
+      <div class="chip-row" id="langChips"></div>
+      <div class="section-title" style="margin-top:8px;">
+        <span id="findCountLabel">0 Slots</span>
+        <button class="pill-btn secondary" onclick="openUploadModal()">+ Add Slot</button>
       </div>
       <div class="grid-3" id="findGrid"></div>
     </div>
@@ -207,10 +150,8 @@
   <div id="tab-tv" class="hidden">
     <div class="section">
       <input id="tvSearch" class="search" style="width:100%;margin-bottom:10px;" placeholder="Search TV..." oninput="renderTvChannels()" />
-      <div class="tv-player" id="tvPlayerMount">
-        <button class="pill-btn" onclick="openSlot(activeTvChannel, 'LIVE TV')">▶ Play <span id="tvActiveLabel">CH 01</span></button>
-      </div>
-      <div class="chip-row" style="margin-bottom:10px;" id="tvLangChips"></div>
+      <div class="tv-player"><button class="pill-btn" onclick="toast('Add stream URL in Add/Edit')">▶ Stream Slot</button></div>
+      <div class="chip-row" id="tvLangChips"></div>
       <div class="tv-split">
         <div class="rail" id="tvRail"></div>
         <div class="channel-list" id="tvChannelList"></div>
@@ -218,29 +159,25 @@
     </div>
   </div>
 
-  <!-- TAB 4: DOWNLOAD & UPDATE -->
+  <!-- TAB 4: DOWNLOAD -->
   <div id="tab-download" class="hidden">
     <div class="section">
-      <div class="chip-row" style="margin-bottom:12px;">
+      <div class="chip-row" style="margin-bottom:10px;">
         <div class="chip active" id="dlSubQueue" onclick="switchDownloadSub('queue')">Download</div>
         <div class="chip" id="dlSubShare" onclick="switchDownloadSub('share')">Data-free sharing</div>
       </div>
-
       <div id="dlQueueView" class="empty-box">
-        <h3>Offline Queue & APK Update</h3>
+        <h3>APK Release</h3>
         <p>Installed: <strong id="installedVerText">v1.1</strong> • Latest: <strong id="latestVerText">v1.1</strong></p>
         <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-          <a id="apkDownloadBtn" class="pill-btn" href="#" download>⬇ Download APK v1.1</a>
+          <a id="apkDownloadBtn" class="pill-btn" href="#" download>⬇ Download APK</a>
           <button class="pill-btn secondary" onclick="checkAppUpdate()">🔄 Check Update</button>
-          <button class="pill-btn offer" onclick="openPlanSheet()">VIP Plans</button>
         </div>
-        <p id="apkStatusText" style="margin-top:10px;font-size:12px;color:var(--muted);">Checking release...</p>
       </div>
-
       <div id="dlShareView" class="empty-box hidden">
         <h3>Data-Free Sharing</h3>
-        <p>Share MoviesHub web link or APK release nearby.</p>
-        <button class="pill-btn" onclick="shareAppLink()">Copy / Share App Link</button>
+        <p>Share app link locally.</p>
+        <button class="pill-btn" onclick="shareAppLink()">Copy Link</button>
       </div>
     </div>
   </div>
@@ -252,45 +189,17 @@
         <div style="display:flex;gap:10px;align-items:center;">
           <div class="avatar" id="meAvatar">M</div>
           <div>
-            <div id="meGreeting" style="font-weight:900;font-size:15px;">Guest User</div>
-            <div id="meSubInfo" style="color:var(--muted);font-size:12px;">Signup / Login with Mobile & Gmail</div>
+            <div id="meGreeting" style="font-weight:900;">Guest</div>
+            <div id="meSubInfo" style="color:var(--muted);font-size:12px;">Signup / Login</div>
           </div>
         </div>
-        <div style="display:flex;gap:6px;">
-          <button class="pill-btn secondary" onclick="openSettingsModal()">⚙ Settings</button>
-          <button id="meLogoutBtn" class="pill-btn secondary hidden" onclick="logoutUser()">Logout</button>
-        </div>
+        <button class="pill-btn secondary" onclick="openSettingsModal()">⚙ Settings</button>
       </div>
     </div>
-
-    <div class="section" id="authSection">
-      <div class="auth-card">
-        <div style="display:flex;gap:8px;">
-          <button id="authTabLogin" class="chip active" onclick="setAuthMode('login')">Login</button>
-          <button id="authTabSignup" class="chip" onclick="setAuthMode('signup')">Signup</button>
-        </div>
-        <input id="authMobile" class="input" type="tel" placeholder="Mobile number" maxlength="15" />
-        <input id="authEmail" class="input" type="email" placeholder="Gmail address" />
-        <button id="authSubmitBtn" class="pill-btn" onclick="submitAuth()">Login</button>
-        <div id="authMsg" style="font-size:12px;color:#5eead4;"></div>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="offer-card">
-        <div>
-          <h3>Discount Offers</h3>
-          <p id="meVipBadge">Free Mode • ₹100 / ₹259 / ₹499</p>
-        </div>
-        <button class="pill-btn offer" onclick="openPlanSheet()">Plans</button>
-      </div>
-    </div>
-
     <div class="section">
       <div class="section-title"><span>Watch History</span><span class="more" onclick="clearHistory()">Clear</span></div>
       <div class="h-row" id="historyRow"></div>
     </div>
-
     <div class="section">
       <div class="section-title"><span>My Watchlist</span></div>
       <div class="grid-3" id="watchlistGrid"></div>
@@ -306,426 +215,237 @@
     <div class="nav-item" onclick="switchTab('me', 4)">Me</div>
   </div>
 
-  <!-- 1) PREMIUM PLAN SHEET (No UTR) -->
-  <div id="planSheetBg" class="modal-bg" onclick="closeSheetOnBg(event, 'planSheetBg')">
-    <div class="sheet" onclick="event.stopPropagation()">
-      <div class="modal-head">
-        <strong>Premium Plan</strong>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <button class="pill-btn secondary" onclick="openOrdersModal()">Order History</button>
-          <button class="close-btn" onclick="closeSheet('planSheetBg')">✕</button>
-        </div>
-      </div>
-
-      <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);margin-bottom:10px;">
-        <span id="planUserId">MoviesHub_Guest</span>
-        <button class="c-btn" style="padding:2px 8px;font-size:11px;" onclick="copyUserId()">Copy</button>
-      </div>
-
-      <div class="perk-strip">
-        <div><strong>∞</strong>Unlimited</div>
-        <div><strong>⚡</strong>First</div>
-        <div><strong>AD</strong>No Ads</div>
-        <div><strong>FHD</strong>1080P</div>
-      </div>
-
-      <div class="section-title" style="font-size:13px;"><span>Limited Time Offer</span></div>
-      <div class="offer-grid-3">
-        <div class="plan-card active" data-amt="259" data-label="3 Months" onclick="pickPlan(this)">
-          <span class="plan-tag">53% Off</span>
-          <div style="font-size:11px;font-weight:700;">3 Months</div>
-          <div class="plan-price">₹259</div>
-          <div class="plan-strike">₹543</div>
-          <div class="plan-cd offer-cd">59:43</div>
-        </div>
-        <div class="plan-card" data-amt="100" data-label="1 Month" onclick="pickPlan(this)">
-          <span class="plan-tag">45% Off</span>
-          <div style="font-size:11px;font-weight:700;">1 Month</div>
-          <div class="plan-price">₹100</div>
-          <div class="plan-strike">₹182</div>
-          <div class="plan-cd offer-cd">59:43</div>
-        </div>
-        <div class="plan-card" data-amt="499" data-label="6 Months" onclick="pickPlan(this)">
-          <span class="plan-tag">52% Off</span>
-          <div style="font-size:11px;font-weight:700;">6 Months</div>
-          <div class="plan-price">₹499</div>
-          <div class="plan-strike">₹1038</div>
-          <div class="plan-cd offer-cd">59:43</div>
-        </div>
-      </div>
-
-      <div class="std-grid-2">
-        <div class="plan-card" data-amt="159" data-label="1 Month Std" onclick="pickPlan(this)">
-          <span class="plan-tag">10% Off</span>
-          <div style="font-size:12px;font-weight:700;">1 Month</div>
-          <div class="plan-price">₹159</div>
-          <div class="plan-strike">₹182</div>
-        </div>
-        <div class="plan-card" data-amt="459" data-label="3 Months Std" onclick="pickPlan(this)">
-          <span class="plan-tag">Popular</span>
-          <div style="font-size:12px;font-weight:700;">3 Months</div>
-          <div class="plan-price">₹459</div>
-          <div class="plan-strike">₹543</div>
-        </div>
-        <div class="plan-card" data-amt="829" data-label="6 Months Std" onclick="pickPlan(this)">
-          <span class="plan-tag">20% Off</span>
-          <div style="font-size:12px;font-weight:700;">6 Months</div>
-          <div class="plan-price">₹829</div>
-          <div class="plan-strike">₹1038</div>
-        </div>
-        <div class="plan-card" data-amt="1529" data-label="12 Months" onclick="pickPlan(this)">
-          <span class="plan-tag">Best Value</span>
-          <div style="font-size:12px;font-weight:700;">12 Months</div>
-          <div class="plan-price">₹1,529</div>
-          <div class="plan-strike">₹2,042</div>
-        </div>
-      </div>
-
-      <div class="pay-sticky">
-        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px;">
-          <span id="planSummaryText">₹259 / 3 Months</span>
-          <span>Valid until 24 Mar, 2027</span>
-        </div>
-        <button class="pay-cta" id="payNowMainBtn" onclick="openGatewaySheet()">PAY NOW • ₹259</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 2) GATEWAY LINE SHEET -->
-  <div id="gatewaySheetBg" class="modal-bg" onclick="closeSheetOnBg(event, 'gatewaySheetBg')">
-    <div class="sheet" onclick="event.stopPropagation()">
-      <div class="modal-head">
-        <strong id="gatewayAmtTitle">₹259</strong>
-        <button class="close-btn" onclick="closeSheet('gatewaySheetBg')">✕</button>
-      </div>
-      <button class="gateway-btn" onclick="openUpiCheckout('line01')"><span>PhonePe • GPay • Paytm • UPI</span><span>line01 ›</span></button>
-      <button class="gateway-btn" onclick="openUpiCheckout('line02')"><span>PhonePe • GPay • Paytm • UPI</span><span>line02 ›</span></button>
-      <button class="gateway-btn" style="border-color:#94a3b8;" onclick="toast('Card via UPI intent')"><span>VISA • Mastercard • Card</span><span>›</span></button>
-    </div>
-  </div>
-
-  <!-- 3) CHECKOUT UPI APP SELECTOR (No UTR) -->
-  <div id="upiCheckoutBg" class="modal-bg center" onclick="closeSheetOnBg(event, 'upiCheckoutBg')">
+  <!-- ADD MOVIE / JSON BUILDER MODAL (User fills FHD, Rating, Multi later) -->
+  <div id="uploadModalBg" class="modal-bg center" onclick="closeBg(event,'uploadModalBg')">
     <div class="modal" onclick="event.stopPropagation()">
-      <div class="modal-head">
-        <strong>Checkout • <span id="checkoutLineLabel">line01</span></strong>
-        <button class="close-btn" onclick="closeSheet('upiCheckoutBg')">✕</button>
+      <div class="modal-head"><strong>Add Movie Slot (catalog.json)</strong><button class="close-btn" onclick="closeModal('uploadModalBg')">✕</button></div>
+      <input id="upTitle" class="input" placeholder="Movie / Series Title" />
+      <select id="upType" class="field">
+        <option value="Movie">Movie</option>
+        <option value="Web Series">Web Series</option>
+        <option value="Shows">Shows</option>
+        <option value="Anime">Anime</option>
+      </select>
+      <input id="upPoster" class="input" placeholder="Poster URL (optional)" />
+      <input id="upStream" class="input" placeholder="Video / Embed URL (optional)" />
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+        <input id="upQuality" class="input" placeholder="Quality (opt)" />
+        <input id="upRating" class="input" placeholder="Rating (opt)" />
+        <input id="upLang" class="input" placeholder="Audio (opt)" />
       </div>
-      <div style="text-align:center;margin-bottom:12px;">
-        <div style="font-size:12px;color:#64748b;">Amount</div>
-        <div id="checkoutAmtText" style="font-size:32px;font-weight:900;">₹259.00</div>
-        <div style="font-size:11px;color:#475569;">MoviesHub • <span id="checkoutUpiId"></span></div>
+      <div style="display:flex;gap:8px;">
+        <button class="pill-btn" style="flex:1;" onclick="addCatalogItem()">Add to Preview</button>
+        <button class="pill-btn secondary" onclick="copyCatalogJson()">Copy JSON</button>
       </div>
-      <div class="upi-option selected" data-app="paytm" onclick="pickUpiApp(this)"><span>PayTm</span><span class="radio-dot">✓</span></div>
-      <div class="upi-option" data-app="gpay" onclick="pickUpiApp(this)"><span>GooglePay</span><span class="radio-dot"></span></div>
-      <div class="upi-option" data-app="phonepe" onclick="pickUpiApp(this)"><span>Phonepe</span><span class="radio-dot"></span></div>
-      <div class="upi-option" data-app="other" onclick="pickUpiApp(this)"><span>Other UPI</span><span class="radio-dot"></span></div>
-      <button class="pay-now-btn" onclick="launchUpiPayment()">Pay Now</button>
-      <a id="directUpiIntentLink" class="intent-link" href="#">Open UPI Intent Directly</a>
+      <textarea id="catalogJsonOut" rows="5" readonly style="margin-top:8px;"></textarea>
     </div>
   </div>
 
-  <!-- ORDER HISTORY MODAL -->
-  <div id="ordersModalBg" class="modal-bg center" onclick="closeSheetOnBg(event, 'ordersModalBg')">
-    <div class="modal modal-dark" onclick="event.stopPropagation()">
-      <div class="modal-head"><strong>Order History</strong><button class="close-btn" onclick="closeSheet('ordersModalBg')">✕</button></div>
-      <div id="ordersList"></div>
+  <!-- DIRECT UPI PLAN SHEET (No UTR) -->
+  <div id="planSheetBg" class="modal-bg" onclick="closeBg(event,'planSheetBg')">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="modal-head"><strong>Premium Plan</strong><button class="close-btn" onclick="closeModal('planSheetBg')">✕</button></div>
+      <div class="plan-grid">
+        <div class="plan-card active" data-amt="100" data-label="1 Month" onclick="pickPlan(this)"><strong>₹100</strong><div style="font-size:11px;">1 Month</div></div>
+        <div class="plan-card" data-amt="259" data-label="3 Months" onclick="pickPlan(this)"><strong>₹259</strong><div style="font-size:11px;">3 Months</div></div>
+        <div class="plan-card" data-amt="499" data-label="6 Months" onclick="pickPlan(this)"><strong>₹499</strong><div style="font-size:11px;">6 Months</div></div>
+      </div>
+      <button class="gateway-btn" onclick="openDirectUpi('line01')"><span>UPI Gateway</span><span>line01 ›</span></button>
+      <button class="gateway-btn" onclick="openDirectUpi('line02')"><span>UPI Gateway</span><span>line02 ›</span></button>
     </div>
   </div>
 
   <!-- SETTINGS MODAL -->
-  <div id="settingsModalBg" class="modal-bg center" onclick="closeSheetOnBg(event, 'settingsModalBg')">
-    <div class="modal modal-dark" onclick="event.stopPropagation()">
-      <div class="modal-head"><strong>Settings</strong><button class="close-btn" onclick="closeSheet('settingsModalBg')">✕</button></div>
+  <div id="settingsModalBg" class="modal-bg center" onclick="closeBg(event,'settingsModalBg')">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-head"><strong>Settings</strong><button class="close-btn" onclick="closeModal('settingsModalBg')">✕</button></div>
       <div class="settings-group">
-        <div class="setting-row" onclick="copyUserId()"><span>Account & User ID</span><span class="setting-sub" id="settingsUserId">Copy</span></div>
-        <div class="setting-row" onclick="shareAppLink()"><span>Share App</span><span class="setting-sub">›</span></div>
-        <div class="setting-row" onclick="cycleAppLang()"><span>App Language</span><span class="setting-sub" id="appLangLabel">English</span></div>
-        <div class="setting-row" onclick="cyclePlaybackLang()"><span>Preferred Playback Language</span><span class="setting-sub" id="playbackLangLabel">Hindi / English</span></div>
-        <div class="setting-row" onclick="clearCache()"><span>Clear Cache</span><span class="setting-sub" id="cacheSizeLabel">12.4 MB</span></div>
-        <div class="setting-row" onclick="checkAppUpdate()"><span>Version Update</span><span class="setting-sub" id="settingsVerLabel">v1.1</span></div>
-        <div class="setting-row" onclick="toast('Support: +91 63554 35023')"><span>Contact Us & Help Center</span><span class="setting-sub">›</span></div>
-        <div class="setting-row" onclick="toast('Terms & Privacy Policy')"><span>Terms & Privacy Policy</span><span class="setting-sub">›</span></div>
-        <div class="setting-row" onclick="logoutUser()"><span style="color:#fda4af;">Log out</span><span class="setting-sub">›</span></div>
+        <div class="setting-row" onclick="toggleCardTags()"><span>Card Badges (FHD / Rating / Audio)</span><span class="setting-sub" id="tagToggleState">OFF</span></div>
+        <div class="setting-row" onclick="openUploadModal()"><span>Add / Export catalog.json</span><span class="setting-sub">›</span></div>
+        <div class="setting-row" onclick="clearCatalog()"><span>Reset Empty Layout Slots</span><span class="setting-sub">›</span></div>
+        <div class="setting-row" onclick="toast('Logged out')"><span style="color:#fda4af;">Log out</span><span class="setting-sub">›</span></div>
       </div>
-    </div>
-  </div>
-
-  <!-- PLAYER MODAL (AUTO DURATION + GESTURES) -->
-  <div id="playerModalBg" class="modal-bg center" onclick="closeSheetOnBg(event, 'playerModalBg')">
-    <div class="modal modal-dark" onclick="event.stopPropagation()">
-      <div class="modal-head"><h3 id="playerTitle" style="font-size:15px;"></h3><button class="close-btn" onclick="closePlayerModal()">✕</button></div>
-      <div id="playerBox" class="player-box hidden">
-        <div id="mediaMount" style="width:100%;height:100%;"></div>
-        <div id="dimLayer" class="dim-layer"></div>
-        <div id="gestureLayer" class="gesture-layer hidden"><div id="zoneLeft"></div><div id="zoneRight"></div></div>
-        <button id="centerPlayBtn" class="center-play-btn hidden" onclick="togglePlay()">⏸</button>
-        <div id="gestureHud" class="gesture-hud"></div>
-      </div>
-      <div id="timelineBox" class="timeline-box hidden">
-        <div class="timeline-head"><span id="timeCur">00:00</span><span>Auto Duration</span><span id="timeDur">00:00</span></div>
-        <input id="timelineRange" class="timeline-range" type="range" min="0" max="100" value="0" oninput="seekTimeline(this.value)" />
-      </div>
-      <div id="ctrlRow" class="bar-row hidden">
-        <button class="c-btn" onclick="seekDelta(-10)">-10s</button>
-        <button id="playBtn" class="c-btn" onclick="togglePlay()">Pause</button>
-        <button class="c-btn" onclick="seekDelta(10)">+10s</button>
-        <button id="muteBtn" class="c-btn" onclick="toggleMute()">Mute</button>
-        <button class="c-btn" onclick="toggleFs()">FS</button>
-      </div>
-      <div class="bar-row">
-        <span style="font-size:12px;color:var(--muted);">Quality:</span>
-        <button class="q-btn" data-q="480p" onclick="setQuality('480p')">480p</button>
-        <button class="q-btn active" data-q="720p" onclick="setQuality('720p')">720p</button>
-        <button class="q-btn" data-q="1080p" onclick="setQuality('1080p')">1080p</button>
-        <button class="c-btn" style="margin-left:auto;" onclick="toggleWatchlist(activeTitle)">+ Watchlist</button>
-      </div>
-      <p id="playerMeta" style="font-size:12px;color:var(--muted);margin-bottom:10px;"></p>
-      <button class="pill-btn" onclick="closePlayerModal()">Close</button>
     </div>
   </div>
 
   <div id="toast" class="toast"></div>
 
-  <!-- EMBEDDED JSON FALLBACKS (Layout-Only Slots) -->
-  <script id="embedded-version-json" type="application/json">
-    { "version": "v1.1", "apk_url": "https://github.com/nishithshah001-rgb/movieshub/releases/download/v1.1/MoviesHub-v1.1.apk" }
-  </script>
+  <!-- EMPTY FALLBACK JSON (No hardcoded movies) -->
   <script id="embedded-catalog-json" type="application/json">
-    {
-      "movies": [
-        { "id": "m1", "type": "Movie", "genre": "Action", "language": "Multilingual", "quality": "FHD", "rating": "8.1", "url": "" },
-        { "id": "m2", "type": "Movie", "genre": "Action", "language": "Multilingual", "quality": "FHD", "rating": "8.0", "url": "" },
-        { "id": "m3", "type": "Movie", "genre": "Sci-Fi", "language": "Multilingual", "quality": "HDTS", "rating": "7.9", "url": "" },
-        { "id": "m4", "type": "Movie", "genre": "Action", "language": "Multilingual", "quality": "HDTS", "rating": "8.6", "url": "" }
-      ],
-      "series": [
-        { "id": "s1", "type": "Web Series", "genre": "Comedy", "language": "Hindi", "quality": "FHD", "rating": "9.0", "url": "" },
-        { "id": "s2", "type": "Web Series", "genre": "Comedy", "language": "Multilingual", "quality": "HD", "rating": "8.7", "url": "" },
-        { "id": "s3", "type": "Shows", "genre": "Reality", "language": "Hindi", "quality": "HD", "rating": "6.3", "url": "" },
-        { "id": "s4", "type": "Anime", "genre": "Action", "language": "Multilingual", "quality": "FHD", "rating": "9.1", "url": "" }
-      ]
-    }
+    { "movies": [], "series": [] }
   </script>
 
   <script>
     const UPI_ID = "Q432739128@ybl";
     const UPI_NAME = "MoviesHub";
     const INSTALLED_VER = "v1.1";
-    const KEYS = { user: "mh_u4", vip: "mh_v4", orders: "mh_o4", history: "mh_h4", watchlist: "mh_w4", quality: "mh_q4", bright: "mh_b4" };
-    const readJson = (id, fb) => { try { return JSON.parse(document.getElementById(id).textContent); } catch { return fb; } };
-    const embVer = readJson("embedded-version-json", { version: INSTALLED_VER, apk_url: "" });
-    const embCat = readJson("embedded-catalog-json", { movies: [], series: [] });
+    const KEYS = { catalog: "mh_cat_empty_v1", tags: "mh_show_tags_v1", vip: "mh_vip_empty_v1", hist: "mh_hist_empty_v1", watch: "mh_watch_empty_v1" };
 
-    let latestVer = embVer.version || INSTALLED_VER, apkUrl = embVer.apk_url || "";
-    let catalog = [...(embCat.movies || []), ...(embCat.series || [])];
-    let selectedPlan = { amt: 259, label: "3 Months" }, selectedLine = "line01", selectedUpiApp = "paytm";
-    let authMode = "login", homeSubtab = "All", filters = { type: "All", genre: "All", lang: "All" };
-    let quality = localStorage.getItem(KEYS.quality) || "720p", brightness = Number(localStorage.getItem(KEYS.bright) || "1");
-    let activeTitle = "", activeMeta = "", activeTvChannel = "CH 01", activeTvCat = "All (334)", activeTvLang = "All";
-    let offerEnd = Date.now() + (59 * 60 + 43) * 1000;
+    let catalog = (() => {
+      try { const s = JSON.parse(localStorage.getItem(KEYS.catalog) || "null"); if (Array.isArray(s)) return s; } catch {}
+      try { const e = JSON.parse(document.getElementById("embedded-catalog-json").textContent); return [...(e.movies||[]), ...(e.series||[])]; } catch { return []; }
+    })();
 
-    const TV_CATS = ["All (334)", "History", "Favorite", "Live Cricket", "Sports", "News", "Movies", "Music"];
-    const TV_CHANNELS = [
-      { name: "CH 01", cat: "News", lang: "Hindi", tag: "LIVE" },
-      { name: "CH 02", cat: "News", lang: "Hindi", tag: "LIVE" },
-      { name: "CH 03", cat: "Sports", lang: "English", tag: "HD" },
-      { name: "CH 04", cat: "Live Cricket", lang: "Hindi", tag: "LIVE" },
-      { name: "CH 05", cat: "Movies", lang: "Hindi", tag: "HD" }
-    ];
-    const STARS = ["01", "02", "03", "04", "05"];
+    let showTags = localStorage.getItem(KEYS.tags) === "true"; // Default OFF until user enters metadata
+    let homeSubtab = "All";
+    let selectedPlan = { amt: 100, label: "1 Month" };
+    let offerEnd = Date.now() + (59 * 60 + 30) * 1000;
 
-    const toast = (m) => { const el = document.getElementById("toast"); el.textContent = m; el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 1700); };
-    const getList = (k) => { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch { return []; } };
-    const setList = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-    const getUser = () => { try { return JSON.parse(localStorage.getItem(KEYS.user) || "null"); } catch { return null; } };
-    const isVip = () => localStorage.getItem(KEYS.vip) === "true";
-    const fmtSec = (s) => { const v = Math.max(0, Math.floor(s || 0)), m = Math.floor(v / 60), r = v % 60; return `${String(m).padStart(2,"0")}:${String(r).padStart(2,"0")}`; };
+    const toast = (m) => { const el = document.getElementById("toast"); el.textContent = m; el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 1600); };
+    const closeModal = (id) => { document.getElementById(id).style.display = "none"; };
+    const closeBg = (e, id) => { if (e.target.id === id) closeModal(id); };
+    const getArr = (k) => { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch { return []; } };
+    const setArr = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 
     function switchTab(name, idx) {
-      ["home", "find", "tv", "download", "me"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== name));
-      document.querySelectorAll(".nav-item").forEach((n, i) => n.classList.toggle("active", i === idx));
+      ["home","find","tv","download","me"].forEach(t => document.getElementById("tab-"+t).classList.toggle("hidden", t !== name));
+      document.querySelectorAll(".nav-item").forEach((n,i) => n.classList.toggle("active", i === idx));
       renderAll();
     }
-    function closeSheet(id) { document.getElementById(id).style.display = "none"; }
-    function closeSheetOnBg(e, id) { if (e.target.id === id) closeSheet(id); }
 
-    /* DIRECT UPI FLOW (NO UTR) */
-    function openPlanSheet() { const u = getUser(); document.getElementById("planUserId").textContent = u ? u.uid : "MoviesHub_Guest"; document.getElementById("planSheetBg").style.display = "flex"; syncPlanSummary(); }
-    function pickPlan(el) { document.querySelectorAll(".plan-card").forEach(c => c.classList.remove("active")); el.classList.add("active"); selectedPlan = { amt: Number(el.dataset.amt), label: el.dataset.label }; syncPlanSummary(); }
-    function syncPlanSummary() { document.getElementById("planSummaryText").textContent = `₹${selectedPlan.amt} / ${selectedPlan.label}`; document.getElementById("payNowMainBtn").textContent = `PAY NOW • ₹${selectedPlan.amt}`; }
-    function openGatewaySheet() { document.getElementById("gatewayAmtTitle").textContent = `₹${selectedPlan.amt}`; document.getElementById("gatewaySheetBg").style.display = "flex"; }
-    function buildUpiUrl() { return `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_NAME)}&am=${selectedPlan.amt}&cu=INR&tn=${encodeURIComponent("MoviesHub " + selectedPlan.label)}`; }
-    function openUpiCheckout(line) {
-      selectedLine = line; closeSheet("gatewaySheetBg");
-      document.getElementById("checkoutLineLabel").textContent = line;
-      document.getElementById("checkoutAmtText").textContent = `₹${selectedPlan.amt}.00`;
-      document.getElementById("checkoutUpiId").textContent = UPI_ID;
-      document.getElementById("directUpiIntentLink").href = buildUpiUrl();
-      document.getElementById("upiCheckoutBg").style.display = "flex";
-    }
-    function pickUpiApp(el) { document.querySelectorAll(".upi-option").forEach(o => { o.classList.remove("selected"); o.querySelector(".radio-dot").textContent = ""; }); el.classList.add("selected"); el.querySelector(".radio-dot").textContent = "✓"; selectedUpiApp = el.dataset.app; }
-    function launchUpiPayment() {
-      const orders = getList(KEYS.orders);
-      orders.unshift({ id: "MH" + Date.now().toString().slice(-6), plan: selectedPlan.label, amount: selectedPlan.amt, line: selectedLine, app: selectedUpiApp.toUpperCase(), status: "Intent Opened", date: new Date().toLocaleDateString("en-IN") });
-      setList(KEYS.orders, orders.slice(0, 20)); localStorage.setItem(KEYS.vip, "true");
-      window.location.href = buildUpiUrl(); toast(`Opening ${selectedUpiApp.toUpperCase()}`); renderAll();
-    }
-    function openOrdersModal() {
-      const orders = getList(KEYS.orders);
-      document.getElementById("ordersList").innerHTML = orders.length ? orders.map(o => `<div class="channel" style="margin-bottom:8px;"><div><div>${o.plan} • ₹${o.amount}</div><div style="font-size:11px;color:var(--muted);">${o.line} • ${o.app} • ${o.date}</div></div><span class="live-tag">${o.status}</span></div>`).join("") : `<div class="empty-box">No orders.</div>`;
-      document.getElementById("ordersModalBg").style.display = "flex";
-    }
-
-    /* AUTH */
-    function setAuthMode(mode) { authMode = mode; document.getElementById("authTabLogin").classList.toggle("active", mode === "login"); document.getElementById("authTabSignup").classList.toggle("active", mode === "signup"); document.getElementById("authSubmitBtn").textContent = mode === "login" ? "Login" : "Signup"; }
-    function submitAuth() {
-      const mobile = document.getElementById("authMobile").value.replace(/\D/g, ""), email = document.getElementById("authEmail").value.trim().toLowerCase();
-      if (mobile.length < 10 || !email.includes("@")) return toast("Mobile & Email dalein");
-      const uid = "MH" + mobile.slice(-4) + "885881";
-      localStorage.setItem(KEYS.user, JSON.stringify({ mobile, email, uid })); document.getElementById("authMsg").textContent = "Saved!"; renderMe();
-    }
-    function logoutUser() { localStorage.removeItem(KEYS.user); closeSheet("settingsModalBg"); toast("Logged out"); renderMe(); }
-
-    /* LAYOUT SLOT CARDS */
-    function slotCardHtml(item, showList = false) {
-      const key = item.id || item.title;
-      const saved = getList(KEYS.watchlist).includes(key);
-      const artStyle = item.poster ? `style="background-image:url('${item.poster}')"` : "";
+    function slotCard(item = {}, allowList = false) {
+      const hasMeta = showTags || Boolean(item.quality || item.rating || item.language);
+      const style = item.poster ? `style="background-image:url('${item.poster}')"` : "";
+      const id = item.id || "";
       return `
-        <div class="poster-card" onclick="openSlot('${key}','${item.type} • ${item.language}')">
-          <div class="poster-art" ${artStyle}>
-            <span class="badge-top">${item.language || ""}</span>
+        <div class="poster-card" onclick="openSlotModal('${id}')">
+          <div class="poster-art" ${style}>
+            ${hasMeta && item.language ? `<span class="badge-top">${item.language}</span>` : `<span></span>`}
             <div class="badge-row">
-              <span class="badge-q">${item.quality || "HD"}</span>
-              <span class="badge-rate">★ ${item.rating || ""}</span>
+              ${hasMeta && item.quality ? `<span class="badge-q">${item.quality}</span>` : `<span></span>`}
+              ${hasMeta && item.rating ? `<span class="badge-rate">★ ${item.rating}</span>` : `<span></span>`}
             </div>
           </div>
           <div class="poster-title">${item.title || ""}</div>
-          ${showList ? `<button class="list-btn ${saved ? "saved" : ""}" onclick="event.stopPropagation();toggleWatchlist('${key}')">${saved ? "✓" : "+ List"}</button>` : ""}
+          ${allowList ? `<button class="list-btn" onclick="event.stopPropagation();toast('Saved')">+ List</button>` : ""}
         </div>`;
     }
-    function toggleWatchlist(key) { const list = getList(KEYS.watchlist); setList(KEYS.watchlist, list.includes(key) ? list.filter(x => x !== key) : [key, ...list]); renderMe(); }
-    function recordHistory(key) { const list = getList(KEYS.history).filter(x => x.key !== key); list.unshift({ key, pct: 60 }); setList(KEYS.history, list.slice(0, 6)); }
-    function clearHistory() { localStorage.removeItem(KEYS.history); renderMe(); }
 
-    function setHomeSubtab(el, val) { document.querySelectorAll(".subtab").forEach(s => s.classList.remove("active")); el.classList.add("active"); homeSubtab = val; renderHome(); }
+    function setHomeSubtab(el, val) {
+      document.querySelectorAll(".subtab").forEach(s => s.classList.remove("active"));
+      el.classList.add("active"); homeSubtab = val; renderHome();
+    }
+
     function renderHome() {
       const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
-      const base = catalog.filter(x => (homeSubtab === "All" || x.type === homeSubtab) && (!q || (x.title || x.id || "").toLowerCase().includes(q)));
-      const movies = base.filter(x => x.type === "Movie");
-      const series = base.filter(x => x.type !== "Movie");
+      const filtered = catalog.filter(x => (homeSubtab === "All" || x.type === homeSubtab) && (!q || (x.title||"").toLowerCase().includes(q)));
+      const emptySlots = Array.from({ length: 4 }, (_, i) => ({ id: "slot-" + i }));
+      const movies = filtered.filter(x => x.type === "Movie");
+      const series = filtered.filter(x => x.type !== "Movie");
+
       const shelves = [
-        { title: "Popular Movies", items: movies.length ? movies : base, list: false },
-        { title: "Popular Web Series & Shows", items: series.length ? series : base, list: false },
-        { title: "Upcoming", items: base, list: true }
+        { title: "Popular Movies", items: movies.length ? movies : emptySlots, list: false },
+        { title: "Popular WebSeries", items: series.length ? series : emptySlots, list: false },
+        { title: "Upcoming", items: filtered.length ? filtered : emptySlots, list: true }
       ];
-      let html = shelves.map(s => `<div class="section"><div class="section-title"><span>${s.title}</span><span class="more" onclick="switchTab('find',1)">›</span></div><div class="h-row">${s.items.map(it => slotCardHtml(it, s.list)).join("")}</div></div>`).join("");
-      html += `<div class="section"><div class="section-title"><span>Trending</span></div><div class="h-row">${base.slice(0, 3).map((it, i) => `<div class="rank-wrap"><div class="rank-num">${i + 1}</div><div style="width:106px;">${slotCardHtml(it, false)}</div></div>`).join("")}</div></div>`;
-      html += `<div class="section"><div class="section-title"><span>Stars</span></div><div class="h-row">${STARS.map(st => `<div class="star-card"><div class="star-avatar">${st}</div><div class="star-name"></div></div>`).join("")}</div></div>`;
+
+      let html = shelves.map(s => `
+        <div class="section">
+          <div class="section-title"><span>${s.title}</span><span class="more" onclick="switchTab('find',1)">›</span></div>
+          <div class="h-row">${s.items.map(it => slotCard(it, s.list)).join("")}</div>
+        </div>`).join("");
+
+      html += `
+        <div class="section">
+          <div class="section-title"><span>Trending</span></div>
+          <div class="h-row">${[1,2,3].map(n => `<div class="rank-wrap"><div class="rank-num">${n}</div><div style="width:106px;">${slotCard(filtered[n-1] || {}, false)}</div></div>`).join("")}</div>
+        </div>
+        <div class="section">
+          <div class="section-title"><span>Stars</span></div>
+          <div class="h-row">${[1,2,3,4,5].map(n => `<div class="star-card"><div class="star-avatar">0${n}</div></div>`).join("")}</div>
+        </div>`;
+
       document.getElementById("homeShelves").innerHTML = html;
-      document.getElementById("vipHomeSub").textContent = isVip() ? "VIP ACTIVE • Ad-Free" : "Ad-Free • HD Quality • Early Access";
     }
 
-    function initFilters() {
-      const renderChips = (id, arr, key) => { document.getElementById(id).innerHTML = arr.map(v => `<div class="chip ${filters[key]===v?"active":""}" onclick="filters.${key}='${v}';initFilters();renderFindGrid()">${v}</div>`).join(""); };
-      renderChips("typeChips", ["All", "Movie", "Web Series", "Shows", "Anime"], "type");
-      renderChips("genreChips", ["All", "Action", "Comedy", "Sci-Fi", "Reality"], "genre");
-      renderChips("langChips", ["All", "Hindi", "Multilingual"], "lang");
+    function renderFind() {
+      const list = catalog.length ? catalog : Array.from({ length: 6 }, () => ({}));
+      document.getElementById("findCountLabel").textContent = `${catalog.length} Added`;
+      document.getElementById("findGrid").innerHTML = list.map(x => slotCard(x, true)).join("");
     }
-    function renderFindGrid() {
-      let list = catalog.filter(x => (filters.type === "All" || x.type === filters.type) && (filters.genre === "All" || x.genre === filters.genre) && (filters.lang === "All" || x.language === filters.lang));
-      if (document.getElementById("sortSelect").value === "title") list.sort((a,b) => (a.id||"").localeCompare(b.id||""));
-      document.getElementById("findCountLabel").textContent = `${list.length} Slots`;
-      document.getElementById("findGrid").innerHTML = list.map(x => slotCardHtml(x, true)).join("");
-    }
+
     function renderTvChannels() {
-      document.getElementById("tvLangChips").innerHTML = ["All", "Hindi", "English"].map(l => `<div class="chip ${activeTvLang===l?"active":""}" onclick="activeTvLang='${l}';renderTvChannels()">${l}</div>`).join("");
-      document.getElementById("tvRail").innerHTML = TV_CATS.map(c => `<div class="${activeTvCat===c?"active":""}" onclick="activeTvCat='${c}';renderTvChannels()">${c}</div>`).join("");
-      const chans = TV_CHANNELS.filter(ch => (activeTvLang === "All" || ch.lang === activeTvLang) && (activeTvCat.startsWith("All") || ch.cat === activeTvCat));
-      document.getElementById("tvChannelList").innerHTML = chans.map(ch => `<div class="channel ${activeTvChannel===ch.name?"active":""}" onclick="activeTvChannel='${ch.name}';document.getElementById('tvActiveLabel').textContent='${ch.name}';renderTvChannels()"><span>${ch.name}</span><span class="live-tag">${ch.tag}</span></div>`).join("");
+      document.getElementById("tvLangChips").innerHTML = ["All","Hindi","English"].map(l => `<div class="chip">${l}</div>`).join("");
+      document.getElementById("tvRail").innerHTML = ["All","History","Favorite","Sports","News","Movies"].map((c,i) => `<div class="${i===0?"active":""}">${c}</div>`).join("");
+      document.getElementById("tvChannelList").innerHTML = [1,2,3,4,5].map(n => `<div class="channel"><span>Slot 0${n}</span><span style="color:var(--muted);">URL</span></div>`).join("");
     }
 
-    function switchDownloadSub(mode) { document.getElementById("dlSubQueue").classList.toggle("active", mode === "queue"); document.getElementById("dlSubShare").classList.toggle("active", mode === "share"); document.getElementById("dlQueueView").classList.toggle("hidden", mode !== "queue"); document.getElementById("dlShareView").classList.toggle("hidden", mode !== "share"); }
-    function applyApkUi() {
-      document.getElementById("installedVerText").textContent = INSTALLED_VER; document.getElementById("latestVerText").textContent = latestVer; document.getElementById("settingsVerLabel").textContent = latestVer;
-      const btn = document.getElementById("apkDownloadBtn"); btn.href = apkUrl || "#";
-      const isNew = latestVer !== INSTALLED_VER;
-      btn.textContent = isNew ? `⬆ Update APK ${latestVer}` : `⬇ Download APK ${INSTALLED_VER}`;
-      document.getElementById("apkStatusText").textContent = isNew ? `Update ${latestVer} ready` : `Latest ${INSTALLED_VER}`;
+    function switchDownloadSub(m) {
+      document.getElementById("dlSubQueue").classList.toggle("active", m === "queue");
+      document.getElementById("dlSubShare").classList.toggle("active", m === "share");
+      document.getElementById("dlQueueView").classList.toggle("hidden", m !== "queue");
+      document.getElementById("dlShareView").classList.toggle("hidden", m !== "share");
     }
-    async function checkAppUpdate() { try { const r = await fetch("./version.json", { cache: "no-store" }); if (r.ok) { const d = await r.json(); if (d.version) latestVer = d.version; if (d.apk_url) apkUrl = d.apk_url; } } catch {} applyApkUi(); }
-    function shareAppLink() { navigator.clipboard?.writeText(location.href).catch(() => {}); toast("Copied"); }
+
+    function openUploadModal() { syncCatalogJsonBox(); document.getElementById("uploadModalBg").style.display = "flex"; }
+    function addCatalogItem() {
+      const title = document.getElementById("upTitle").value.trim();
+      if (!title) return toast("Title dalein");
+      catalog.push({
+        id: "item_" + Date.now(),
+        title,
+        type: document.getElementById("upType").value,
+        poster: document.getElementById("upPoster").value.trim(),
+        url: document.getElementById("upStream").value.trim(),
+        quality: document.getElementById("upQuality").value.trim(),
+        rating: document.getElementById("upRating").value.trim(),
+        language: document.getElementById("upLang").value.trim()
+      });
+      localStorage.setItem(KEYS.catalog, JSON.stringify(catalog));
+      ["upTitle","upPoster","upStream","upQuality","upRating","upLang"].forEach(id => document.getElementById(id).value = "");
+      syncCatalogJsonBox(); renderAll(); toast("Slot added");
+    }
+    function syncCatalogJsonBox() {
+      const payload = { movies: catalog.filter(x => x.type === "Movie"), series: catalog.filter(x => x.type !== "Movie") };
+      document.getElementById("catalogJsonOut").value = JSON.stringify(payload, null, 2);
+    }
+    function copyCatalogJson() { syncCatalogJsonBox(); navigator.clipboard?.writeText(document.getElementById("catalogJsonOut").value).catch(()=>{}); toast("catalog.json copied"); }
+    function clearCatalog() { catalog = []; localStorage.removeItem(KEYS.catalog); renderAll(); toast("Reset to empty slots"); }
+
+    function toggleCardTags() {
+      showTags = !showTags;
+      localStorage.setItem(KEYS.tags, String(showTags));
+      document.getElementById("tagToggleState").textContent = showTags ? "ON" : "OFF";
+      renderAll();
+    }
+    function openSettingsModal() {
+      document.getElementById("tagToggleState").textContent = showTags ? "ON" : "OFF";
+      document.getElementById("settingsModalBg").style.display = "flex";
+    }
+    function openSlotModal(id) {
+      const item = catalog.find(x => x.id === id);
+      if (!item) return openUploadModal();
+      const hist = getArr(KEYS.hist).filter(x => x !== item.title); hist.unshift(item.title); setArr(KEYS.hist, hist.slice(0,8));
+      renderMe();
+      if (item.url) window.open(item.url, "_blank", "noopener");
+      else toast(item.title);
+    }
+    function clearHistory() { localStorage.removeItem(KEYS.hist); renderMe(); }
     function renderMe() {
-      const u = getUser();
-      document.getElementById("meAvatar").textContent = u ? u.email[0].toUpperCase() : "M";
-      document.getElementById("meGreeting").textContent = u ? u.email : "Guest User";
-      document.getElementById("meSubInfo").textContent = u ? `${u.mobile} • ${u.uid}` : "Signup / Login";
-      document.getElementById("meLogoutBtn").classList.toggle("hidden", !u);
-      document.getElementById("settingsUserId").textContent = u ? u.uid : "Guest";
-      document.getElementById("meVipBadge").textContent = isVip() ? "VIP ACTIVE" : "Free Mode • ₹100 / ₹259 / ₹499";
-      const hist = getList(KEYS.history);
-      document.getElementById("historyRow").innerHTML = hist.length ? hist.map(h => `<div class="history-card" onclick="openSlot('${h.key}','Resume')"><div style="padding:10px;font-size:12px;font-weight:700;">${h.key}</div><div class="history-bar"><div class="history-fill" style="width:${h.pct}%"></div></div></div>`).join("") : `<div class="empty-box" style="width:100%;padding:14px;">Empty</div>`;
-      const wl = getList(KEYS.watchlist);
-      const wlItems = catalog.filter(x => wl.includes(x.id || x.title));
-      document.getElementById("watchlistGrid").innerHTML = wlItems.length ? wlItems.map(x => slotCardHtml(x, true)).join("") : `<div class="empty-box" style="grid-column:1/-1;padding:14px;">Empty</div>`;
+      const h = getArr(KEYS.hist);
+      document.getElementById("historyRow").innerHTML = h.length ? h.map(t => `<div class="empty-box" style="min-width:130px;padding:12px;">${t}</div>`).join("") : `<div class="empty-box" style="width:100%;">Empty</div>`;
+      document.getElementById("watchlistGrid").innerHTML = `<div class="empty-box" style="grid-column:1/-1;">Empty</div>`;
     }
-    function openSettingsModal() { document.getElementById("settingsModalBg").style.display = "flex"; }
-    function copyUserId() { const u = getUser(); navigator.clipboard?.writeText(u ? u.uid : "GUEST").catch(() => {}); toast("Copied"); }
-    function cycleAppLang() { const el = document.getElementById("appLangLabel"); el.textContent = el.textContent === "English" ? "Hinglish" : "English"; }
-    function cyclePlaybackLang() { const el = document.getElementById("playbackLangLabel"); el.textContent = el.textContent === "Hindi / English" ? "Tamil / Telugu" : "Hindi / English"; }
-    function clearCache() { document.getElementById("cacheSizeLabel").textContent = "0 MB"; toast("Cleared"); }
 
-    /* PLAYER */
-    function setQuality(q) { quality = q; localStorage.setItem(KEYS.quality, q); document.querySelectorAll(".q-btn").forEach(b => b.classList.toggle("active", b.dataset.q === q)); }
-    function getVideo() { return document.querySelector("#mediaMount video"); }
-    function showHud(t) { const h = document.getElementById("gestureHud"); h.textContent = t; h.classList.add("show"); clearTimeout(h._t); h._t = setTimeout(() => h.classList.remove("show"), 800); }
-    function applyDim() { document.getElementById("dimLayer").style.opacity = String(Math.max(0, Math.min(0.75, 1 - brightness))); localStorage.setItem(KEYS.bright, String(brightness)); }
-    function syncVideo(v) {
-      const tBox = document.getElementById("timelineBox");
-      if (!v || !Number.isFinite(v.duration) || v.duration <= 0) { tBox.classList.add("hidden"); return; }
-      tBox.classList.remove("hidden"); const rng = document.getElementById("timelineRange");
-      rng.max = String(Math.floor(v.duration)); rng.value = String(Math.floor(v.currentTime));
-      document.getElementById("timeCur").textContent = fmtSec(v.currentTime); document.getElementById("timeDur").textContent = fmtSec(v.duration);
-      document.getElementById("playBtn").textContent = v.paused ? "Play" : "Pause"; document.getElementById("centerPlayBtn").textContent = v.paused ? "▶" : "⏸";
+    function openPlanSheet() { document.getElementById("planSheetBg").style.display = "flex"; }
+    function pickPlan(el) { document.querySelectorAll(".plan-card").forEach(c => c.classList.remove("active")); el.classList.add("active"); selectedPlan = { amt: Number(el.dataset.amt), label: el.dataset.label }; }
+    function openDirectUpi(line) {
+      localStorage.setItem(KEYS.vip, "true");
+      window.location.href = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_NAME)}&am=${selectedPlan.amt}&cu=INR&tn=${encodeURIComponent("MoviesHub " + line)}`;
     }
-    function seekTimeline(val) { const v = getVideo(); if (v) { v.currentTime = Number(val) || 0; syncVideo(v); } }
-    function seekDelta(d) { const v = getVideo(); if (v && v.duration) { v.currentTime = Math.max(0, Math.min(v.duration, v.currentTime + d)); syncVideo(v); showHud(`${d>0?"+":""}${d}s`); } }
-    function togglePlay() { const v = getVideo(); if (!v) return; v.paused ? v.play().catch(()=>{}) : v.pause(); syncVideo(v); }
-    function toggleMute() { const v = getVideo(); if (!v) return; v.muted = !v.muted; showHud(v.muted ? "Muted" : "Unmuted"); }
-    function toggleFs() { const b = document.getElementById("playerBox"); document.fullscreenElement ? document.exitFullscreen().catch(()=>{}) : b.requestFullscreen?.().catch(()=>{}); }
-    function openSlot(key, meta) {
-      activeTitle = key; activeMeta = meta; recordHistory(key);
-      document.getElementById("playerTitle").textContent = key; document.getElementById("playerMeta").textContent = `${meta} • ${quality}`;
-      document.getElementById("playerModalBg").style.display = "flex";
-      const item = catalog.find(x => (x.id || x.title) === key), url = item?.url || "";
-      const box = document.getElementById("playerBox"), mount = document.getElementById("mediaMount"), ctrl = document.getElementById("ctrlRow"), gLayer = document.getElementById("gestureLayer"), cBtn = document.getElementById("centerPlayBtn");
-      if (!url) { box.classList.add("hidden"); ctrl.classList.add("hidden"); document.getElementById("timelineBox").classList.add("hidden"); mount.innerHTML = ""; return; }
-      box.classList.remove("hidden");
-      if (url.endsWith(".mp4") || url.includes(".m3u8")) {
-        mount.innerHTML = `<video src="${url}" controls autoplay playsinline></video>`; ctrl.classList.remove("hidden"); gLayer.classList.remove("hidden"); cBtn.classList.remove("hidden");
-        const v = getVideo(); ["loadedmetadata","timeupdate","play","pause"].forEach(ev => v.addEventListener(ev, () => syncVideo(v)));
-      } else {
-        mount.innerHTML = `<iframe src="${url}" allow="autoplay; fullscreen" allowfullscreen></iframe>`; ctrl.classList.add("hidden"); gLayer.classList.add("hidden"); cBtn.classList.add("hidden"); document.getElementById("timelineBox").classList.add("hidden");
-      }
+    async function checkAppUpdate() {
+      try { const r = await fetch("./version.json", { cache: "no-store" }); if (r.ok) { const d = await r.json(); if (d.version) document.getElementById("latestVerText").textContent = d.version; if (d.apk_url) document.getElementById("apkDownloadBtn").href = d.apk_url; } } catch {}
     }
-    function closePlayerModal() { if (document.fullscreenElement) document.exitFullscreen().catch(()=>{}); document.getElementById("playerModalBg").style.display = "none"; document.getElementById("mediaMount").innerHTML = ""; }
-    function bindGesture(id, mode) {
-      const el = document.getElementById(id); let sy = 0, sv = 0;
-      el.addEventListener("touchstart", e => { sy = e.touches[0].clientY; sv = mode === "bright" ? brightness : (getVideo()?.volume ?? 1); }, { passive: true });
-      el.addEventListener("touchmove", e => {
-        const next = Math.max(mode === "bright" ? 0.2 : 0, Math.min(1, sv + (sy - e.touches[0].clientY) / 180));
-        if (mode === "bright") { brightness = next; applyDim(); showHud(`☀ ${Math.round(brightness*100)}%`); }
-        else { const v = getVideo(); if (v) { v.volume = next; showHud(`🔊 ${Math.round(next*100)}%`); } }
-      }, { passive: true });
-    }
-    bindGesture("zoneLeft", "bright"); bindGesture("zoneRight", "vol");
+    function shareAppLink() { navigator.clipboard?.writeText(location.href).catch(()=>{}); toast("Link copied"); }
+    function renderAll() { renderHome(); renderFind(); renderTvChannels(); renderMe(); }
 
-    async function loadRemoteCatalog() { try { const r = await fetch("./catalog.json", { cache: "no-store" }); if (r.ok) { const d = await r.json(); const merged = [...(d.movies || []), ...(d.series || [])]; if (merged.length) catalog = merged; } } catch {} renderAll(); }
-    function renderAll() { renderHome(); renderFindGrid(); renderTvChannels(); renderMe(); applyApkUi(); }
+    setInterval(() => {
+      const rem = Math.max(0, Math.floor((offerEnd - Date.now()) / 1000));
+      document.getElementById("offerTimer").textContent = `${String(Math.floor(rem/60)).padStart(2,"0")}:${String(rem%60).padStart(2,"0")}`;
+    }, 1000);
 
-    setInterval(() => { const cd = fmtSec(Math.max(0, offerEnd - Date.now()) / 1000); document.getElementById("offerTimer").textContent = cd; document.querySelectorAll(".offer-cd").forEach(el => el.textContent = cd); }, 1000);
-    applyDim(); initFilters(); renderAll(); loadRemoteCatalog(); checkAppUpdate();
+    document.getElementById("installedVerText").textContent = INSTALLED_VER;
+    renderAll(); checkAppUpdate();
   </script>
 </body>
 </html>
