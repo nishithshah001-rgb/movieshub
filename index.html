@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MoviesHub — Layout Skeleton</title>
+  <title>MoviesHub — A to Z Layout</title>
   <style>
     :root {
       --bg: #0b1514;
@@ -17,16 +17,17 @@
       --border: #243e3c;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 78px; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 78px; overflow-x: hidden; }
     .hidden { display: none !important; }
 
     /* Topbar & Subtabs */
     .topbar { position: sticky; top: 0; z-index: 20; background: rgba(11,21,20,0.95); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 10px 12px; display: flex; gap: 8px; align-items: center; }
-    .search { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 9px 14px; color: var(--text); font-size: 13px; }
+    .search { flex: 1; min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 9px 14px; color: var(--text); font-size: 13px; }
     .pill-btn { background: var(--accent); color: var(--accent-ink); border: none; border-radius: 999px; padding: 8px 12px; font-weight: 800; font-size: 12px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
     .pill-btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
     .pill-btn.offer { background: var(--offer); color: #1b1202; }
-    .subtabs { display: flex; gap: 18px; padding: 10px 14px; border-bottom: 1px solid var(--border); overflow-x: auto; background: var(--bg); }
+    .subtabs { display: flex; gap: 18px; padding: 10px 14px; border-bottom: 1px solid var(--border); overflow-x: auto; background: var(--bg); scrollbar-width: none; }
+    .subtabs::-webkit-scrollbar { display: none; }
     .subtab { color: var(--muted); font-weight: 700; font-size: 14px; cursor: pointer; white-space: nowrap; position: relative; padding-bottom: 4px; }
     .subtab.active { color: var(--text); }
     .subtab.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; border-radius: 999px; background: var(--accent); }
@@ -34,31 +35,38 @@
     /* Sections & Shelves */
     .section { padding: 12px 14px; }
     .section-title { font-size: 15px; font-weight: 800; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-    .section-title .more { color: var(--muted); font-size: 13px; cursor: pointer; }
-    .h-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity; }
-    .h-row .poster-card { min-width: 126px; max-width: 126px; scroll-snap-align: start; }
+    .section-title .more { color: var(--muted); font-size: 14px; cursor: pointer; }
+    .h-row { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 8px; scroll-snap-type: x proximity; scrollbar-width: none; }
+    .h-row::-webkit-scrollbar { display: none; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 
-    /* Clean Slot Cards (Tags hidden until user adds metadata) */
-    .poster-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; cursor: pointer; position: relative; }
-    .poster-art { height: 168px; background: linear-gradient(160deg, var(--surface-2), #0e1918); background-size: cover; background-position: center; position: relative; padding: 6px; display: flex; flex-direction: column; justify-content: space-between; }
+    /* Slot Cards (Metadata hidden until added) */
+    .poster-card { flex: 0 0 114px; width: 114px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; cursor: pointer; position: relative; scroll-snap-align: start; }
+    .grid-3 .poster-card { flex: none; width: auto; }
+    .poster-art { height: 162px; background: linear-gradient(160deg, var(--surface-2), #0e1918); background-size: cover; background-position: center; position: relative; padding: 6px; display: flex; flex-direction: column; justify-content: space-between; }
     .badge-top { align-self: flex-end; background: rgba(11,21,20,0.85); color: #5eead4; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(94,234,212,0.25); }
     .badge-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 4px; }
     .badge-q { background: rgba(0,0,0,0.78); color: #fff; font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 4px; }
     .badge-rate { color: var(--offer); font-size: 11px; font-weight: 900; }
-    .poster-title { padding: 7px 8px; font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 29px; }
-    .list-btn { width: calc(100% - 16px); margin: 0 8px 8px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 5px; font-size: 11px; font-weight: 700; cursor: pointer; }
-    .rank-wrap { display: flex; align-items: flex-end; gap: 2px; }
-    .rank-num { font-size: 42px; font-weight: 900; line-height: 0.85; color: transparent; -webkit-text-stroke: 1.5px var(--accent); user-select: none; }
+    .poster-title { padding: 6px 8px; font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 26px; }
+    .list-btn { width: calc(100% - 14px); margin: 0 7px 7px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 4px 6px; font-size: 10px; font-weight: 700; cursor: pointer; }
 
-    /* Stars & Offer */
-    .star-card { min-width: 84px; text-align: center; cursor: pointer; }
-    .star-avatar { width: 76px; height: 76px; margin: 0 auto 6px; border-radius: 999px; background: var(--surface-2); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 12px; font-weight: 700; }
+    /* Fixed Trending Rank Row (No overlap / No clipping) */
+    .rank-wrap { flex: 0 0 132px; display: flex; align-items: flex-end; position: relative; padding-left: 18px; scroll-snap-align: start; }
+    .rank-num { position: absolute; left: 0; bottom: 2px; font-size: 40px; font-weight: 900; line-height: 0.85; color: var(--bg); -webkit-text-stroke: 1.5px var(--accent); z-index: 2; pointer-events: none; user-select: none; }
+    .rank-wrap .poster-card { width: 114px; flex: 0 0 114px; }
+
+    /* Clean Stars Slots */
+    .star-card { flex: 0 0 76px; text-align: center; cursor: pointer; }
+    .star-avatar { width: 72px; height: 72px; margin: 0 auto; border-radius: 999px; background: var(--surface-2); border: 2px solid var(--border); }
+
+    /* Offer Banner */
     .offer-card { background: linear-gradient(125deg, #114e4a, #0f292e 55%, #3b2608); border: 1px solid rgba(245,158,11,0.45); border-radius: 16px; padding: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
     .countdown-pill { background: rgba(0,0,0,0.45); border: 1px solid rgba(245,158,11,0.5); color: #fde68a; font-size: 11px; font-weight: 800; padding: 5px 9px; border-radius: 8px; text-align: center; margin-bottom: 6px; }
 
     /* Filters, TV, Download, Me */
-    .chip-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+    .chip-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+    .chip-row::-webkit-scrollbar { display: none; }
     .chip { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .chip.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
     .tv-player { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
@@ -139,7 +147,7 @@
       <div class="chip-row" id="genreChips"></div>
       <div class="chip-row" id="langChips"></div>
       <div class="section-title" style="margin-top:8px;">
-        <span id="findCountLabel">0 Slots</span>
+        <span id="findCountLabel">0 Added</span>
         <button class="pill-btn secondary" onclick="openUploadModal()">+ Add Slot</button>
       </div>
       <div class="grid-3" id="findGrid"></div>
@@ -150,7 +158,7 @@
   <div id="tab-tv" class="hidden">
     <div class="section">
       <input id="tvSearch" class="search" style="width:100%;margin-bottom:10px;" placeholder="Search TV..." oninput="renderTvChannels()" />
-      <div class="tv-player"><button class="pill-btn" onclick="toast('Add stream URL in Add/Edit')">▶ Stream Slot</button></div>
+      <div class="tv-player"><button class="pill-btn" onclick="toast('Add stream URL in + Add')">▶ Stream Slot</button></div>
       <div class="chip-row" id="tvLangChips"></div>
       <div class="tv-split">
         <div class="rail" id="tvRail"></div>
@@ -197,7 +205,7 @@
       </div>
     </div>
     <div class="section">
-      <div class="section-title"><span>Watch History</span><span class="more" onclick="clearHistory()">Clear</span></div>
+      <div class="section-title"><span>Continue Watching</span><span class="more" onclick="clearHistory()">Clear</span></div>
       <div class="h-row" id="historyRow"></div>
     </div>
     <div class="section">
@@ -215,11 +223,11 @@
     <div class="nav-item" onclick="switchTab('me', 4)">Me</div>
   </div>
 
-  <!-- ADD MOVIE / JSON BUILDER MODAL (User fills FHD, Rating, Multi later) -->
+  <!-- ADD MOVIE / JSON BUILDER MODAL -->
   <div id="uploadModalBg" class="modal-bg center" onclick="closeBg(event,'uploadModalBg')">
     <div class="modal" onclick="event.stopPropagation()">
-      <div class="modal-head"><strong>Add Movie Slot (catalog.json)</strong><button class="close-btn" onclick="closeModal('uploadModalBg')">✕</button></div>
-      <input id="upTitle" class="input" placeholder="Movie / Series Title" />
+      <div class="modal-head"><strong>Add Slot (catalog.json)</strong><button class="close-btn" onclick="closeModal('uploadModalBg')">✕</button></div>
+      <input id="upTitle" class="input" placeholder="Title" />
       <select id="upType" class="field">
         <option value="Movie">Movie</option>
         <option value="Web Series">Web Series</option>
@@ -227,7 +235,7 @@
         <option value="Anime">Anime</option>
       </select>
       <input id="upPoster" class="input" placeholder="Poster URL (optional)" />
-      <input id="upStream" class="input" placeholder="Video / Embed URL (optional)" />
+      <input id="upStream" class="input" placeholder="Stream URL (optional)" />
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
         <input id="upQuality" class="input" placeholder="Quality (opt)" />
         <input id="upRating" class="input" placeholder="Rating (opt)" />
@@ -270,7 +278,7 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- EMPTY FALLBACK JSON (No hardcoded movies) -->
+  <!-- EMPTY FALLBACK JSON -->
   <script id="embedded-catalog-json" type="application/json">
     { "movies": [], "series": [] }
   </script>
@@ -279,14 +287,14 @@
     const UPI_ID = "Q432739128@ybl";
     const UPI_NAME = "MoviesHub";
     const INSTALLED_VER = "v1.1";
-    const KEYS = { catalog: "mh_cat_empty_v1", tags: "mh_show_tags_v1", vip: "mh_vip_empty_v1", hist: "mh_hist_empty_v1", watch: "mh_watch_empty_v1" };
+    const KEYS = { catalog: "mh_cat_az_v1", tags: "mh_tags_az_v1", vip: "mh_vip_az_v1", hist: "mh_hist_az_v1" };
 
     let catalog = (() => {
       try { const s = JSON.parse(localStorage.getItem(KEYS.catalog) || "null"); if (Array.isArray(s)) return s; } catch {}
       try { const e = JSON.parse(document.getElementById("embedded-catalog-json").textContent); return [...(e.movies||[]), ...(e.series||[])]; } catch { return []; }
     })();
 
-    let showTags = localStorage.getItem(KEYS.tags) === "true"; // Default OFF until user enters metadata
+    let showTags = localStorage.getItem(KEYS.tags) === "true";
     let homeSubtab = "All";
     let selectedPlan = { amt: 100, label: "1 Month" };
     let offerEnd = Date.now() + (59 * 60 + 30) * 1000;
@@ -329,13 +337,16 @@
     function renderHome() {
       const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
       const filtered = catalog.filter(x => (homeSubtab === "All" || x.type === homeSubtab) && (!q || (x.title||"").toLowerCase().includes(q)));
-      const emptySlots = Array.from({ length: 4 }, (_, i) => ({ id: "slot-" + i }));
+      const emptySlots = Array.from({ length: 5 }, (_, i) => ({ id: "slot-" + i }));
       const movies = filtered.filter(x => x.type === "Movie");
       const series = filtered.filter(x => x.type !== "Movie");
 
       const shelves = [
         { title: "Popular Movies", items: movies.length ? movies : emptySlots, list: false },
         { title: "Popular WebSeries", items: series.length ? series : emptySlots, list: false },
+        { title: "Continue Watching", items: emptySlots.slice(0, 4), list: false },
+        { title: "Action & Thriller", items: emptySlots, list: false },
+        { title: "Comedy & Drama", items: emptySlots, list: false },
         { title: "Upcoming", items: filtered.length ? filtered : emptySlots, list: true }
       ];
 
@@ -348,11 +359,11 @@
       html += `
         <div class="section">
           <div class="section-title"><span>Trending</span></div>
-          <div class="h-row">${[1,2,3].map(n => `<div class="rank-wrap"><div class="rank-num">${n}</div><div style="width:106px;">${slotCard(filtered[n-1] || {}, false)}</div></div>`).join("")}</div>
+          <div class="h-row">${[1,2,3].map(n => `<div class="rank-wrap"><div class="rank-num">${n}</div>${slotCard(filtered[n-1] || {}, false)}</div>`).join("")}</div>
         </div>
         <div class="section">
           <div class="section-title"><span>Stars</span></div>
-          <div class="h-row">${[1,2,3,4,5].map(n => `<div class="star-card"><div class="star-avatar">0${n}</div></div>`).join("")}</div>
+          <div class="h-row">${[1,2,3,4,5].map(() => `<div class="star-card"><div class="star-avatar"></div></div>`).join("")}</div>
         </div>`;
 
       document.getElementById("homeShelves").innerHTML = html;
