@@ -314,7 +314,7 @@
       </select>
       <input id="upReleaseDate" class="input" placeholder="Release date (for Upcoming, e.g. Dec.25)" />
       <input id="upPoster" class="input" placeholder="Poster URL (optional)" />
-      <input id="upStream" class="input" placeholder="Stream URL (optional)" />
+      <input id="upStream" class="input" placeholder="Stream URL (HTTPS mp4/YouTube/Vimeo)" />
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
         <input id="upQuality" class="input" placeholder="Quality (opt)" />
         <input id="upRating" class="input" placeholder="Rating (opt)" />
@@ -357,6 +357,24 @@
     </div>
   </div>
 
+  <!-- SERVER STREAM PLAYER (#mhPlayer) -->
+  <div id="mhPlayer" style="display:none;position:fixed;inset:0;z-index:99999;background:#000;padding:15px;">
+    <button onclick="closeMHPlayer()" style="padding:12px 20px;margin-bottom:15px;border-radius:999px;border:1px solid #243e3c;background:#192d2c;color:#eef7f6;font-weight:800;cursor:pointer;">
+      ← Back
+    </button>
+    <h3 id="mhTitle" style="color:white;margin-bottom:12px;"></h3>
+    <video id="mhVideo" controls playsinline style="width:100%;max-height:75vh;background:#111;border-radius:12px;"></video>
+  </div>
+
+  <!-- THIRD-PARTY / EMBED PLAYER OVERLAY (#thirdPartyPlayer) -->
+  <div id="thirdPartyPlayer" style="display:none;position:fixed;inset:0;background:#000;z-index:99999;padding:15px;">
+    <button onclick="closeThirdPartyPlayer()" style="padding:12px 20px;margin-bottom:15px;border-radius:999px;border:1px solid #243e3c;background:#192d2c;color:#eef7f6;font-weight:800;cursor:pointer;">
+      ← Back
+    </button>
+    <h3 id="thirdPartyTitle" style="color:white;margin-bottom:12px;"></h3>
+    <div id="thirdPartyScreen" style="width:100%;aspect-ratio:16/9;background:#111;border-radius:12px;overflow:hidden;"></div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script id="embedded-catalog-json" type="application/json">
@@ -367,6 +385,7 @@
     const UPI_ID = "Q432739128@ybl";
     const UPI_NAME = "MoviesHub";
     const INSTALLED_VER = "v1.1";
+    const MOVIE_SERVER = "https://YOUR-SERVER-DOMAIN.com";
     const GENRES = [
       "Comedy Movie",
       "Romantic Movie",
@@ -632,14 +651,51 @@
       document.getElementById("splashToggleState").textContent = splashCfg.enabled ? "ON" : "OFF";
       document.getElementById("settingsModalBg").style.display = "flex";
     }
+
     function openSlotModal(id) {
-      const item = catalog.find(x => x.id === id);
+      const item = catalog.find(x => String(x.id) === String(id));
       if (!item) return openUploadModal();
-      const hist = getArr(KEYS.hist).filter(x => x !== item.title); hist.unshift(item.title); setArr(KEYS.hist, hist.slice(0,8));
+
+      const hist = getArr(KEYS.hist).filter(x => x !== item.title);
+      hist.unshift(item.title);
+      setArr(KEYS.hist, hist.slice(0, 8));
       renderMe();
-      if (item.url) window.open(item.url, "_blank", "noopener");
-      else toast(item.title + (item.url ? "" : " — Stream URL khali hai"));
+
+      if (item.source === "server") {
+        playServerMovie(item.id, item.title);
+        return;
+      }
+
+      if (!item.url) {
+        toast(item.title + " — Stream URL khali hai");
+        return;
+      }
+
+      let link;
+      try {
+        link = new URL(item.url);
+      } catch {
+        alert("Invalid video link");
+        return;
+      }
+
+      const isLocalHost = link.hostname === "localhost" || link.hostname === "127.0.0.1";
+      if (link.protocol !== "https:" && !(link.protocol === "http:" && isLocalHost)) {
+        alert("Only secure HTTPS links are allowed");
+        return;
+      }
+
+      const isSupportedEmbed =
+        /\.(mp4|webm|ogg)(\?.*)?$/i.test(link.href) ||
+        ["www.youtube.com", "youtube.com", "youtu.be", "vimeo.com", "player.vimeo.com"].includes(link.hostname);
+
+      if (isSupportedEmbed) {
+        playThirdParty(item.url, item.title);
+      } else {
+        window.open(item.url, "_blank", "noopener,noreferrer");
+      }
     }
+
     function clearHistory() { localStorage.removeItem(KEYS.hist); renderMe(); }
     function renderMe() {
       const h = getArr(KEYS.hist);
@@ -659,7 +715,7 @@
     function shareAppLink() { navigator.clipboard?.writeText(location.href).catch(()=>{}); toast("Link copied"); }
     function renderAll() { renderHome(); renderFind(); renderTvChannels(); renderMe(); }
 
-    /* Global exposure for catalog-auto.js (Bug #1 Fix) */
+    /* Global exposure for catalog-auto.js */
     window.catalog = catalog;
     window.KEYS = KEYS;
     window.renderAll = renderAll;
@@ -672,6 +728,154 @@
     document.getElementById("installedVerText").textContent = INSTALLED_VER;
     renderAll(); checkAppUpdate(); startSplash();
   </script>
+
+  <!-- SERVER CATALOG SYNC + PLAYER -->
+  <script>
+    async function loadServerMovies() {
+      const base = (MOVIE_SERVER || "").trim().replace(/\/$/, "");
+      if (!base || base.includes("YOUR-SERVER-DOMAIN")) return [];
+
+      const response = await fetch(base + "/api/movies", { cache: "no-store" });
+      if (!response.ok) throw new Error("Catalogue loading failed");
+
+      const raw = await response.json();
+      const list = Array.isArray(raw) ? raw : [
+        ...(Array.isArray(raw.movies) ? raw.movies : []),
+        ...(Array.isArray(raw.series) ? raw.series : []),
+        ...(Array.isArray(raw.upcoming) ? raw.upcoming : [])
+      ];
+
+      const serverItems = list.map(m => ({
+        ...m,
+        source: "server",
+        url: m.url || `${base}/api/stream/${encodeURIComponent(m.id)}`
+      }));
+
+      const nonServer = catalog.filter(item => item.source !== "server");
+      const ids = new Set(nonServer.map(item => String(item.id)));
+      catalog = [...nonServer, ...serverItems.filter(item => !ids.has(String(item.id)))];
+
+      window.catalog = catalog;
+      localStorage.setItem(KEYS.catalog, JSON.stringify(catalog));
+      renderAll();
+      return serverItems;
+    }
+
+    function playServerMovie(id, title = "Now Playing") {
+      const base = (MOVIE_SERVER || "").trim().replace(/\/$/, "");
+      if (!base || base.includes("YOUR-SERVER-DOMAIN")) {
+        alert("Server URL set nahi hai.");
+        return;
+      }
+      const player = document.getElementById("mhPlayer");
+      const video = document.getElementById("mhVideo");
+      document.getElementById("mhTitle").textContent = title;
+      video.src = `${base}/api/stream/${encodeURIComponent(id)}`;
+      player.style.display = "block";
+      video.play().catch(() => {});
+    }
+
+    function closeMHPlayer() {
+      const video = document.getElementById("mhVideo");
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+      document.getElementById("mhPlayer").style.display = "none";
+    }
+
+    loadServerMovies().catch(() => {});
+  </script>
+
+  <!-- THIRD-PARTY / EMBED PLAYER -->
+  <script>
+    function playThirdParty(url, title = "Now Playing") {
+      const player = document.getElementById("thirdPartyPlayer");
+      const screen = document.getElementById("thirdPartyScreen");
+
+      let link;
+      try {
+        link = new URL(url);
+      } catch {
+        alert("Invalid video link");
+        return;
+      }
+
+      const isLocalHost = link.hostname === "localhost" || link.hostname === "127.0.0.1";
+      if (link.protocol !== "https:" && !(link.protocol === "http:" && isLocalHost)) {
+        alert("Only secure HTTPS links are allowed");
+        return;
+      }
+
+      screen.innerHTML = "";
+      document.getElementById("thirdPartyTitle").textContent = title;
+
+      const video = document.createElement("video");
+      video.controls = true;
+      video.autoplay = true;
+      video.playsInline = true;
+      video.style.width = "100%";
+      video.style.height = "100%";
+
+      if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(link.href)) {
+        video.src = link.href;
+        screen.appendChild(video);
+      } else if (
+        link.hostname === "www.youtube.com" ||
+        link.hostname === "youtube.com" ||
+        link.hostname === "youtu.be"
+      ) {
+        let id = "";
+        if (link.hostname === "youtu.be") {
+          id = link.pathname.split("/").filter(Boolean)[0] || "";
+        } else if (link.pathname.startsWith("/shorts/") || link.pathname.startsWith("/embed/")) {
+          id = link.pathname.split("/")[2] || "";
+        } else {
+          id = link.searchParams.get("v") || link.pathname.split("/").filter(Boolean).pop() || "";
+        }
+
+        if (!id) {
+          alert("Invalid YouTube link");
+          return;
+        }
+
+        const frame = document.createElement("iframe");
+        frame.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id);
+        frame.allow = "autoplay; encrypted-media; picture-in-picture";
+        frame.allowFullscreen = true;
+        frame.style.cssText = "width:100%;height:100%;border:0;";
+        screen.appendChild(frame);
+      } else if (link.hostname === "vimeo.com" || link.hostname === "player.vimeo.com") {
+        const id = link.pathname.split("/").filter(Boolean).pop() || "";
+        if (!id) {
+          alert("Invalid Vimeo link");
+          return;
+        }
+
+        const frame = document.createElement("iframe");
+        frame.src = "https://player.vimeo.com/video/" + encodeURIComponent(id);
+        frame.allow = "autoplay; fullscreen; picture-in-picture";
+        frame.allowFullscreen = true;
+        frame.style.cssText = "width:100%;height:100%;border:0;";
+        screen.appendChild(frame);
+      } else {
+        window.open(link.href, "_blank", "noopener,noreferrer");
+        return;
+      }
+
+      player.style.display = "block";
+    }
+
+    function closeThirdPartyPlayer() {
+      const screen = document.getElementById("thirdPartyScreen");
+      screen.querySelectorAll("video, iframe").forEach(el => {
+        el.pause?.();
+        el.src = "";
+      });
+      screen.innerHTML = "";
+      document.getElementById("thirdPartyPlayer").style.display = "none";
+    }
+  </script>
+
   <script src="./catalog-auto.js"></script>
 </body>
 </html>
