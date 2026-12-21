@@ -39,8 +39,8 @@
     .chip.active { background: var(--accent); color: #06211b; border-color: var(--accent); font-weight: 700; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; cursor: pointer; }
-    .thumb { height: 128px; background: var(--surface-2); position: relative; padding: 6px; display: flex; flex-direction: column; justify-content: space-between; }
-    .tag { align-self: flex-start; background: rgba(0,0,0,0.65); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
+    .thumb { height: 128px; background: var(--surface-2); position: relative; padding: 6px; display: flex; flex-direction: column; justify-content: space-between; background-size: cover; background-position: center; }
+    .tag { align-self: flex-start; background: rgba(0,0,0,0.72); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
     .timer { background: var(--accent-2); color: #fff; font-size: 10px; padding: 3px 6px; border-radius: 4px; font-weight: 700; }
     .card-body { padding: 8px; font-size: 11px; color: var(--muted); }
     .tv-split { display: grid; grid-template-columns: 115px 1fr; gap: 10px; }
@@ -81,8 +81,31 @@
     .code-box { margin-top: 12px; display: flex; gap: 8px; }
     .code-input { flex: 1; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 13px; }
     .history-empty { color: var(--muted); font-size: 13px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; }
-    .player-box { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
+
+    /* Player + Gesture Overlay */
+    .player-box { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
+    .player-box:fullscreen { width: 100vw; height: 100vh; aspect-ratio: auto; border-radius: 0; margin: 0; }
     .player-box iframe, .player-box video { width: 100%; height: 100%; border: 0; display: block; }
+    .dim-layer { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 2; }
+    .gesture-layer { position: absolute; inset: 0; z-index: 3; display: grid; grid-template-columns: 1fr 1fr; touch-action: none; }
+    .gesture-zone { height: 100%; }
+    .center-play-btn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 4; width: 58px; height: 58px; border-radius: 999px; border: 2px solid rgba(255,255,255,0.85); background: rgba(0,0,0,0.58); color: #fff; font-size: 22px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .gesture-hud { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); z-index: 5; background: rgba(0,0,0,0.78); color: #fff; border: 1px solid rgba(255,255,255,0.22); border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 700; pointer-events: none; opacity: 0; transition: opacity 0.15s ease; }
+    .gesture-hud.show { opacity: 1; }
+    .fs-exit-btn { position: absolute; top: 14px; right: 14px; z-index: 6; background: rgba(0,0,0,0.65); color: #fff; border: 1px solid rgba(255,255,255,0.3); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; display: none; }
+    .player-box:fullscreen .fs-exit-btn { display: inline-flex; }
+
+    /* Episode Picker */
+    .episode-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .episode-bar label { font-size: 12px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+    .episode-select { flex: 1; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 12px; }
+
+    /* Timeline */
+    .timeline-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+    .timeline-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .timeline-range { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .timeline-marks { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 4px; }
+
     .quality-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
     .quality-label { font-size: 12px; color: var(--muted); font-weight: 600; }
     .q-btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
@@ -95,7 +118,7 @@
 </head>
 <body>
   <div class="topbar">
-    <input id="searchInput" class="search" placeholder="Search MoviesHub categories..." oninput="renderGrids()" />
+    <input id="searchInput" class="search" placeholder="Search MoviesHub categories & series..." oninput="renderGrids()" />
     <button id="apkTopBtn" class="pill-btn" onclick="switchTab('download', document.querySelectorAll('.nav-item')[3])">APK v1.1</button>
   </div>
 
@@ -105,6 +128,7 @@
       <div class="subtab active" onclick="setSubtab(this, 'Home')">Home</div>
       <div class="subtab" onclick="setSubtab(this, 'Shows')">Shows</div>
       <div class="subtab" onclick="setSubtab(this, 'Movie')">Movie</div>
+      <div class="subtab" onclick="setSubtab(this, 'Web Series')">Web Series</div>
       <div class="subtab" onclick="setSubtab(this, 'Anime')">Anime</div>
     </div>
 
@@ -291,13 +315,45 @@
         <h3 id="infoTitle"></h3>
         <button class="close-btn" onclick="closeInfoModal()">✕</button>
       </div>
-      <div id="playerContainer" class="player-box hidden"></div>
+      <div id="playerContainer" class="player-box hidden">
+        <div id="mediaMount" style="width:100%;height:100%;"></div>
+        <div id="dimLayer" class="dim-layer"></div>
+        <div id="gestureLayer" class="gesture-layer hidden">
+          <div id="zoneBrightness" class="gesture-zone" title="Left: Swipe up/down Brightness, left/right Seek"></div>
+          <div id="zoneVolume" class="gesture-zone" title="Right: Swipe up/down Volume, left/right Seek"></div>
+        </div>
+        <button id="centerPlayBtn" class="center-play-btn hidden" onclick="togglePlayPause()">⏸</button>
+        <div id="gestureHud" class="gesture-hud"></div>
+        <button id="fsExitBtn" class="fs-exit-btn" onclick="toggleFullscreen()">✕ Exit FS</button>
+      </div>
+
+      <div id="episodeBar" class="episode-bar hidden">
+        <label for="episodeSelect">Episode:</label>
+        <select id="episodeSelect" class="episode-select" onchange="onEpisodeChange(this.value)"></select>
+      </div>
+
+      <div id="timelineBox" class="timeline-box hidden">
+        <div class="timeline-head">
+          <span id="timeCurrent">00:00:00</span>
+          <span>Swipe ◀ / ▶ to seek • 00:30 mark</span>
+          <span id="timeTotal">3:00:00</span>
+        </div>
+        <input id="timelineRange" class="timeline-range" type="range" min="0" max="10800" value="30" oninput="onTimelineInput(this.value)" />
+        <div class="timeline-marks">
+          <span>0:00</span>
+          <span>0:30</span>
+          <span>1:00:00</span>
+          <span>2:00:00</span>
+          <span>3:00:00</span>
+        </div>
+      </div>
+
       <div id="ctrlBar" class="ctrl-bar hidden">
+        <button id="btnBack10" class="c-btn" onclick="seekBy(-10)">⏪ -10s</button>
         <button id="btnPlayPause" class="c-btn" onclick="togglePlayPause()">⏸ Pause</button>
+        <button id="btnFwd10" class="c-btn" onclick="seekBy(10)">⏩ +10s</button>
         <button id="btnMute" class="c-btn" onclick="toggleMute()">🔊 Mute</button>
-        <button id="btnVolDown" class="c-btn" onclick="changeVolume(-0.15)">Vol -</button>
-        <button id="btnVolUp" class="c-btn" onclick="changeVolume(0.15)">Vol +</button>
-        <button id="btnFullscreen" class="c-btn" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+        <button id="btnFullscreen" class="c-btn" onclick="toggleFullscreen()">⛶ FS</button>
         <span id="volReadout" class="vol-readout">100%</span>
       </div>
       <div id="qualityBar" class="quality-bar hidden">
@@ -318,25 +374,20 @@
     const VALID_CODES = ["VIP100", "MHVIP100"];
     const HISTORY_KEY = "movieshub_history";
     const QUALITY_KEY = "movieshub_quality";
+    const BRIGHTNESS_KEY = "movieshub_brightness";
+    const MOVIE_DURATION_SEC = 10800; // Fallback only if metadata duration unavailable
+    const CATALOG_URL = "./catalog.json";
 
     // GitHub Release v1.1 APK direct link
     const APK_DOWNLOAD_URL = "https://github.com/nishithshah001-rgb/movieshub/releases/download/v1.1/MoviesHub-v1.1.apk";
 
-    // Har item ke liye 480p / 720p / 1080p links (.mp4 / .m3u8 / embed URL) dalein
     const STREAMS = {
-      "Featured Stream": {
-        "480p": "https://www.youtube.com/embed/dQw4w9WgXcQ",
-        "720p": "https://www.youtube.com/embed/dQw4w9WgXcQ",
-        "1080p": "https://www.youtube.com/embed/dQw4w9WgXcQ"
-      },
+      "Featured Stream": { "480p": "https://www.youtube.com/embed/dQw4w9WgXcQ", "720p": "https://www.youtube.com/embed/dQw4w9WgXcQ", "1080p": "https://www.youtube.com/embed/dQw4w9WgXcQ" },
       "Shows": { "480p": "", "720p": "", "1080p": "" },
       "Movie": { "480p": "", "720p": "", "1080p": "" },
+      "Web Series": { "480p": "", "720p": "", "1080p": "" },
       "Anime": { "480p": "", "720p": "", "1080p": "" },
-      "Hindi": {
-        "480p": "https://www.youtube.com/embed/dQw4w9WgXcQ",
-        "720p": "https://www.youtube.com/embed/dQw4w9WgXcQ",
-        "1080p": "https://www.youtube.com/embed/dQw4w9WgXcQ"
-      },
+      "Hindi": { "480p": "https://www.youtube.com/embed/dQw4w9WgXcQ", "720p": "https://www.youtube.com/embed/dQw4w9WgXcQ", "1080p": "https://www.youtube.com/embed/dQw4w9WgXcQ" },
       "Tamil": { "480p": "", "720p": "", "1080p": "" },
       "Kannada": { "480p": "", "720p": "", "1080p": "" },
       "English": { "480p": "", "720p": "", "1080p": "" },
@@ -348,14 +399,17 @@
       "Channel Category 03": { "480p": "", "720p": "", "1080p": "" }
     };
 
-    const languages = ["Hindi", "Tamil", "Kannada", "English", "Marathi", "Gujarati", "Hindi Dubbed"];
+    const categories = ["Hindi", "Tamil", "Kannada", "English", "Marathi", "Gujarati", "Hindi Dubbed", "Web Series"];
     const unlockAt = Date.now() + 72 * 3600 * 1000;
     let selectedLang = "All";
     let currentLine = "line01";
     let currentSlotTitle = "";
     let currentSlotBody = "";
     let selectedQuality = localStorage.getItem(QUALITY_KEY) || "720p";
-
+    let brightness = Math.max(0.2, Math.min(1, Number(localStorage.getItem(BRIGHTNESS_KEY) || "1")));
+    let simulatedTime = 30;
+    let hudTimer = null;
+    let catalogData = { movies: [], series: [] };
     let isVip = localStorage.getItem("movieshub_vip_unlocked") === "true";
 
     if (APK_DOWNLOAD_URL.trim()) {
@@ -363,6 +417,29 @@
       apkBtn.href = APK_DOWNLOAD_URL.trim();
       apkBtn.classList.remove("hidden");
       document.getElementById("apkStatusText").textContent = "APK v1.1 ready hai — upar button se download karein.";
+    }
+
+    function formatHms(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function applyBrightness() {
+      const dim = document.getElementById("dimLayer");
+      dim.style.opacity = String(Math.max(0, Math.min(0.8, 1 - brightness)));
+      localStorage.setItem(BRIGHTNESS_KEY, String(brightness));
+    }
+
+    function showHud(text) {
+      const hud = document.getElementById("gestureHud");
+      hud.textContent = text;
+      hud.classList.add("show");
+      clearTimeout(hudTimer);
+      hudTimer = setTimeout(() => hud.classList.remove("show"), 900);
     }
 
     function formatRemaining(ms) {
@@ -374,11 +451,8 @@
     }
 
     function getHistory() {
-      try {
-        return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
-      } catch {
-        return [];
-      }
+      try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); }
+      catch { return []; }
     }
 
     function addHistory(title) {
@@ -405,7 +479,7 @@
       emptyEl.classList.add("hidden");
       gridEl.classList.remove("hidden");
       gridEl.innerHTML = list.map((item, i) => `
-        <div class="card" onclick="openSlot('${item}', 'Watched in MoviesHub')">
+        <div class="card" onclick="openSlot('${item.replace(/'/g, "\\'")}', 'Watched in MoviesHub')">
           <div class="thumb">
             <span class="tag">${item.toUpperCase()}</span>
             <span class="timer">${isVip ? "VIP ACTIVE" : "SAVED"}</span>
@@ -423,7 +497,7 @@
     allChip.onclick = () => selectLang("All", allChip);
     langChips.appendChild(allChip);
 
-    languages.forEach(lang => {
+    categories.forEach(lang => {
       const c = document.createElement("div");
       c.className = "lang-card";
       c.innerHTML = `<strong>${lang}</strong><span>Category ›</span>`;
@@ -470,10 +544,36 @@
       }
     }
 
+    function buildCatalogCards() {
+      const cards = [];
+      (catalogData.series || []).forEach(s => {
+        if (!s || !s.title) return;
+        cards.push({
+          title: s.title,
+          tag: "WEB SERIES",
+          category: s.language || "Web Series",
+          poster: s.poster || "",
+          meta: "Series • Episodes"
+        });
+      });
+      (catalogData.movies || []).forEach(m => {
+        if (!m || !m.title) return;
+        cards.push({
+          title: m.title,
+          tag: "MOVIE",
+          category: m.language || "Movie",
+          poster: m.poster || "",
+          meta: "Movie • HD"
+        });
+      });
+      return cards;
+    }
+
     function renderGrids() {
       const query = (document.getElementById("searchInput").value || "").trim().toLowerCase();
       const cd = formatRemaining(unlockAt - Date.now());
-      const items = languages
+
+      const catCards = categories
         .filter(l => (selectedLang === "All" || l === selectedLang) && (!query || l.toLowerCase().includes(query)))
         .map((l, i) => `
           <div class="card" onclick="openSlot('${l}', '${isVip ? "VIP Unlocked • Ad-Free" : "Free Slot • Buy VIP for Early Access"}')">
@@ -483,23 +583,105 @@
             </div>
             <div class="card-body">Slot #${i + 1} • ${isVip ? "Ad-Free" : "Ads"}</div>
           </div>
-        `).join("");
+        `);
 
+      const catalogHtml = buildCatalogCards()
+        .filter(item => {
+          const matchLang = selectedLang === "All" || item.category === selectedLang || (selectedLang === "Web Series" && item.tag === "WEB SERIES");
+          const matchQuery = !query || item.title.toLowerCase().includes(query) || item.category.toLowerCase().includes(query);
+          return matchLang && matchQuery;
+        })
+        .map(item => `
+          <div class="card" onclick="openSlot('${item.title.replace(/'/g, "\\'")}', '${item.meta}')">
+            <div class="thumb" style="${item.poster ? `background-image:url('${item.poster.replace(/'/g, "%27")}')` : ""}">
+              <span class="tag">${item.tag}</span>
+              <span class="timer">${item.category}</span>
+            </div>
+            <div class="card-body">${item.title}</div>
+          </div>
+        `);
+
+      const items = [...catalogHtml, ...catCards].join("");
       document.getElementById("homeGrid").innerHTML = items;
       document.getElementById("findGrid").innerHTML = items;
       applyStatusUI();
       renderHistory();
     }
 
+    function registerCatalogStreams(data) {
+      (data.movies || []).forEach(m => {
+        if (!m || !m.title) return;
+        STREAMS[m.title] = {
+          "480p": (m.qualities && m.qualities["480p"]) || "",
+          "720p": (m.qualities && m.qualities["720p"]) || "",
+          "1080p": (m.qualities && m.qualities["1080p"]) || ""
+        };
+      });
+      (data.series || []).forEach(s => {
+        if (!s || !s.title || !Array.isArray(s.seasons)) return;
+        s.seasons.forEach(sec => {
+          (sec.episodes || []).forEach(ep => {
+            const key = `${s.title} - ${ep.code || ep.title || "Ep"}`;
+            STREAMS[key] = {
+              "480p": (ep.qualities && ep.qualities["480p"]) || "",
+              "720p": (ep.qualities && ep.qualities["720p"]) || "",
+              "1080p": (ep.qualities && ep.qualities["1080p"]) || ""
+            };
+          });
+        });
+      });
+    }
+
+    async function loadCatalog() {
+      try {
+        const res = await fetch(CATALOG_URL, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        catalogData = {
+          movies: Array.isArray(data.movies) ? data.movies : [],
+          series: Array.isArray(data.series) ? data.series : []
+        };
+        registerCatalogStreams(catalogData);
+        renderGrids();
+      } catch (_) {}
+    }
+
+    function populateSeriesEpisodes(title) {
+      const bar = document.getElementById("episodeBar");
+      const select = document.getElementById("episodeSelect");
+      const seriesObj = (catalogData.series || []).find(s => s.title === title);
+      if (!seriesObj || !Array.isArray(seriesObj.seasons)) {
+        bar.classList.add("hidden");
+        return null;
+      }
+      const options = [];
+      seriesObj.seasons.forEach(sec => {
+        (sec.episodes || []).forEach(ep => {
+          const code = ep.code || ep.title || "Ep";
+          const key = `${seriesObj.title} - ${code}`;
+          options.push({ key, label: `S${sec.season} • ${code} - ${ep.title || ""}`.trim() });
+        });
+      });
+      if (!options.length) {
+        bar.classList.add("hidden");
+        return null;
+      }
+      select.innerHTML = options.map(o => `<option value="${o.key.replace(/"/g, "&quot;")}">${o.label}</option>`).join("");
+      bar.classList.remove("hidden");
+      return options[0].key;
+    }
+
+    function onEpisodeChange(streamKey) {
+      currentSlotTitle = streamKey;
+      renderSlotPlayer(streamKey, currentSlotBody, selectedQuality);
+    }
+
     function resolveStreamUrl(title, quality) {
       const entry = STREAMS[title];
       if (!entry) return { url: "", usedQuality: quality, fallback: false };
-      if (typeof entry === "string") {
-        return { url: entry.trim(), usedQuality: quality, fallback: false };
-      }
+      if (typeof entry === "string") return { url: entry.trim(), usedQuality: quality, fallback: false };
       const chosen = (entry[quality] || "").trim();
       if (chosen) return { url: chosen, usedQuality: quality, fallback: false };
-
       for (const q of ["720p", "480p", "1080p"]) {
         const alt = (entry[q] || "").trim();
         if (alt) return { url: alt, usedQuality: q, fallback: true };
@@ -517,49 +699,82 @@
       selectedQuality = quality;
       localStorage.setItem(QUALITY_KEY, quality);
       updateQualityButtons(quality);
-      if (currentSlotTitle) {
-        renderSlotPlayer(currentSlotTitle, currentSlotBody, quality);
+      if (currentSlotTitle) renderSlotPlayer(currentSlotTitle, currentSlotBody, quality);
+    }
+
+    function syncTimelineUI(video) {
+      const range = document.getElementById("timelineRange");
+      const curEl = document.getElementById("timeCurrent");
+      const totEl = document.getElementById("timeTotal");
+      if (video && Number.isFinite(video.duration) && video.duration > 0) {
+        const maxSec = Math.floor(video.duration);
+        range.max = String(maxSec);
+        range.value = String(Math.floor(video.currentTime));
+        curEl.textContent = formatHms(video.currentTime);
+        totEl.textContent = formatHms(maxSec);
+      } else {
+        range.max = String(MOVIE_DURATION_SEC);
+        range.value = String(Math.floor(simulatedTime));
+        curEl.textContent = formatHms(simulatedTime);
+        totEl.textContent = "3:00:00";
       }
+    }
+
+    function onTimelineInput(val) {
+      const sec = Number(val) || 0;
+      const v = getActiveVideo();
+      if (v && Number.isFinite(v.duration) && v.duration > 0) v.currentTime = sec;
+      else simulatedTime = sec;
+      syncTimelineUI(v);
+      showHud(`⏱ ${formatHms(sec)}`);
+    }
+
+    function seekBy(deltaSec) {
+      const v = getActiveVideo();
+      if (v && Number.isFinite(v.duration) && v.duration > 0) {
+        v.currentTime = Math.max(0, Math.min(v.duration, v.currentTime + deltaSec));
+        syncTimelineUI(v);
+      } else {
+        simulatedTime = Math.max(0, Math.min(MOVIE_DURATION_SEC, simulatedTime + deltaSec));
+        syncTimelineUI(null);
+      }
+      showHud(deltaSec < 0 ? `⏪ ${deltaSec}s` : `⏩ +${deltaSec}s`);
     }
 
     function syncVideoControlsUI(video) {
       const btnPlay = document.getElementById("btnPlayPause");
       const btnMute = document.getElementById("btnMute");
-      const btnVolDown = document.getElementById("btnVolDown");
-      const btnVolUp = document.getElementById("btnVolUp");
+      const btnBack = document.getElementById("btnBack10");
+      const btnFwd = document.getElementById("btnFwd10");
       const readout = document.getElementById("volReadout");
+      const centerBtn = document.getElementById("centerPlayBtn");
 
       if (!video) {
-        btnPlay.disabled = true;
-        btnMute.disabled = true;
-        btnVolDown.disabled = true;
-        btnVolUp.disabled = true;
+        [btnPlay, btnMute, btnBack, btnFwd].forEach(b => b.disabled = true);
         btnPlay.textContent = "▶ Play";
         btnMute.textContent = "🔇 Mute";
         readout.textContent = "Embed";
+        centerBtn.classList.add("hidden");
         return;
       }
-
-      btnPlay.disabled = false;
-      btnMute.disabled = false;
-      btnVolDown.disabled = false;
-      btnVolUp.disabled = false;
-
+      [btnPlay, btnMute, btnBack, btnFwd].forEach(b => b.disabled = false);
+      centerBtn.classList.remove("hidden");
       btnPlay.textContent = video.paused ? "▶ Play" : "⏸ Pause";
+      centerBtn.textContent = video.paused ? "▶" : "⏸";
       btnMute.textContent = video.muted ? "🔇 Unmute" : "🔊 Mute";
-      const pct = Math.round((video.muted ? 0 : video.volume) * 100);
-      readout.textContent = `${pct}%`;
+      readout.textContent = `${Math.round((video.muted ? 0 : video.volume) * 100)}%`;
+      syncTimelineUI(video);
     }
 
     function getActiveVideo() {
-      return document.querySelector("#playerContainer video");
+      return document.querySelector("#mediaMount video");
     }
 
     function togglePlayPause() {
       const v = getActiveVideo();
       if (!v) return;
-      if (v.paused) v.play().catch(() => {});
-      else v.pause();
+      if (v.paused) { v.play().catch(() => {}); showHud("▶ Play"); }
+      else { v.pause(); showHud("⏸ Pause"); }
       syncVideoControlsUI(v);
     }
 
@@ -569,79 +784,118 @@
       v.muted = !v.muted;
       if (!v.muted && v.volume === 0) v.volume = 0.5;
       syncVideoControlsUI(v);
-    }
-
-    function changeVolume(delta) {
-      const v = getActiveVideo();
-      if (!v) return;
-      const next = Math.max(0, Math.min(1, Number((v.volume + delta).toFixed(2))));
-      v.volume = next;
-      v.muted = next === 0;
-      syncVideoControlsUI(v);
+      showHud(v.muted ? "🔇 Muted" : `🔊 ${Math.round(v.volume * 100)}%`);
     }
 
     function toggleFullscreen() {
       const box = document.getElementById("playerContainer");
       const v = getActiveVideo();
-      const target = v || box;
-      if (document.fullscreenElement) {
-        document.exitFullscreen().catch(() => {});
-        return;
-      }
-      if (target.requestFullscreen) {
-        target.requestFullscreen().catch(() => {});
-      } else if (v && v.webkitEnterFullscreen) {
-        v.webkitEnterFullscreen();
-      }
+      if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); return; }
+      if (box.requestFullscreen) box.requestFullscreen().catch(() => {});
+      else if (v && v.webkitEnterFullscreen) v.webkitEnterFullscreen();
     }
+
+    function bindGestureZone(el, mode) {
+      let startX = 0, startY = 0, startVal = 0, startTime = 0, axis = null;
+      el.addEventListener("touchstart", (e) => {
+        if (!e.touches.length) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        axis = null;
+        const v = getActiveVideo();
+        startVal = mode === "volume" ? (v ? (v.muted ? 0 : v.volume) : 1) : brightness;
+        startTime = (v && Number.isFinite(v.duration) && v.duration > 0) ? v.currentTime : simulatedTime;
+      }, { passive: true });
+
+      el.addEventListener("touchmove", (e) => {
+        if (!e.touches.length) return;
+        const dx = e.touches[0].clientX - startX;
+        const dy = startY - e.touches[0].clientY;
+        if (!axis && (Math.abs(dx) > 12 || Math.abs(dy) > 12)) axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+        if (!axis) return;
+        const v = getActiveVideo();
+        if (axis === "x") {
+          const deltaSec = Math.round(dx * 0.45);
+          if (v && Number.isFinite(v.duration) && v.duration > 0) {
+            v.currentTime = Math.max(0, Math.min(v.duration, startTime + deltaSec));
+            syncTimelineUI(v);
+          } else {
+            simulatedTime = Math.max(0, Math.min(MOVIE_DURATION_SEC, startTime + deltaSec));
+            syncTimelineUI(null);
+          }
+          showHud(`${deltaSec >= 0 ? "⏩ +" : "⏪ "}${deltaSec}s (${formatHms(v && Number.isFinite(v.duration) ? v.currentTime : simulatedTime)})`);
+          return;
+        }
+        const next = Math.max(mode === "brightness" ? 0.2 : 0, Math.min(1, startVal + dy / 180));
+        if (mode === "volume") {
+          if (v) { v.volume = next; v.muted = next === 0; syncVideoControlsUI(v); showHud(`🔊 Volume ${Math.round(next * 100)}%`); }
+        } else {
+          brightness = next; applyBrightness(); showHud(`☀ Brightness ${Math.round(brightness * 100)}%`);
+        }
+      }, { passive: true });
+
+      el.addEventListener("touchend", () => { if (!axis) togglePlayPause(); axis = null; });
+    }
+
+    bindGestureZone(document.getElementById("zoneBrightness"), "brightness");
+    bindGestureZone(document.getElementById("zoneVolume"), "volume");
+    applyBrightness();
 
     function renderSlotPlayer(title, body, quality) {
       const playerBox = document.getElementById("playerContainer");
+      const mediaMount = document.getElementById("mediaMount");
+      const gestureLayer = document.getElementById("gestureLayer");
+      const timelineBox = document.getElementById("timelineBox");
       const ctrlBar = document.getElementById("ctrlBar");
       const { url, usedQuality, fallback } = resolveStreamUrl(title, quality);
       updateQualityButtons(usedQuality);
 
       if (url) {
         playerBox.classList.remove("hidden");
+        timelineBox.classList.remove("hidden");
         ctrlBar.classList.remove("hidden");
         const lower = url.toLowerCase();
         if (lower.endsWith(".mp4") || lower.includes(".m3u8")) {
-          playerBox.innerHTML = `<video src="${url}" controls autoplay playsinline></video>`;
+          mediaMount.innerHTML = `<video src="${url}" controls autoplay playsinline></video>`;
+          gestureLayer.classList.remove("hidden");
           const v = getActiveVideo();
           v.addEventListener("play", () => syncVideoControlsUI(v));
           v.addEventListener("pause", () => syncVideoControlsUI(v));
           v.addEventListener("volumechange", () => syncVideoControlsUI(v));
+          v.addEventListener("timeupdate", () => syncTimelineUI(v));
+          v.addEventListener("loadedmetadata", () => syncTimelineUI(v));
           syncVideoControlsUI(v);
         } else {
-          playerBox.innerHTML = `<iframe src="${url}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
+          mediaMount.innerHTML = `<iframe src="${url}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
+          gestureLayer.classList.add("hidden");
           syncVideoControlsUI(null);
+          syncTimelineUI(null);
         }
-        const qNote = fallback
-          ? `Quality ${quality} link available nahi tha, ${usedQuality} play ho raha hai.`
-          : `Quality: ${usedQuality}`;
-        document.getElementById("infoBody").textContent = `${body} • ${qNote}`;
+        const qNote = fallback ? `Quality ${quality} unavailable, ${usedQuality} chal raha hai.` : `Quality: ${usedQuality}`;
+        document.getElementById("infoBody").textContent = `${title} • ${body} • ${qNote}`;
       } else {
         playerBox.classList.add("hidden");
+        gestureLayer.classList.add("hidden");
+        timelineBox.classList.add("hidden");
         ctrlBar.classList.add("hidden");
-        playerBox.innerHTML = "";
-        document.getElementById("infoBody").textContent =
-          `${body} — STREAMS["${title}"]["${quality}"] mein apna stream/embed URL add karein.`;
+        mediaMount.innerHTML = "";
+        document.getElementById("infoBody").textContent = `${title} • ${body} — catalog.json ya STREAMS mein URL add karein.`;
       }
     }
 
     function openSlot(title, body) {
       addHistory(title);
-      currentSlotTitle = title;
       currentSlotBody = body;
+      const firstEpKey = populateSeriesEpisodes(title);
+      currentSlotTitle = firstEpKey || title;
       document.getElementById("qualityBar").classList.remove("hidden");
       openInfoModal(title, body);
-      renderSlotPlayer(title, body, selectedQuality);
+      renderSlotPlayer(currentSlotTitle, body, selectedQuality);
     }
 
     function unlockVipWithCode() {
       const code = (document.getElementById("vipCodeInput").value || "").trim().toUpperCase();
       const msg = document.getElementById("vipCodeMsg");
-
       if (VALID_CODES.includes(code)) {
         isVip = true;
         localStorage.setItem("movieshub_vip_unlocked", "true");
@@ -668,19 +922,12 @@
     function openVipModal() {
       document.getElementById("vipModalBg").style.display = "flex";
       const pendingUtr = localStorage.getItem("movieshub_pending_utr") || "";
-      if (pendingUtr) {
-        selectPayLine(currentLine);
-        document.getElementById("utrInput").value = pendingUtr;
-        showPendingUtrHtml(pendingUtr);
-      } else {
-        showLinesStep();
-      }
+      if (pendingUtr) { selectPayLine(currentLine); document.getElementById("utrInput").value = pendingUtr; showPendingUtrHtml(pendingUtr); }
+      else showLinesStep();
     }
 
     function closeVipModal(e) {
-      if (!e || e.target.id === "vipModalBg" || e.target.classList.contains("close-btn")) {
-        document.getElementById("vipModalBg").style.display = "none";
-      }
+      if (!e || e.target.id === "vipModalBg" || e.target.classList.contains("close-btn")) document.getElementById("vipModalBg").style.display = "none";
     }
 
     function showLinesStep() {
@@ -693,12 +940,8 @@
       document.getElementById("vipStepLines").classList.add("hidden");
       document.getElementById("vipStepPay").classList.remove("hidden");
       document.getElementById("selectedLineBadge").textContent = `${UPI_PAYEE_NAME} • ${line}`;
-
       const upiUrl = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_PAYEE_NAME)}&am=100&cu=INR&tn=${encodeURIComponent("MoviesHub VIP " + line)}`;
-      document.getElementById("linkPhonePe").href = upiUrl;
-      document.getElementById("linkPaytm").href = upiUrl;
-      document.getElementById("linkGpay").href = upiUrl;
-      document.getElementById("linkOther").href = upiUrl;
+      ["linkPhonePe", "linkPaytm", "linkGpay", "linkOther"].forEach(id => document.getElementById(id).href = upiUrl);
       document.getElementById("upiIdText").textContent = UPI_ID;
       document.getElementById("qrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
     }
@@ -732,22 +975,20 @@
     }
 
     function switchTab(name, el) {
-      ["home", "find", "tv", "download", "me"].forEach(t => {
-        document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
-      });
-      if (el) {
-        document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
-        el.classList.add("active");
-      }
+      ["home", "find", "tv", "download", "me"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== name));
+      if (el) { document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active")); el.classList.add("active"); }
     }
 
     function setSubtab(el, label) {
       el.parentElement.querySelectorAll(".subtab").forEach(s => s.classList.remove("active"));
       el.classList.add("active");
-      if (label && label !== "Home") {
-        addHistory(label);
-        openSlot(label, `${label} section preview`);
+      if (label === "Web Series") {
+        switchTab("find", document.querySelectorAll(".nav-item")[1]);
+        const chip = Array.from(document.querySelectorAll("#langChips .chip")).find(c => c.textContent === "Web Series");
+        selectLang("Web Series", chip);
+        return;
       }
+      if (label && label !== "Home") { addHistory(label); openSlot(label, `${label} section preview`); }
     }
 
     function selectTvCat(el, label) {
@@ -764,21 +1005,17 @@
 
     function closeInfoModal(e) {
       if (!e || e.target.id === "infoModalBg" || e.target.classList.contains("close-btn") || e.target.tagName === "BUTTON") {
-        if (document.fullscreenElement) {
-          document.exitFullscreen().catch(() => {});
-        }
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
         document.getElementById("infoModalBg").style.display = "none";
-        const playerBox = document.getElementById("playerContainer");
-        playerBox.innerHTML = "";
-        playerBox.classList.add("hidden");
-        document.getElementById("ctrlBar").classList.add("hidden");
-        document.getElementById("qualityBar").classList.add("hidden");
+        document.getElementById("mediaMount").innerHTML = "";
+        ["playerContainer", "gestureLayer", "episodeBar", "timelineBox", "ctrlBar", "qualityBar"].forEach(id => document.getElementById(id).classList.add("hidden"));
         currentSlotTitle = "";
         currentSlotBody = "";
       }
     }
 
     renderGrids();
+    loadCatalog();
     setInterval(renderGrids, 1000);
   </script>
 </body>
