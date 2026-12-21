@@ -56,7 +56,7 @@
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 4px; z-index: 20; }
     .nav-item { text-align: center; font-size: 11px; color: var(--muted); cursor: pointer; }
     .nav-item.active { color: var(--accent); font-weight: 700; }
-    .fab-vip { position: fixed; bottom: 72px; right: 16px; background: linear-gradient(90deg,#00d084,#0099ff); color: #041016; border: none; border-radius: 999px; padding: 10px 16px; font-weight: 800; font-size: 13px; box-shadow: 0 4px 16px rgba(0,208,132,0.35); z-index: 40; cursor: pointer; }
+    .fab-vip { position: fixed; bottom: 96px; right: 16px; background: linear-gradient(90deg,#00d084,#0099ff); color: #041016; border: none; border-radius: 999px; padding: 10px 16px; font-weight: 800; font-size: 13px; box-shadow: 0 4px 16px rgba(0,208,132,0.35); z-index: 40; cursor: pointer; }
 
     /* Modal Styles */
     .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
@@ -156,7 +156,7 @@
         <div class="channel-list">
           <div class="channel" onclick="openSlot('Channel Category 01', 'LIVE TV stream')"><span>Channel Category 01</span><span>LIVE</span></div>
           <div class="channel" onclick="openSlot('Channel Category 02', 'HD TV stream')"><span>Channel Category 02</span><span>HD</span></div>
-          <div class="channel" onclick="openSlot('Channel Category 03', 'LIVE TV stream')"><span>Channel Category 03</span><span>LIVE</span></div>
+          <div class="channel" onclick="selectTvCat(this, 'Movies')"><span>Channel Category 03</span><span>LIVE</span></div>
         </div>
       </div>
     </div>
@@ -167,7 +167,7 @@
     <div class="section">
       <div class="hero">
         <h2>Offline Queue & APK v1.1</h2>
-        <p>Web app sabke liye free hai. APK v1.1 banne par uska direct download link niche button mein add kar sakte ho.</p>
+        <p>Web app sabke liye free hai. APK v1.1 ka direct download link niche button mein add hai.</p>
         <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
           <a id="apkDownloadBtn" class="pill-btn hidden" href="#" download>⬇ Download APK v1.1</a>
           <button class="pill-btn" onclick="openVipModal()">Unlock with VIP ₹100</button>
@@ -295,8 +295,8 @@
     const VALID_CODES = ["VIP100", "MHVIP100"];
     const HISTORY_KEY = "movieshub_history";
 
-    // Jab APK v1.1 ready ho, uska direct link yahan quote ke andar paste kar dena
-    const APK_DOWNLOAD_URL = "";
+    // GitHub Release v1.1 APK direct link
+    const APK_DOWNLOAD_URL = "https://github.com/nishithshah001-rgb/movieshub/releases/download/v1.1/MoviesHub-v1.1.apk";
 
     // Apne external video links (.mp4 / .m3u8 / embed URL) yahan quote ke andar dalein
     const STREAMS = {
