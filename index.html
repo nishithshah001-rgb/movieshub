@@ -167,11 +167,13 @@
     <div class="section">
       <div class="hero">
         <h2>Offline Queue & APK v1.1</h2>
-        <p>Web app sabke liye free hai. APK v1.1 release aate hi yahin free download milega; VIP ₹100 sirf ad-free & early access ke liye optional hai.</p>
+        <p>Web app sabke liye free hai. APK v1.1 banne par uska direct download link niche button mein add kar sakte ho.</p>
         <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <a id="apkDownloadBtn" class="pill-btn hidden" href="#" download>⬇ Download APK v1.1</a>
           <button class="pill-btn" onclick="openVipModal()">Unlock with VIP ₹100</button>
           <button class="pill-btn secondary" onclick="switchTab('me', document.querySelectorAll('.nav-item')[4])">Me Tab / Code</button>
         </div>
+        <p id="apkStatusText" style="margin-top:10px;font-size:12px;color:var(--muted);">APK v1.1 jald hi yahan free download ke liye available hoga.</p>
       </div>
     </div>
   </div>
@@ -293,7 +295,10 @@
     const VALID_CODES = ["VIP100", "MHVIP100"];
     const HISTORY_KEY = "movieshub_history";
 
-    // Test link mila hua hai; baad mein baaki cards mein bhi apne allowed links daal sakte ho
+    // Jab APK v1.1 ready ho, uska direct link yahan quote ke andar paste kar dena
+    const APK_DOWNLOAD_URL = "";
+
+    // Apne external video links (.mp4 / .m3u8 / embed URL) yahan quote ke andar dalein
     const STREAMS = {
       "Featured Stream": "https://www.youtube.com/embed/dQw4w9WgXcQ",
       "Hindi": "https://www.youtube.com/embed/dQw4w9WgXcQ",
@@ -314,6 +319,14 @@
     let currentLine = "line01";
 
     let isVip = localStorage.getItem("movieshub_vip_unlocked") === "true";
+
+    // APK Download button setup
+    if (APK_DOWNLOAD_URL.trim()) {
+      const apkBtn = document.getElementById("apkDownloadBtn");
+      apkBtn.href = APK_DOWNLOAD_URL.trim();
+      apkBtn.classList.remove("hidden");
+      document.getElementById("apkStatusText").textContent = "APK v1.1 ready hai — upar button se download karein.";
+    }
 
     function formatRemaining(ms) {
       const diff = Math.max(0, ms);
