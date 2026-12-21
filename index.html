@@ -19,7 +19,7 @@
     body { background: var(--bg); color: var(--text); padding-bottom: 76px; }
     .topbar { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--border); padding: 10px 12px; display: flex; gap: 8px; align-items: center; }
     .search { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 9px 14px; color: var(--text); font-size: 14px; }
-    .pill-btn { background: var(--accent); color: #06211b; border: none; border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: 12px; cursor: pointer; }
+    .pill-btn { background: var(--accent); color: #06211b; border: none; border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: 12px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
     .pill-btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
     .subtabs { display: flex; gap: 16px; padding: 10px 14px; border-bottom: 1px solid var(--border); overflow-x: auto; }
     .subtab { color: var(--muted); font-weight: 600; font-size: 14px; cursor: pointer; white-space: nowrap; }
@@ -45,10 +45,10 @@
     .card-body { padding: 8px; font-size: 11px; color: var(--muted); }
     .tv-split { display: grid; grid-template-columns: 115px 1fr; gap: 10px; }
     .rail { background: var(--surface); border-radius: 10px; padding: 6px; display: flex; flex-direction: column; gap: 4px; }
-    .rail div { padding: 8px; border-radius: 8px; font-size: 12px; color: var(--muted); }
+    .rail div { padding: 8px; border-radius: 8px; font-size: 12px; color: var(--muted); cursor: pointer; }
     .rail div.active { background: var(--surface-2); color: var(--accent); font-weight: 700; }
     .channel-list { display: flex; flex-direction: column; gap: 8px; }
-    .channel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 13px; display: flex; justify-content: space-between; }
+    .channel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 13px; display: flex; justify-content: space-between; cursor: pointer; }
     .vip-box { background: linear-gradient(135deg, #1b3b36, var(--surface)); border: 1px solid var(--accent); border-radius: 14px; padding: 16px; }
     .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .ad-strip { background: #2d2614; border: 1px dashed #e1b12c; color: #ffeaa7; padding: 10px; border-radius: 10px; font-size: 12px; text-align: center; margin-top: 10px; }
@@ -80,28 +80,29 @@
     .line-btn { width: 100%; text-align: left; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; cursor: pointer; font-weight: 700; color: #0f172a; }
     .code-box { margin-top: 12px; display: flex; gap: 8px; }
     .code-input { flex: 1; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 13px; }
+    .history-empty { color: var(--muted); font-size: 13px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; }
   </style>
 </head>
 <body>
   <div class="topbar">
     <input id="searchInput" class="search" placeholder="Search MoviesHub categories..." oninput="renderGrids()" />
-    <button class="pill-btn" onclick="openInfoModal('MoviesHub APK v1.1', 'Apna APK download link yahan add karein.')">APK v1.1</button>
+    <a id="apkTopBtn" class="pill-btn" href="https://github.com/nishithshah001-rgb/movieshub/releases/latest/download/MoviesHub-v1.1.apk" download>APK v1.1</a>
   </div>
 
   <!-- TAB 1: HOME -->
   <div id="tab-home">
     <div class="subtabs">
-      <div class="subtab active" onclick="setSubtab(this)">Home</div>
-      <div class="subtab" onclick="setSubtab(this)">Shows</div>
-      <div class="subtab" onclick="setSubtab(this)">Movie</div>
-      <div class="subtab" onclick="setSubtab(this)">Anime</div>
+      <div class="subtab active" onclick="setSubtab(this, 'Home')">Home</div>
+      <div class="subtab" onclick="setSubtab(this, 'Shows')">Shows</div>
+      <div class="subtab" onclick="setSubtab(this, 'Movie')">Movie</div>
+      <div class="subtab" onclick="setSubtab(this, 'Anime')">Anime</div>
     </div>
 
     <div class="section">
       <div class="hero">
         <h2>MOVIESHUB</h2>
         <p>Castle-style interface • Custom colour • 72h Early Access</p>
-        <button class="pill-btn" onclick="openInfoModal('Playing', 'MoviesHub category stream ready.')">▶ PLAY</button>
+        <button class="pill-btn" onclick="openSlot('Featured Stream', 'MoviesHub category stream ready.')">▶ PLAY</button>
       </div>
     </div>
 
@@ -140,20 +141,20 @@
   <div id="tab-tv" class="hidden">
     <div class="section">
       <div class="hero" style="margin-bottom:12px;">
-        <p style="margin:0;">Live Channel Preview Box</p>
+        <p id="tvPreviewText" style="margin:0;">Live Channel Preview Box</p>
       </div>
       <div class="tv-split">
-        <div class="rail">
-          <div class="active">All (335)</div>
-          <div>Live Cricket</div>
-          <div>Sports</div>
-          <div>News</div>
-          <div>Movies</div>
+        <div class="rail" id="tvRail">
+          <div class="active" onclick="selectTvCat(this, 'All (335)')">All (335)</div>
+          <div onclick="selectTvCat(this, 'Live Cricket')">Live Cricket</div>
+          <div onclick="selectTvCat(this, 'Sports')">Sports</div>
+          <div onclick="selectTvCat(this, 'News')">News</div>
+          <div onclick="selectTvCat(this, 'Movies')">Movies</div>
         </div>
         <div class="channel-list">
-          <div class="channel"><span>Channel Category 01</span><span>LIVE</span></div>
-          <div class="channel"><span>Channel Category 02</span><span>HD</span></div>
-          <div class="channel"><span>Channel Category 03</span><span>LIVE</span></div>
+          <div class="channel" onclick="openSlot('Channel Category 01', 'LIVE TV stream')"><span>Channel Category 01</span><span>LIVE</span></div>
+          <div class="channel" onclick="openSlot('Channel Category 02', 'HD TV stream')"><span>Channel Category 02</span><span>HD</span></div>
+          <div class="channel" onclick="openSlot('Channel Category 03', 'LIVE TV stream')"><span>Channel Category 03</span><span>LIVE</span></div>
         </div>
       </div>
     </div>
@@ -163,14 +164,17 @@
   <div id="tab-download" class="hidden">
     <div class="section">
       <div class="hero">
-        <h2>Offline Queue</h2>
+        <h2>Offline Queue & APK v1.1</h2>
         <p>VIP users: instant access • Free users: 72h wait</p>
-        <button class="pill-btn" onclick="openVipModal()">Unlock with VIP ₹100</button>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+          <a class="pill-btn" href="https://github.com/nishithshah001-rgb/movieshub/releases/latest/download/MoviesHub-v1.1.apk" download>Download APK v1.1</a>
+          <button class="pill-btn secondary" onclick="openVipModal()">Unlock with VIP ₹100</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- TAB 5: ME (VIP UNLOCK CODE YAHAN HAI) -->
+  <!-- TAB 5: ME -->
   <div id="tab-me" class="hidden">
     <div class="section">
       <div class="vip-box">
@@ -188,14 +192,16 @@
         </div>
         <div id="vipCodeMsg" style="margin-top:6px;font-size:12px;color:var(--muted);"></div>
 
-        <div style="margin-top:10px;display:flex;gap:8px;">
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
           <button class="pill-btn secondary" onclick="resetVipStatus()">Reset / Clear Status</button>
+          <button class="pill-btn secondary" onclick="clearHistory()">Clear History</button>
         </div>
       </div>
     </div>
     <div class="section">
       <div class="section-title"><span>Watch History & Watchlist</span></div>
-      <div class="grid-3" id="meGrid"></div>
+      <div id="meHistoryEmpty" class="history-empty">Koi item abhi nahi dekha. Kisi card par tap karein.</div>
+      <div class="grid-3 hidden" id="meGrid"></div>
     </div>
   </div>
 
@@ -279,6 +285,7 @@
     const UPI_ID = "Nis1234567890@ybl";
     const WA_NUMBER = "916355435023";
     const VALID_CODES = ["VIP100", "MHVIP100"];
+    const HISTORY_KEY = "movieshub_history";
 
     const languages = ["Hindi", "Tamil", "Kannada", "English", "Marathi", "Gujarati", "Hindi Dubbed"];
     const unlockAt = Date.now() + 72 * 3600 * 1000;
@@ -295,6 +302,48 @@
       return `${h}:${m}:${s}`;
     }
 
+    function getHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function addHistory(title) {
+      const list = [title, ...getHistory().filter(x => x !== title)].slice(0, 6);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+      renderHistory();
+    }
+
+    function clearHistory() {
+      localStorage.removeItem(HISTORY_KEY);
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const list = getHistory();
+      const emptyEl = document.getElementById("meHistoryEmpty");
+      const gridEl = document.getElementById("meGrid");
+      if (!list.length) {
+        emptyEl.classList.remove("hidden");
+        gridEl.classList.add("hidden");
+        gridEl.innerHTML = "";
+        return;
+      }
+      emptyEl.classList.add("hidden");
+      gridEl.classList.remove("hidden");
+      gridEl.innerHTML = list.map((item, i) => `
+        <div class="card" onclick="openSlot('${item}', 'Watched in MoviesHub')">
+          <div class="thumb">
+            <span class="tag">${item.toUpperCase()}</span>
+            <span class="timer">${isVip ? "VIP ACTIVE" : "SAVED"}</span>
+          </div>
+          <div class="card-body">Recent #${i + 1}</div>
+        </div>
+      `).join("");
+    }
+
     const langCards = document.getElementById("langCards");
     const langChips = document.getElementById("langChips");
     const allChip = document.createElement("div");
@@ -307,7 +356,7 @@
       const c = document.createElement("div");
       c.className = "lang-card";
       c.innerHTML = `<strong>${lang}</strong><span>Category ›</span>`;
-      c.onclick = () => { switchTab("find"); selectLang(lang); };
+      c.onclick = () => { switchTab("find", document.querySelectorAll(".nav-item")[1]); selectLang(lang); };
       langCards.appendChild(c);
 
       const chip = document.createElement("div");
@@ -356,7 +405,7 @@
       const items = languages
         .filter(l => (selectedLang === "All" || l === selectedLang) && (!query || l.toLowerCase().includes(query)))
         .map((l, i) => `
-          <div class="card" onclick="openInfoModal('${l}', '${isVip ? "VIP Unlocked • Ad-Free" : "Free Slot • Buy VIP for Early Access"}')">
+          <div class="card" onclick="openSlot('${l}', '${isVip ? "VIP Unlocked • Ad-Free" : "Free Slot • Buy VIP for Early Access"}')">
             <div class="thumb">
               <span class="tag">${l.toUpperCase()}</span>
               <span class="timer">${isVip ? "VIP ACTIVE" : "FREE IN " + cd}</span>
@@ -367,8 +416,13 @@
 
       document.getElementById("homeGrid").innerHTML = items;
       document.getElementById("findGrid").innerHTML = items;
-      document.getElementById("meGrid").innerHTML = items.slice(0, 3);
       applyStatusUI();
+      renderHistory();
+    }
+
+    function openSlot(title, body) {
+      addHistory(title);
+      openInfoModal(title, body);
     }
 
     function unlockVipWithCode() {
@@ -474,9 +528,18 @@
       }
     }
 
-    function setSubtab(el) {
+    function setSubtab(el, label) {
       el.parentElement.querySelectorAll(".subtab").forEach(s => s.classList.remove("active"));
       el.classList.add("active");
+      if (label && label !== "Home") {
+        addHistory(label);
+      }
+    }
+
+    function selectTvCat(el, label) {
+      document.querySelectorAll("#tvRail div").forEach(d => d.classList.remove("active"));
+      el.classList.add("active");
+      document.getElementById("tvPreviewText").textContent = `Live Channel Preview: ${label}`;
     }
 
     function openInfoModal(title, body) {
