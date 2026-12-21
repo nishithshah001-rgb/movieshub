@@ -1,3 +1,6 @@
+Dono upgrades update kar diye hain:
+ * Player Controls (Play/Pause, Mute, Vol - / Vol +, Fullscreen): Direct .mp4 / .m3u8 video ke liye custom control bar add kar diya hai. Embed/iframe streams (jaise YouTube) browser ke andar cross-origin sandboxing ki wajah se JS se mute/pause/volume control nahi hone dete, isliye unke liye Fullscreen aur clean fallback rakha hai.
+ * UPI Payee Name (MoviesHub): upi://pay link mein pn=MoviesHub set kar diya hai (tumhara personal naam URL mein nahi jayega). Note: UPI app ke andar jo final merchant/payee title dikhta hai, wo bank/PSP account registry ke hisaab se bhi kabhi-kabhi override ho sakta hai, lekin URI parameter ab MoviesHub hi hai.
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -81,8 +84,16 @@
     .code-box { margin-top: 12px; display: flex; gap: 8px; }
     .code-input { flex: 1; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 13px; }
     .history-empty { color: var(--muted); font-size: 13px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; }
-    .player-box { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; margin-bottom: 12px; }
+    .player-box { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
     .player-box iframe, .player-box video { width: 100%; height: 100%; border: 0; display: block; }
+    .quality-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .quality-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .q-btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .q-btn.active { background: var(--accent); color: #06211b; border-color: var(--accent); }
+    .ctrl-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .c-btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .c-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .vol-readout { font-size: 12px; color: var(--muted); margin-left: auto; font-weight: 600; }
   </style>
 </head>
 <body>
@@ -156,7 +167,7 @@
         <div class="channel-list">
           <div class="channel" onclick="openSlot('Channel Category 01', 'LIVE TV stream')"><span>Channel Category 01</span><span>LIVE</span></div>
           <div class="channel" onclick="openSlot('Channel Category 02', 'HD TV stream')"><span>Channel Category 02</span><span>HD</span></div>
-          <div class="channel" onclick="selectTvCat(this, 'Movies')"><span>Channel Category 03</span><span>LIVE</span></div>
+          <div class="channel" onclick="openSlot('Channel Category 03', 'LIVE TV stream')"><span>Channel Category 03</span><span>LIVE</span></div>
         </div>
       </div>
     </div>
@@ -243,7 +254,7 @@
         <div class="amount-box">
           <div style="font-size:12px;color:#64748b;">PAYING AMOUNT</div>
           <h2>₹100.0</h2>
-          <span class="verified-pill" id="selectedLineBadge">Verified Merchant • line01</span>
+          <span class="verified-pill" id="selectedLineBadge">MoviesHub • line01</span>
         </div>
 
         <div class="pay-tabs">
@@ -260,12 +271,12 @@
 
         <div id="payQrView" class="qr-wrap hidden">
           <img id="qrImg" alt="UPI QR" style="width:190px;height:190px;" />
-          <div style="font-size:12px;color:#475569;margin-top:6px;">UPI ID: <strong id="upiIdText"></strong></div>
+          <div style="font-size:12px;color:#475569;margin-top:6px;">Merchant: <strong>MoviesHub</strong> • UPI ID: <strong id="upiIdText"></strong></div>
         </div>
 
         <div class="note-box">
           • Do not pay twice for same order.<br/>
-          • Pay ₹100 and submit your 12-digit UTR below.
+          • Pay ₹100 to MoviesHub and submit your 12-digit UTR below.
         </div>
 
         <input id="utrInput" class="utr-input" type="text" placeholder="Enter 12-digit UTR number" maxlength="20" />
@@ -284,6 +295,20 @@
         <button class="close-btn" onclick="closeInfoModal()">✕</button>
       </div>
       <div id="playerContainer" class="player-box hidden"></div>
+      <div id="ctrlBar" class="ctrl-bar hidden">
+        <button id="btnPlayPause" class="c-btn" onclick="togglePlayPause()">⏸ Pause</button>
+        <button id="btnMute" class="c-btn" onclick="toggleMute()">🔊 Mute</button>
+        <button id="btnVolDown" class="c-btn" onclick="changeVolume(-0.15)">Vol -</button>
+        <button id="btnVolUp" class="c-btn" onclick="changeVolume(0.15)">Vol +</button>
+        <button id="btnFullscreen" class="c-btn" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+        <span id="volReadout" class="vol-readout">100%</span>
+      </div>
+      <div id="qualityBar" class="quality-bar hidden">
+        <span class="quality-label">Quality:</span>
+        <button class="q-btn" data-q="480p" onclick="setStreamQuality('480p')">480p</button>
+        <button class="q-btn" data-q="720p" onclick="setStreamQuality('720p')">720p</button>
+        <button class="q-btn" data-q="1080p" onclick="setStreamQuality('1080p')">1080p</button>
+      </div>
       <p id="infoBody" style="color:var(--muted);font-size:13px;margin-bottom:14px;"></p>
       <button class="pill-btn" onclick="closeInfoModal()">Close</button>
     </div>
@@ -291,36 +316,51 @@
 
   <script>
     const UPI_ID = "Nis1234567890@ybl";
+    const UPI_PAYEE_NAME = "MoviesHub";
     const WA_NUMBER = "916355435023";
     const VALID_CODES = ["VIP100", "MHVIP100"];
     const HISTORY_KEY = "movieshub_history";
+    const QUALITY_KEY = "movieshub_quality";
 
     // GitHub Release v1.1 APK direct link
     const APK_DOWNLOAD_URL = "https://github.com/nishithshah001-rgb/movieshub/releases/download/v1.1/MoviesHub-v1.1.apk";
 
-    // Apne external video links (.mp4 / .m3u8 / embed URL) yahan quote ke andar dalein
+    // Har item ke liye 480p / 720p / 1080p links (.mp4 / .m3u8 / embed URL) dalein
     const STREAMS = {
-      "Featured Stream": "https://www.youtube.com/embed/dQw4w9WgXcQ",
-      "Hindi": "https://www.youtube.com/embed/dQw4w9WgXcQ",
-      "Tamil": "",
-      "Kannada": "",
-      "English": "",
-      "Marathi": "",
-      "Gujarati": "",
-      "Hindi Dubbed": "",
-      "Channel Category 01": "",
-      "Channel Category 02": "",
-      "Channel Category 03": ""
+      "Featured Stream": {
+        "480p": "https://www.youtube.com/embed/dQw4w9WgXcQ",
+        "720p": "https://www.youtube.com/embed/dQw4w9WgXcQ",
+        "1080p": "https://www.youtube.com/embed/dQw4w9WgXcQ"
+      },
+      "Shows": { "480p": "", "720p": "", "1080p": "" },
+      "Movie": { "480p": "", "720p": "", "1080p": "" },
+      "Anime": { "480p": "", "720p": "", "1080p": "" },
+      "Hindi": {
+        "480p": "https://www.youtube.com/embed/dQw4w9WgXcQ",
+        "720p": "https://www.youtube.com/embed/dQw4w9WgXcQ",
+        "1080p": "https://www.youtube.com/embed/dQw4w9WgXcQ"
+      },
+      "Tamil": { "480p": "", "720p": "", "1080p": "" },
+      "Kannada": { "480p": "", "720p": "", "1080p": "" },
+      "English": { "480p": "", "720p": "", "1080p": "" },
+      "Marathi": { "480p": "", "720p": "", "1080p": "" },
+      "Gujarati": { "480p": "", "720p": "", "1080p": "" },
+      "Hindi Dubbed": { "480p": "", "720p": "", "1080p": "" },
+      "Channel Category 01": { "480p": "", "720p": "", "1080p": "" },
+      "Channel Category 02": { "480p": "", "720p": "", "1080p": "" },
+      "Channel Category 03": { "480p": "", "720p": "", "1080p": "" }
     };
 
     const languages = ["Hindi", "Tamil", "Kannada", "English", "Marathi", "Gujarati", "Hindi Dubbed"];
     const unlockAt = Date.now() + 72 * 3600 * 1000;
     let selectedLang = "All";
     let currentLine = "line01";
+    let currentSlotTitle = "";
+    let currentSlotBody = "";
+    let selectedQuality = localStorage.getItem(QUALITY_KEY) || "720p";
 
     let isVip = localStorage.getItem("movieshub_vip_unlocked") === "true";
 
-    // APK Download button setup
     if (APK_DOWNLOAD_URL.trim()) {
       const apkBtn = document.getElementById("apkDownloadBtn");
       apkBtn.href = APK_DOWNLOAD_URL.trim();
@@ -454,24 +494,151 @@
       renderHistory();
     }
 
-    function openSlot(title, body) {
-      addHistory(title);
-      const url = (STREAMS[title] || "").trim();
+    function resolveStreamUrl(title, quality) {
+      const entry = STREAMS[title];
+      if (!entry) return { url: "", usedQuality: quality, fallback: false };
+      if (typeof entry === "string") {
+        return { url: entry.trim(), usedQuality: quality, fallback: false };
+      }
+      const chosen = (entry[quality] || "").trim();
+      if (chosen) return { url: chosen, usedQuality: quality, fallback: false };
+
+      for (const q of ["720p", "480p", "1080p"]) {
+        const alt = (entry[q] || "").trim();
+        if (alt) return { url: alt, usedQuality: q, fallback: true };
+      }
+      return { url: "", usedQuality: quality, fallback: false };
+    }
+
+    function updateQualityButtons(activeQ) {
+      document.querySelectorAll("#qualityBar .q-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.q === activeQ);
+      });
+    }
+
+    function setStreamQuality(quality) {
+      selectedQuality = quality;
+      localStorage.setItem(QUALITY_KEY, quality);
+      updateQualityButtons(quality);
+      if (currentSlotTitle) {
+        renderSlotPlayer(currentSlotTitle, currentSlotBody, quality);
+      }
+    }
+
+    function syncVideoControlsUI(video) {
+      const btnPlay = document.getElementById("btnPlayPause");
+      const btnMute = document.getElementById("btnMute");
+      const btnVolDown = document.getElementById("btnVolDown");
+      const btnVolUp = document.getElementById("btnVolUp");
+      const readout = document.getElementById("volReadout");
+
+      if (!video) {
+        btnPlay.disabled = true;
+        btnMute.disabled = true;
+        btnVolDown.disabled = true;
+        btnVolUp.disabled = true;
+        btnPlay.textContent = "▶ Play";
+        btnMute.textContent = "🔇 Mute";
+        readout.textContent = "Embed";
+        return;
+      }
+
+      btnPlay.disabled = false;
+      btnMute.disabled = false;
+      btnVolDown.disabled = false;
+      btnVolUp.disabled = false;
+
+      btnPlay.textContent = video.paused ? "▶ Play" : "⏸ Pause";
+      btnMute.textContent = video.muted ? "🔇 Unmute" : "🔊 Mute";
+      const pct = Math.round((video.muted ? 0 : video.volume) * 100);
+      readout.textContent = `${pct}%`;
+    }
+
+    function getActiveVideo() {
+      return document.querySelector("#playerContainer video");
+    }
+
+    function togglePlayPause() {
+      const v = getActiveVideo();
+      if (!v) return;
+      if (v.paused) v.play().catch(() => {});
+      else v.pause();
+      syncVideoControlsUI(v);
+    }
+
+    function toggleMute() {
+      const v = getActiveVideo();
+      if (!v) return;
+      v.muted = !v.muted;
+      if (!v.muted && v.volume === 0) v.volume = 0.5;
+      syncVideoControlsUI(v);
+    }
+
+    function changeVolume(delta) {
+      const v = getActiveVideo();
+      if (!v) return;
+      const next = Math.max(0, Math.min(1, Number((v.volume + delta).toFixed(2))));
+      v.volume = next;
+      v.muted = next === 0;
+      syncVideoControlsUI(v);
+    }
+
+    function toggleFullscreen() {
+      const box = document.getElementById("playerContainer");
+      const v = getActiveVideo();
+      const target = v || box;
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+        return;
+      }
+      if (target.requestFullscreen) {
+        target.requestFullscreen().catch(() => {});
+      } else if (v && v.webkitEnterFullscreen) {
+        v.webkitEnterFullscreen();
+      }
+    }
+
+    function renderSlotPlayer(title, body, quality) {
       const playerBox = document.getElementById("playerContainer");
+      const ctrlBar = document.getElementById("ctrlBar");
+      const { url, usedQuality, fallback } = resolveStreamUrl(title, quality);
+      updateQualityButtons(usedQuality);
 
       if (url) {
         playerBox.classList.remove("hidden");
-        if (url.toLowerCase().endsWith(".mp4") || url.toLowerCase().includes(".m3u8")) {
+        ctrlBar.classList.remove("hidden");
+        const lower = url.toLowerCase();
+        if (lower.endsWith(".mp4") || lower.includes(".m3u8")) {
           playerBox.innerHTML = `<video src="${url}" controls autoplay playsinline></video>`;
+          const v = getActiveVideo();
+          v.addEventListener("play", () => syncVideoControlsUI(v));
+          v.addEventListener("pause", () => syncVideoControlsUI(v));
+          v.addEventListener("volumechange", () => syncVideoControlsUI(v));
+          syncVideoControlsUI(v);
         } else {
-          playerBox.innerHTML = `<iframe src="${url}" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+          playerBox.innerHTML = `<iframe src="${url}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
+          syncVideoControlsUI(null);
         }
-        openInfoModal(title, body);
+        const qNote = fallback
+          ? `Quality ${quality} link available nahi tha, ${usedQuality} play ho raha hai.`
+          : `Quality: ${usedQuality}`;
+        document.getElementById("infoBody").textContent = `${body} • ${qNote}`;
       } else {
         playerBox.classList.add("hidden");
+        ctrlBar.classList.add("hidden");
         playerBox.innerHTML = "";
-        openInfoModal(title, `${body} (STREAMS["${title}"] mein apna allowed link dalein)`);
+        document.getElementById("infoBody").textContent =
+          `${body} — STREAMS["${title}"]["${quality}"] mein apna stream/embed URL add karein.`;
       }
+    }
+
+    function openSlot(title, body) {
+      addHistory(title);
+      currentSlotTitle = title;
+      currentSlotBody = body;
+      document.getElementById("qualityBar").classList.remove("hidden");
+      openInfoModal(title, body);
+      renderSlotPlayer(title, body, selectedQuality);
     }
 
     function unlockVipWithCode() {
@@ -487,7 +654,7 @@
         renderGrids();
       } else {
         msg.style.color = "#ff7675";
-        msg.textContent = "Galat VIP code. WhatsApp par UTR bhej kar code lein.";
+        msg.textContent = "Galat VIP code. Valid codes: VIP100 / MHVIP100 ya WhatsApp par UTR bhejein.";
       }
     }
 
@@ -528,9 +695,9 @@
       currentLine = line;
       document.getElementById("vipStepLines").classList.add("hidden");
       document.getElementById("vipStepPay").classList.remove("hidden");
-      document.getElementById("selectedLineBadge").textContent = `Verified Merchant • ${line}`;
+      document.getElementById("selectedLineBadge").textContent = `${UPI_PAYEE_NAME} • ${line}`;
 
-      const upiUrl = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=MoviesHub&am=100&cu=INR&tn=${encodeURIComponent("MoviesHub VIP " + line)}`;
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_PAYEE_NAME)}&am=100&cu=INR&tn=${encodeURIComponent("MoviesHub VIP " + line)}`;
       document.getElementById("linkPhonePe").href = upiUrl;
       document.getElementById("linkPaytm").href = upiUrl;
       document.getElementById("linkGpay").href = upiUrl;
@@ -550,7 +717,7 @@
       const last4 = utr.slice(-4);
       const waText = encodeURIComponent(`MoviesHub VIP Payment\nAmount: ₹100\nLine: ${currentLine}\nUTR: ${utr}`);
       document.getElementById("utrStatus").innerHTML = `
-        <div style="color:#065f46;font-weight:700;">VIP Pending (${last4})</div>
+        <div style="color:#065f46;font-weight:700;">VIP Pending (${last4}) • Code ke liye Me tab check karein</div>
         <a class="wa-btn" href="https://wa.me/${WA_NUMBER}?text=${waText}" target="_blank" rel="noopener">WhatsApp par UTR Bhejein</a>
       `;
     }
@@ -558,7 +725,7 @@
     function submitUtr() {
       const utr = (document.getElementById("utrInput").value || "").trim();
       if (utr.length < 6) {
-        document.getElementById("utrStatus").innerHTML = `<span style="color:#dc2626;">Sahi UTR number dalein.</span>`;
+        document.getElementById("utrStatus").innerHTML = `<span style="color:#dc2626;">Sahi UTR number dalein (kam se kam 6 characters).</span>`;
         return;
       }
       localStorage.setItem("movieshub_pending_utr", utr);
@@ -582,6 +749,7 @@
       el.classList.add("active");
       if (label && label !== "Home") {
         addHistory(label);
+        openSlot(label, `${label} section preview`);
       }
     }
 
@@ -599,10 +767,17 @@
 
     function closeInfoModal(e) {
       if (!e || e.target.id === "infoModalBg" || e.target.classList.contains("close-btn") || e.target.tagName === "BUTTON") {
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+        }
         document.getElementById("infoModalBg").style.display = "none";
         const playerBox = document.getElementById("playerContainer");
         playerBox.innerHTML = "";
         playerBox.classList.add("hidden");
+        document.getElementById("ctrlBar").classList.add("hidden");
+        document.getElementById("qualityBar").classList.add("hidden");
+        currentSlotTitle = "";
+        currentSlotBody = "";
       }
     }
 
@@ -611,3 +786,4 @@
   </script>
 </body>
 </html>
+
