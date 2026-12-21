@@ -49,7 +49,8 @@
     .rail div.active { background: var(--surface-2); color: var(--accent); font-weight: 700; }
     .channel-list { display: flex; flex-direction: column; gap: 8px; }
     .channel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 13px; display: flex; justify-content: space-between; cursor: pointer; }
-    .vip-box { background: linear-gradient(135deg, #1b3b36, var(--surface)); border: 1px solid var(--accent); border-radius: 14px; padding: 16px; }
+    .vip-box, .auth-box { background: linear-gradient(135deg, #1b3b36, var(--surface)); border: 1px solid var(--accent); border-radius: 14px; padding: 16px; }
+    .auth-box { background: var(--surface); border-color: var(--border); }
     .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .ad-strip { background: #2d2614; border: 1px dashed #e1b12c; color: #ffeaa7; padding: 10px; border-radius: 10px; font-size: 12px; text-align: center; margin-top: 10px; }
     .hidden { display: none !important; }
@@ -79,7 +80,9 @@
     .qr-wrap { text-align: center; background: #fff; padding: 14px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 10px; }
     .line-btn { width: 100%; text-align: left; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; cursor: pointer; font-weight: 700; color: #0f172a; }
     .code-box { margin-top: 12px; display: flex; gap: 8px; }
-    .code-input { flex: 1; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 13px; }
+    .code-input, .auth-input { flex: 1; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 13px; width: 100%; }
+    .auth-grid { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .auth-tabs { display: flex; gap: 8px; margin-top: 8px; }
     .history-empty { color: var(--muted); font-size: 13px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; }
 
     /* Player + Gesture Overlay */
@@ -100,11 +103,10 @@
     .episode-bar label { font-size: 12px; color: var(--muted); font-weight: 700; white-space: nowrap; }
     .episode-select { flex: 1; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 12px; }
 
-    /* Timeline */
+    /* Auto Movie Timeline */
     .timeline-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
     .timeline-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
     .timeline-range { width: 100%; accent-color: var(--accent); cursor: pointer; }
-    .timeline-marks { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 4px; }
 
     .quality-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
     .quality-label { font-size: 12px; color: var(--muted); font-weight: 600; }
@@ -194,29 +196,54 @@
     </div>
   </div>
 
-  <!-- TAB 4: DOWNLOAD -->
+  <!-- TAB 4: DOWNLOAD & APP UPDATE -->
   <div id="tab-download" class="hidden">
     <div class="section">
       <div class="hero">
-        <h2>Offline Queue & APK v1.1</h2>
-        <p>Web app sabke liye free hai. APK v1.1 ka direct download link niche button mein add hai.</p>
+        <h2>Offline Queue & APK Update</h2>
+        <p>Installed version: <strong id="installedVerText">v1.1</strong> • Latest: <strong id="latestVerText">v1.1</strong></p>
         <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
           <a id="apkDownloadBtn" class="pill-btn hidden" href="#" download>⬇ Download APK v1.1</a>
+          <button class="pill-btn secondary" onclick="checkAppUpdate()">🔄 Check Update</button>
           <button class="pill-btn" onclick="openVipModal()">Unlock with VIP ₹100</button>
-          <button class="pill-btn secondary" onclick="switchTab('me', document.querySelectorAll('.nav-item')[4])">Me Tab / Code</button>
         </div>
-        <p id="apkStatusText" style="margin-top:10px;font-size:12px;color:var(--muted);">APK v1.1 jald hi yahan free download ke liye available hoga.</p>
+        <p id="apkStatusText" style="margin-top:10px;font-size:12px;color:var(--muted);">APK v1.1 ready hai — upar button se download karein.</p>
       </div>
     </div>
   </div>
 
-  <!-- TAB 5: ME -->
+  <!-- TAB 5: ME (LOGIN / SIGNUP + VIP + UPDATE) -->
   <div id="tab-me" class="hidden">
+    <div class="section">
+      <div class="auth-box">
+        <div class="row-between">
+          <div>
+            <h3>Account (Mobile & Gmail)</h3>
+            <p id="authStatusText" style="color:var(--muted);font-size:13px;">Signed out • Login ya Signup karein</p>
+          </div>
+          <button id="logoutBtn" class="pill-btn secondary hidden" onclick="logoutUser()">Logout</button>
+        </div>
+
+        <div id="authFormWrap">
+          <div class="auth-tabs">
+            <button id="modeLoginBtn" class="chip active" onclick="setAuthMode('login')">Login</button>
+            <button id="modeSignupBtn" class="chip" onclick="setAuthMode('signup')">Signup</button>
+          </div>
+          <div class="auth-grid">
+            <input id="authMobile" class="auth-input" type="tel" placeholder="Mobile Number (e.g. 9876543210)" maxlength="15" />
+            <input id="authEmail" class="auth-input" type="email" placeholder="Gmail Address (e.g. name@gmail.com)" />
+            <button id="authSubmitBtn" class="pill-btn" onclick="submitAuth()">Continue with Mobile & Gmail</button>
+          </div>
+        </div>
+        <div id="authMsg" style="margin-top:8px;font-size:12px;color:var(--accent);"></div>
+      </div>
+    </div>
+
     <div class="section">
       <div class="vip-box">
         <div class="row-between">
           <div>
-            <h3>MoviesHub VIP</h3>
+            <h3>MoviesHub VIP & App Update</h3>
             <p id="meVipText" style="color:var(--muted);font-size:13px;">Free mode • ₹100/mo Ad-Free</p>
           </div>
           <button class="pill-btn" onclick="openVipModal()">Buy VIP</button>
@@ -229,6 +256,7 @@
         <div id="vipCodeMsg" style="margin-top:6px;font-size:12px;color:var(--muted);"></div>
 
         <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="pill-btn secondary" onclick="checkAppUpdate()">🔄 Check App Update</button>
           <button class="pill-btn secondary" onclick="resetVipStatus()">Reset / Clear Status</button>
           <button class="pill-btn secondary" onclick="clearHistory()">Clear History</button>
         </div>
@@ -334,18 +362,11 @@
 
       <div id="timelineBox" class="timeline-box hidden">
         <div class="timeline-head">
-          <span id="timeCurrent">00:00:00</span>
-          <span>Swipe ◀ / ▶ to seek • 00:30 mark</span>
-          <span id="timeTotal">3:00:00</span>
+          <span id="timeCurrent">00:00</span>
+          <span>Swipe ◀ / ▶ to seek</span>
+          <span id="timeTotal">00:00</span>
         </div>
-        <input id="timelineRange" class="timeline-range" type="range" min="0" max="10800" value="30" oninput="onTimelineInput(this.value)" />
-        <div class="timeline-marks">
-          <span>0:00</span>
-          <span>0:30</span>
-          <span>1:00:00</span>
-          <span>2:00:00</span>
-          <span>3:00:00</span>
-        </div>
+        <input id="timelineRange" class="timeline-range" type="range" min="0" max="100" value="0" oninput="onTimelineInput(this.value)" />
       </div>
 
       <div id="ctrlBar" class="ctrl-bar hidden">
@@ -367,6 +388,21 @@
     </div>
   </div>
 
+  <!-- Embedded JSON Fallback Data -->
+  <script id="embedded-version-json" type="application/json">
+    {
+      "version": "v1.1",
+      "apk_url": "https://github.com/nishithshah001-rgb/movieshub/releases/download/v1.1/MoviesHub-v1.1.apk"
+    }
+  </script>
+
+  <script id="embedded-catalog-json" type="application/json">
+    {
+      "movies": [],
+      "series": []
+    }
+  </script>
+
   <script>
     const UPI_ID = "Q432739128@ybl";
     const UPI_PAYEE_NAME = "MoviesHub";
@@ -375,11 +411,28 @@
     const HISTORY_KEY = "movieshub_history";
     const QUALITY_KEY = "movieshub_quality";
     const BRIGHTNESS_KEY = "movieshub_brightness";
-    const MOVIE_DURATION_SEC = 10800; // Fallback only if metadata duration unavailable
+    const AUTH_KEY = "movieshub_user";
     const CATALOG_URL = "./catalog.json";
+    const VERSION_URL = "./version.json";
 
-    // GitHub Release v1.1 APK direct link
-    const APK_DOWNLOAD_URL = "https://github.com/nishithshah001-rgb/movieshub/releases/download/v1.1/MoviesHub-v1.1.apk";
+    function readEmbeddedJson(id, fallback) {
+      try {
+        const el = document.getElementById(id);
+        return el ? JSON.parse(el.textContent) : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    const embeddedVersion = readEmbeddedJson("embedded-version-json", { version: "v1.1", apk_url: "" });
+    const embeddedCatalog = readEmbeddedJson("embedded-catalog-json", { movies: [], series: [] });
+
+    const INSTALLED_VERSION = "v1.1";
+    let latestVersion = String(embeddedVersion.version || "v1.1");
+    let apkDownloadUrl = String(
+      embeddedVersion.apk_url ||
+      "https://github.com/nishithshah001-rgb/movieshub/releases/download/v1.1/MoviesHub-v1.1.apk"
+    );
 
     const STREAMS = {
       "Featured Stream": { "480p": "https://www.youtube.com/embed/dQw4w9WgXcQ", "720p": "https://www.youtube.com/embed/dQw4w9WgXcQ", "1080p": "https://www.youtube.com/embed/dQw4w9WgXcQ" },
@@ -407,19 +460,97 @@
     let currentSlotBody = "";
     let selectedQuality = localStorage.getItem(QUALITY_KEY) || "720p";
     let brightness = Math.max(0.2, Math.min(1, Number(localStorage.getItem(BRIGHTNESS_KEY) || "1")));
-    let simulatedTime = 30;
     let hudTimer = null;
-    let catalogData = { movies: [], series: [] };
+    let catalogData = {
+      movies: Array.isArray(embeddedCatalog.movies) ? embeddedCatalog.movies : [],
+      series: Array.isArray(embeddedCatalog.series) ? embeddedCatalog.series : []
+    };
+    let authMode = "login";
     let isVip = localStorage.getItem("movieshub_vip_unlocked") === "true";
 
-    if (APK_DOWNLOAD_URL.trim()) {
+    function applyApkLinkUI() {
+      document.getElementById("installedVerText").textContent = INSTALLED_VERSION;
+      document.getElementById("latestVerText").textContent = latestVersion;
       const apkBtn = document.getElementById("apkDownloadBtn");
-      apkBtn.href = APK_DOWNLOAD_URL.trim();
-      apkBtn.classList.remove("hidden");
-      document.getElementById("apkStatusText").textContent = "APK v1.1 ready hai — upar button se download karein.";
+      if (apkDownloadUrl.trim()) {
+        apkBtn.href = apkDownloadUrl.trim();
+        apkBtn.classList.remove("hidden");
+        const hasUpdate = latestVersion !== INSTALLED_VERSION;
+        apkBtn.textContent = hasUpdate ? `⬆ Update APK ${latestVersion}` : `⬇ Download APK ${INSTALLED_VERSION}`;
+        document.getElementById("apkStatusText").textContent = hasUpdate
+          ? `Naya update ${latestVersion} available hai — upar button se download karein.`
+          : `APK ${INSTALLED_VERSION} up-to-date hai.`;
+      }
     }
 
-    function formatHms(sec) {
+    async function checkAppUpdate() {
+      document.getElementById("apkStatusText").textContent = "Update check ho raha hai...";
+      try {
+        const res = await fetch(VERSION_URL, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.version) latestVersion = String(data.version);
+          if (data.apk_url) apkDownloadUrl = String(data.apk_url);
+        }
+      } catch (_) {}
+      applyApkLinkUI();
+    }
+
+    function getUser() {
+      try { return JSON.parse(localStorage.getItem(AUTH_KEY) || "null"); }
+      catch { return null; }
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById("modeLoginBtn").classList.toggle("active", mode === "login");
+      document.getElementById("modeSignupBtn").classList.toggle("active", mode === "signup");
+      document.getElementById("authSubmitBtn").textContent = mode === "login" ? "Login (Mobile & Gmail)" : "Signup (Mobile & Gmail)";
+    }
+
+    function renderAuthUI() {
+      const user = getUser();
+      const statusEl = document.getElementById("authStatusText");
+      const formWrap = document.getElementById("authFormWrap");
+      const logoutBtn = document.getElementById("logoutBtn");
+      if (user) {
+        statusEl.textContent = `Logged in • ${user.mobile} • ${user.email}`;
+        formWrap.classList.add("hidden");
+        logoutBtn.classList.remove("hidden");
+      } else {
+        statusEl.textContent = "Signed out • Login ya Signup karein";
+        formWrap.classList.remove("hidden");
+        logoutBtn.classList.add("hidden");
+      }
+    }
+
+    function submitAuth() {
+      const mobile = (document.getElementById("authMobile").value || "").trim();
+      const email = (document.getElementById("authEmail").value || "").trim().toLowerCase();
+      const msg = document.getElementById("authMsg");
+      if (!/^\d{10,15}$/.test(mobile.replace(/\D/g, ""))) {
+        msg.style.color = "#ff7675";
+        msg.textContent = "Sahi 10-digit mobile number dalein.";
+        return;
+      }
+      if (!email.includes("@gmail.com")) {
+        msg.style.color = "#ff7675";
+        msg.textContent = "Sahi Gmail address dalein (e.g. name@gmail.com).";
+        return;
+      }
+      localStorage.setItem(AUTH_KEY, JSON.stringify({ mobile, email, mode: authMode }));
+      msg.style.color = "#00b894";
+      msg.textContent = authMode === "login" ? "Login successful!" : "Signup successful!";
+      renderAuthUI();
+    }
+
+    function logoutUser() {
+      localStorage.removeItem(AUTH_KEY);
+      document.getElementById("authMsg").textContent = "Logged out.";
+      renderAuthUI();
+    }
+
+    function formatTime(sec) {
       const s = Math.max(0, Math.floor(sec));
       const h = Math.floor(s / 3600);
       const m = Math.floor((s % 3600) / 60);
@@ -429,8 +560,7 @@
     }
 
     function applyBrightness() {
-      const dim = document.getElementById("dimLayer");
-      dim.style.opacity = String(Math.max(0, Math.min(0.8, 1 - brightness)));
+      document.getElementById("dimLayer").style.opacity = String(Math.max(0, Math.min(0.8, 1 - brightness)));
       localStorage.setItem(BRIGHTNESS_KEY, String(brightness));
     }
 
@@ -548,23 +678,11 @@
       const cards = [];
       (catalogData.series || []).forEach(s => {
         if (!s || !s.title) return;
-        cards.push({
-          title: s.title,
-          tag: "WEB SERIES",
-          category: s.language || "Web Series",
-          poster: s.poster || "",
-          meta: "Series • Episodes"
-        });
+        cards.push({ title: s.title, tag: "WEB SERIES", category: s.language || "Web Series", poster: s.poster || "", meta: "Series • Episodes" });
       });
       (catalogData.movies || []).forEach(m => {
         if (!m || !m.title) return;
-        cards.push({
-          title: m.title,
-          tag: "MOVIE",
-          category: m.language || "Movie",
-          poster: m.poster || "",
-          meta: "Movie • HD"
-        });
+        cards.push({ title: m.title, tag: "MOVIE", category: m.language || "Movie", poster: m.poster || "", meta: "Movie • HD" });
       });
       return cards;
     }
@@ -611,36 +729,27 @@
     function registerCatalogStreams(data) {
       (data.movies || []).forEach(m => {
         if (!m || !m.title) return;
-        STREAMS[m.title] = {
-          "480p": (m.qualities && m.qualities["480p"]) || "",
-          "720p": (m.qualities && m.qualities["720p"]) || "",
-          "1080p": (m.qualities && m.qualities["1080p"]) || ""
-        };
+        STREAMS[m.title] = { "480p": (m.qualities && m.qualities["480p"]) || "", "720p": (m.qualities && m.qualities["720p"]) || "", "1080p": (m.qualities && m.qualities["1080p"]) || "" };
       });
       (data.series || []).forEach(s => {
         if (!s || !s.title || !Array.isArray(s.seasons)) return;
         s.seasons.forEach(sec => {
           (sec.episodes || []).forEach(ep => {
             const key = `${s.title} - ${ep.code || ep.title || "Ep"}`;
-            STREAMS[key] = {
-              "480p": (ep.qualities && ep.qualities["480p"]) || "",
-              "720p": (ep.qualities && ep.qualities["720p"]) || "",
-              "1080p": (ep.qualities && ep.qualities["1080p"]) || ""
-            };
+            STREAMS[key] = { "480p": (ep.qualities && ep.qualities["480p"]) || "", "720p": (ep.qualities && ep.qualities["720p"]) || "", "1080p": (ep.qualities && ep.qualities["1080p"]) || "" };
           });
         });
       });
     }
 
     async function loadCatalog() {
+      registerCatalogStreams(catalogData);
+      renderGrids();
       try {
         const res = await fetch(CATALOG_URL, { cache: "no-store" });
         if (!res.ok) return;
         const data = await res.json();
-        catalogData = {
-          movies: Array.isArray(data.movies) ? data.movies : [],
-          series: Array.isArray(data.series) ? data.series : []
-        };
+        catalogData = { movies: Array.isArray(data.movies) ? data.movies : [], series: Array.isArray(data.series) ? data.series : [] };
         registerCatalogStreams(catalogData);
         renderGrids();
       } catch (_) {}
@@ -650,22 +759,15 @@
       const bar = document.getElementById("episodeBar");
       const select = document.getElementById("episodeSelect");
       const seriesObj = (catalogData.series || []).find(s => s.title === title);
-      if (!seriesObj || !Array.isArray(seriesObj.seasons)) {
-        bar.classList.add("hidden");
-        return null;
-      }
+      if (!seriesObj || !Array.isArray(seriesObj.seasons)) { bar.classList.add("hidden"); return null; }
       const options = [];
       seriesObj.seasons.forEach(sec => {
         (sec.episodes || []).forEach(ep => {
           const code = ep.code || ep.title || "Ep";
-          const key = `${seriesObj.title} - ${code}`;
-          options.push({ key, label: `S${sec.season} • ${code} - ${ep.title || ""}`.trim() });
+          options.push({ key: `${seriesObj.title} - ${code}`, label: `S${sec.season} • ${code} - ${ep.title || ""}`.trim() });
         });
       });
-      if (!options.length) {
-        bar.classList.add("hidden");
-        return null;
-      }
+      if (!options.length) { bar.classList.add("hidden"); return null; }
       select.innerHTML = options.map(o => `<option value="${o.key.replace(/"/g, "&quot;")}">${o.label}</option>`).join("");
       bar.classList.remove("hidden");
       return options[0].key;
@@ -690,9 +792,7 @@
     }
 
     function updateQualityButtons(activeQ) {
-      document.querySelectorAll("#qualityBar .q-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.q === activeQ);
-      });
+      document.querySelectorAll("#qualityBar .q-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.q === activeQ));
     }
 
     function setStreamQuality(quality) {
@@ -703,41 +803,34 @@
     }
 
     function syncTimelineUI(video) {
-      const range = document.getElementById("timelineRange");
-      const curEl = document.getElementById("timeCurrent");
-      const totEl = document.getElementById("timeTotal");
-      if (video && Number.isFinite(video.duration) && video.duration > 0) {
-        const maxSec = Math.floor(video.duration);
-        range.max = String(maxSec);
-        range.value = String(Math.floor(video.currentTime));
-        curEl.textContent = formatHms(video.currentTime);
-        totEl.textContent = formatHms(maxSec);
-      } else {
-        range.max = String(MOVIE_DURATION_SEC);
-        range.value = String(Math.floor(simulatedTime));
-        curEl.textContent = formatHms(simulatedTime);
-        totEl.textContent = "3:00:00";
+      const timelineBox = document.getElementById("timelineBox");
+      if (!video || !Number.isFinite(video.duration) || video.duration <= 0) {
+        timelineBox.classList.add("hidden");
+        return;
       }
+      timelineBox.classList.remove("hidden");
+      const maxSec = Math.floor(video.duration);
+      const range = document.getElementById("timelineRange");
+      range.max = String(maxSec);
+      range.value = String(Math.floor(video.currentTime));
+      document.getElementById("timeCurrent").textContent = formatTime(video.currentTime);
+      document.getElementById("timeTotal").textContent = formatTime(maxSec);
     }
 
     function onTimelineInput(val) {
-      const sec = Number(val) || 0;
       const v = getActiveVideo();
-      if (v && Number.isFinite(v.duration) && v.duration > 0) v.currentTime = sec;
-      else simulatedTime = sec;
+      if (!v || !Number.isFinite(v.duration) || v.duration <= 0) return;
+      const sec = Number(val) || 0;
+      v.currentTime = sec;
       syncTimelineUI(v);
-      showHud(`⏱ ${formatHms(sec)}`);
+      showHud(`⏱ ${formatTime(sec)}`);
     }
 
     function seekBy(deltaSec) {
       const v = getActiveVideo();
-      if (v && Number.isFinite(v.duration) && v.duration > 0) {
-        v.currentTime = Math.max(0, Math.min(v.duration, v.currentTime + deltaSec));
-        syncTimelineUI(v);
-      } else {
-        simulatedTime = Math.max(0, Math.min(MOVIE_DURATION_SEC, simulatedTime + deltaSec));
-        syncTimelineUI(null);
-      }
+      if (!v || !Number.isFinite(v.duration) || v.duration <= 0) return;
+      v.currentTime = Math.max(0, Math.min(v.duration, v.currentTime + deltaSec));
+      syncTimelineUI(v);
       showHud(deltaSec < 0 ? `⏪ ${deltaSec}s` : `⏩ +${deltaSec}s`);
     }
 
@@ -755,6 +848,7 @@
         btnMute.textContent = "🔇 Mute";
         readout.textContent = "Embed";
         centerBtn.classList.add("hidden");
+        document.getElementById("timelineBox").classList.add("hidden");
         return;
       }
       [btnPlay, btnMute, btnBack, btnFwd].forEach(b => b.disabled = false);
@@ -766,9 +860,7 @@
       syncTimelineUI(video);
     }
 
-    function getActiveVideo() {
-      return document.querySelector("#mediaMount video");
-    }
+    function getActiveVideo() { return document.querySelector("#mediaMount video"); }
 
     function togglePlayPause() {
       const v = getActiveVideo();
@@ -804,7 +896,7 @@
         axis = null;
         const v = getActiveVideo();
         startVal = mode === "volume" ? (v ? (v.muted ? 0 : v.volume) : 1) : brightness;
-        startTime = (v && Number.isFinite(v.duration) && v.duration > 0) ? v.currentTime : simulatedTime;
+        startTime = v ? v.currentTime : 0;
       }, { passive: true });
 
       el.addEventListener("touchmove", (e) => {
@@ -814,16 +906,11 @@
         if (!axis && (Math.abs(dx) > 12 || Math.abs(dy) > 12)) axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
         if (!axis) return;
         const v = getActiveVideo();
-        if (axis === "x") {
+        if (axis === "x" && v && Number.isFinite(v.duration) && v.duration > 0) {
           const deltaSec = Math.round(dx * 0.45);
-          if (v && Number.isFinite(v.duration) && v.duration > 0) {
-            v.currentTime = Math.max(0, Math.min(v.duration, startTime + deltaSec));
-            syncTimelineUI(v);
-          } else {
-            simulatedTime = Math.max(0, Math.min(MOVIE_DURATION_SEC, startTime + deltaSec));
-            syncTimelineUI(null);
-          }
-          showHud(`${deltaSec >= 0 ? "⏩ +" : "⏪ "}${deltaSec}s (${formatHms(v && Number.isFinite(v.duration) ? v.currentTime : simulatedTime)})`);
+          v.currentTime = Math.max(0, Math.min(v.duration, startTime + deltaSec));
+          syncTimelineUI(v);
+          showHud(`${deltaSec >= 0 ? "⏩ +" : "⏪ "}${deltaSec}s (${formatTime(v.currentTime)})`);
           return;
         }
         const next = Math.max(mode === "brightness" ? 0.2 : 0, Math.min(1, startVal + dy / 180));
@@ -845,14 +932,12 @@
       const playerBox = document.getElementById("playerContainer");
       const mediaMount = document.getElementById("mediaMount");
       const gestureLayer = document.getElementById("gestureLayer");
-      const timelineBox = document.getElementById("timelineBox");
       const ctrlBar = document.getElementById("ctrlBar");
       const { url, usedQuality, fallback } = resolveStreamUrl(title, quality);
       updateQualityButtons(usedQuality);
 
       if (url) {
         playerBox.classList.remove("hidden");
-        timelineBox.classList.remove("hidden");
         ctrlBar.classList.remove("hidden");
         const lower = url.toLowerCase();
         if (lower.endsWith(".mp4") || lower.includes(".m3u8")) {
@@ -869,14 +954,13 @@
           mediaMount.innerHTML = `<iframe src="${url}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
           gestureLayer.classList.add("hidden");
           syncVideoControlsUI(null);
-          syncTimelineUI(null);
         }
         const qNote = fallback ? `Quality ${quality} unavailable, ${usedQuality} chal raha hai.` : `Quality: ${usedQuality}`;
         document.getElementById("infoBody").textContent = `${title} • ${body} • ${qNote}`;
       } else {
         playerBox.classList.add("hidden");
         gestureLayer.classList.add("hidden");
-        timelineBox.classList.add("hidden");
+        document.getElementById("timelineBox").classList.add("hidden");
         ctrlBar.classList.add("hidden");
         mediaMount.innerHTML = "";
         document.getElementById("infoBody").textContent = `${title} • ${body} — catalog.json ya STREAMS mein URL add karein.`;
@@ -1014,8 +1098,11 @@
       }
     }
 
+    applyApkLinkUI();
+    renderAuthUI();
     renderGrids();
     loadCatalog();
+    checkAppUpdate();
     setInterval(renderGrids, 1000);
   </script>
 </body>
