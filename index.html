@@ -3,172 +3,191 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MoviesHub - VIP & Player</title>
+  <title>MoviesHub — Stream & VIP</title>
   <style>
     :root {
-      --bg: #0f141a;
-      --surface: #18202a;
-      --surface-2: #222d3b;
-      --text: #f3f6f9;
-      --muted: #9aa7b8;
-      --accent: #00b894;
-      --accent-2: #0984e3;
-      --border: #2c394a;
+      --bg: #0b1514;
+      --surface: #122120;
+      --surface-2: #192d2c;
+      --text: #eef7f6;
+      --muted: #8fa9a6;
+      --accent: #14b8a6;
+      --accent-ink: #04201d;
+      --offer: #f59e0b;
+      --border: #243e3c;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 76px; }
-    .topbar { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--border); padding: 10px 12px; display: flex; gap: 8px; align-items: center; }
-    .search { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 9px 14px; color: var(--text); font-size: 14px; }
-    .pill-btn { background: var(--accent); color: #06211b; border: none; border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: 12px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
-    .pill-btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-    .subtabs { display: flex; gap: 16px; padding: 10px 14px; border-bottom: 1px solid var(--border); overflow-x: auto; }
-    .subtab { color: var(--muted); font-weight: 600; font-size: 14px; cursor: pointer; white-space: nowrap; }
-    .subtab.active { color: var(--accent); border-bottom: 2px solid var(--accent); padding-bottom: 4px; }
-    .section { padding: 12px 14px; }
-    .section-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-    .hero { background: linear-gradient(135deg, var(--surface-2), var(--surface)); border: 1px solid var(--border); border-radius: 14px; padding: 18px; text-align: center; }
-    .hero h2 { font-size: 20px; letter-spacing: 1px; }
-    .hero p { color: var(--muted); font-size: 13px; margin: 6px 0 12px; }
-    .banner { background: linear-gradient(90deg, var(--accent-2), var(--accent)); color: #fff; border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; }
-    .h-scroll { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; }
-    .lang-card { min-width: 126px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 12px; cursor: pointer; }
-    .lang-card strong { display: block; font-size: 15px; }
-    .lang-card span { color: var(--muted); font-size: 12px; }
-    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-    .chip { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 999px; padding: 6px 12px; font-size: 12px; cursor: pointer; }
-    .chip.active { background: var(--accent); color: #06211b; border-color: var(--accent); font-weight: 700; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; cursor: pointer; }
-    .thumb { height: 128px; background: var(--surface-2); position: relative; padding: 6px; display: flex; flex-direction: column; justify-content: space-between; background-size: cover; background-position: center; }
-    .tag { align-self: flex-start; background: rgba(0,0,0,0.72); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
-    .timer { background: var(--accent-2); color: #fff; font-size: 10px; padding: 3px 6px; border-radius: 4px; font-weight: 700; }
-    .card-body { padding: 8px; font-size: 11px; color: var(--muted); }
-    .tv-split { display: grid; grid-template-columns: 115px 1fr; gap: 10px; }
-    .rail { background: var(--surface); border-radius: 10px; padding: 6px; display: flex; flex-direction: column; gap: 4px; }
-    .rail div { padding: 8px; border-radius: 8px; font-size: 12px; color: var(--muted); cursor: pointer; }
-    .rail div.active { background: var(--surface-2); color: var(--accent); font-weight: 700; }
-    .channel-list { display: flex; flex-direction: column; gap: 8px; }
-    .channel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 13px; display: flex; justify-content: space-between; cursor: pointer; }
-    .vip-box, .auth-box { background: linear-gradient(135deg, #1b3b36, var(--surface)); border: 1px solid var(--accent); border-radius: 14px; padding: 16px; }
-    .auth-box { background: var(--surface); border-color: var(--border); }
-    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .ad-strip { background: #2d2614; border: 1px dashed #e1b12c; color: #ffeaa7; padding: 10px; border-radius: 10px; font-size: 12px; text-align: center; margin-top: 10px; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 78px; }
     .hidden { display: none !important; }
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 4px; z-index: 20; }
-    .nav-item { text-align: center; font-size: 11px; color: var(--muted); cursor: pointer; }
-    .nav-item.active { color: var(--accent); font-weight: 700; }
-    .fab-vip { position: fixed; bottom: 96px; right: 16px; background: linear-gradient(90deg,#00d084,#0099ff); color: #041016; border: none; border-radius: 999px; padding: 10px 16px; font-weight: 800; font-size: 13px; box-shadow: 0 4px 16px rgba(0,208,132,0.35); z-index: 40; cursor: pointer; }
 
-    /* Modal Styles */
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+    /* Topbar & Subtabs */
+    .topbar { position: sticky; top: 0; z-index: 20; background: rgba(11,21,20,0.95); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 10px 12px; display: flex; gap: 8px; align-items: center; }
+    .search { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 9px 14px; color: var(--text); font-size: 13px; }
+    .pill-btn { background: var(--accent); color: var(--accent-ink); border: none; border-radius: 999px; padding: 8px 13px; font-weight: 800; font-size: 12px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
+    .pill-btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .pill-btn.offer { background: var(--offer); color: #1b1202; }
+    .subtabs { display: flex; gap: 18px; padding: 10px 14px; border-bottom: 1px solid var(--border); overflow-x: auto; background: var(--bg); }
+    .subtab { color: var(--muted); font-weight: 700; font-size: 14px; cursor: pointer; white-space: nowrap; position: relative; padding-bottom: 4px; }
+    .subtab.active { color: var(--text); }
+    .subtab.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; border-radius: 999px; background: var(--accent); }
+
+    /* Sections & Shelves */
+    .section { padding: 12px 14px; }
+    .section-title { font-size: 15px; font-weight: 800; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .section-title .more { color: var(--muted); font-size: 13px; cursor: pointer; }
+    .h-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity; }
+    .h-row .poster-card { min-width: 126px; max-width: 126px; scroll-snap-align: start; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+    /* Poster Cards (Rating + Quality + Lang Tags) */
+    .poster-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; cursor: pointer; position: relative; }
+    .poster-art { height: 162px; background: linear-gradient(160deg, var(--surface-2), #0e1918); background-size: cover; background-position: center; position: relative; padding: 6px; display: flex; flex-direction: column; justify-content: space-between; }
+    .badge-top { align-self: flex-end; background: rgba(11,21,20,0.85); color: #5eead4; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(94,234,212,0.25); }
+    .badge-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 4px; }
+    .badge-q { background: rgba(0,0,0,0.78); color: #fff; font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 4px; }
+    .badge-rate { color: var(--offer); font-size: 11px; font-weight: 900; text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
+    .poster-title { padding: 7px 8px; font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .list-btn { width: calc(100% - 16px); margin: 0 8px 8px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 5px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .list-btn.saved { border-color: var(--accent); color: #5eead4; }
+    .rank-wrap { display: flex; align-items: flex-end; gap: 2px; }
+    .rank-num { font-size: 42px; font-weight: 900; line-height: 0.85; color: transparent; -webkit-text-stroke: 1.5px var(--accent); user-select: none; }
+
+    /* Star Avatars */
+    .star-card { min-width: 84px; text-align: center; cursor: pointer; }
+    .star-avatar { width: 76px; height: 76px; margin: 0 auto 6px; border-radius: 999px; background: var(--surface-2); border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; color: #5eead4; }
+    .star-name { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+    /* Offer Card */
+    .offer-card { background: linear-gradient(125deg, #114e4a, #0f292e 55%, #3b2608); border: 1px solid rgba(245,158,11,0.45); border-radius: 16px; padding: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .offer-card h3 { font-size: 16px; color: #fff; }
+    .offer-card p { font-size: 12px; color: #cbd5e1; margin-top: 3px; }
+    .countdown-pill { background: rgba(0,0,0,0.45); border: 1px solid rgba(245,158,11,0.5); color: #fde68a; font-size: 11px; font-weight: 800; padding: 5px 9px; border-radius: 8px; text-align: center; margin-bottom: 6px; }
+
+    /* Find Filter Chips */
+    .filter-rows { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .chip-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+    .chip { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .chip.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+    /* TV Player & Split */
+    .tv-player { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+    .tv-split { display: grid; grid-template-columns: 112px 1fr; gap: 10px; }
+    .rail { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 6px; display: flex; flex-direction: column; gap: 4px; max-height: 360px; overflow-y: auto; }
+    .rail div { padding: 9px 8px; border-radius: 8px; font-size: 12px; color: var(--muted); cursor: pointer; font-weight: 700; }
+    .rail div.active { background: var(--surface-2); color: #5eead4; border-left: 3px solid var(--accent); }
+    .channel-list { display: flex; flex-direction: column; gap: 7px; max-height: 360px; overflow-y: auto; }
+    .channel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 700; }
+    .channel.active { border-color: var(--accent); background: var(--surface-2); }
+    .live-tag { background: rgba(20,184,166,0.18); color: #5eead4; font-size: 10px; padding: 2px 7px; border-radius: 999px; }
+
+    /* Download Box */
+    .empty-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px 16px; text-align: center; }
+    .empty-box h3 { font-size: 17px; margin-bottom: 6px; }
+    .empty-box p { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+
+    /* Me & Settings */
+    .me-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
+    .avatar { width: 46px; height: 46px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 900; font-size: 18px; display: flex; align-items: center; justify-content: center; }
+    .auth-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .input { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+    .history-card { min-width: 148px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; cursor: pointer; }
+    .history-bar { height: 4px; background: var(--surface-2); }
+    .history-fill { height: 100%; background: var(--offer); width: 65%; }
+    .settings-group { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .setting-row { padding: 13px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 13px; font-weight: 700; }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-sub { color: var(--muted); font-size: 12px; font-weight: 600; }
+
+    /* Bottom Nav */
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 4px; z-index: 30; }
+    .nav-item { text-align: center; font-size: 11px; color: var(--muted); cursor: pointer; font-weight: 700; }
+    .nav-item.active { color: #5eead4; }
+
+    /* Modals */
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 60; }
     .modal { background: #f8fafc; color: #0f172a; border-radius: 18px; padding: 18px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; }
     .modal-dark { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .close-btn { background: transparent; border: none; font-size: 20px; cursor: pointer; color: inherit; }
-    .amount-box { text-align: center; margin: 10px 0 14px; }
-    .amount-box h2 { font-size: 32px; margin: 4px 0; }
-    .verified-pill { display: inline-block; background: #d1fae5; color: #065f46; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
-    .pay-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #e2e8f0; border-radius: 10px; padding: 4px; margin-bottom: 12px; }
-    .pay-tab { text-align: center; padding: 8px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .pay-tab.active { background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
-    .upi-row { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; text-decoration: none; color: #0f172a; font-weight: 600; font-size: 14px; }
-    .upi-row span { color: #0284c7; font-size: 13px; }
-    .note-box { background: #fef3c7; border: 1px solid #fcd34d; color: #92400e; font-size: 11px; padding: 10px; border-radius: 10px; margin: 10px 0; }
-    .utr-input { width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-bottom: 8px; }
-    .submit-btn { width: 100%; background: #0f172a; color: #fff; border: none; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
-    .wa-btn { display: inline-block; margin-top: 8px; background: #16a34a; color: #fff; text-decoration: none; font-size: 13px; font-weight: 700; padding: 9px 16px; border-radius: 999px; }
-    .qr-wrap { text-align: center; background: #fff; padding: 14px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 10px; }
-    .line-btn { width: 100%; text-align: left; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; cursor: pointer; font-weight: 700; color: #0f172a; }
-    .code-box { margin-top: 12px; display: flex; gap: 8px; }
-    .code-input, .auth-input { flex: 1; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 13px; width: 100%; }
-    .auth-grid { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-    .auth-tabs { display: flex; gap: 8px; margin-top: 8px; }
-    .history-empty { color: var(--muted); font-size: 13px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; }
+    .plan-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+    .plan-box { border: 2px solid #cbd5e1; border-radius: 12px; padding: 10px 6px; text-align: center; cursor: pointer; background: #fff; }
+    .plan-box.active { border-color: var(--offer); background: #fffbeb; }
+    .upi-row { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 11px 14px; margin-bottom: 8px; text-decoration: none; color: #0f172a; font-weight: 700; font-size: 13px; }
+    .upi-row span { color: #0f766e; }
+    .qr-wrap { text-align: center; background: #fff; padding: 12px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 10px; }
+    .submit-btn { width: 100%; background: #0f172a; color: #fff; border: none; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .wa-btn { display: inline-block; margin-top: 8px; background: #16a34a; color: #fff; text-decoration: none; font-size: 13px; font-weight: 800; padding: 9px 16px; border-radius: 999px; }
 
-    /* Player + Gesture Overlay */
+    /* Player + Gestures + Auto Duration */
     .player-box { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
-    .player-box:fullscreen { width: 100vw; height: 100vh; aspect-ratio: auto; border-radius: 0; margin: 0; }
+    .player-box:fullscreen { width: 100vw; height: 100vh; aspect-ratio: auto; border-radius: 0; }
     .player-box iframe, .player-box video { width: 100%; height: 100%; border: 0; display: block; }
     .dim-layer { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 2; }
     .gesture-layer { position: absolute; inset: 0; z-index: 3; display: grid; grid-template-columns: 1fr 1fr; touch-action: none; }
-    .gesture-zone { height: 100%; }
-    .center-play-btn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 4; width: 58px; height: 58px; border-radius: 999px; border: 2px solid rgba(255,255,255,0.85); background: rgba(0,0,0,0.58); color: #fff; font-size: 22px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-    .gesture-hud { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); z-index: 5; background: rgba(0,0,0,0.78); color: #fff; border: 1px solid rgba(255,255,255,0.22); border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 700; pointer-events: none; opacity: 0; transition: opacity 0.15s ease; }
+    .center-play-btn { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 4; width: 54px; height: 54px; border-radius: 999px; border: 2px solid rgba(255,255,255,0.85); background: rgba(0,0,0,0.6); color: #fff; font-size: 20px; cursor: pointer; }
+    .gesture-hud { position: absolute; left: 50%; top: 20%; transform: translateX(-50%); z-index: 5; background: rgba(0,0,0,0.82); color: #fff; border-radius: 999px; padding: 5px 13px; font-size: 12px; font-weight: 800; opacity: 0; pointer-events: none; }
     .gesture-hud.show { opacity: 1; }
-    .fs-exit-btn { position: absolute; top: 14px; right: 14px; z-index: 6; background: rgba(0,0,0,0.65); color: #fff; border: 1px solid rgba(255,255,255,0.3); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; display: none; }
-    .player-box:fullscreen .fs-exit-btn { display: inline-flex; }
-
-    /* Episode Picker */
-    .episode-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-    .episode-bar label { font-size: 12px; color: var(--muted); font-weight: 700; white-space: nowrap; }
-    .episode-select { flex: 1; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 12px; }
-
-    /* Auto Movie Timeline */
-    .timeline-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
-    .timeline-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
-    .timeline-range { width: 100%; accent-color: var(--accent); cursor: pointer; }
-
-    .quality-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-    .quality-label { font-size: 12px; color: var(--muted); font-weight: 600; }
-    .q-btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .q-btn.active { background: var(--accent); color: #06211b; border-color: var(--accent); }
-    .ctrl-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .timeline-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; margin-bottom: 10px; }
+    .timeline-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 700; }
+    .timeline-range { width: 100%; accent-color: var(--accent); }
+    .bar-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
     .c-btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .c-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .vol-readout { font-size: 12px; color: var(--muted); margin-left: auto; font-weight: 600; }
+    .q-btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .q-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .toast { position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #5eead4; border: 1px solid var(--accent); padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 800; z-index: 90; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
+  <!-- TOPBAR -->
   <div class="topbar">
-    <input id="searchInput" class="search" placeholder="Search MoviesHub categories & series..." oninput="renderGrids()" />
-    <button id="apkTopBtn" class="pill-btn" onclick="switchTab('download', document.querySelectorAll('.nav-item')[3])">APK v1.1</button>
+    <input id="searchInput" class="search" placeholder="Search movies, series, stars..." oninput="renderAll()" />
+    <button class="pill-btn offer" onclick="openOfferModal()">Offers</button>
+    <button id="apkTopBtn" class="pill-btn" onclick="switchTab('download', 3)">APK v1.1</button>
   </div>
 
   <!-- TAB 1: HOME -->
   <div id="tab-home">
     <div class="subtabs">
-      <div class="subtab active" onclick="setSubtab(this, 'Home')">Home</div>
-      <div class="subtab" onclick="setSubtab(this, 'Shows')">Shows</div>
-      <div class="subtab" onclick="setSubtab(this, 'Movie')">Movie</div>
-      <div class="subtab" onclick="setSubtab(this, 'Web Series')">Web Series</div>
-      <div class="subtab" onclick="setSubtab(this, 'Anime')">Anime</div>
+      <div class="subtab active" onclick="setHomeSubtab(this, 'All')">Home</div>
+      <div class="subtab" onclick="setHomeSubtab(this, 'Shows')">Shows</div>
+      <div class="subtab" onclick="setHomeSubtab(this, 'Movie')">Movie</div>
+      <div class="subtab" onclick="setHomeSubtab(this, 'Web Series')">Web Series</div>
+      <div class="subtab" onclick="setHomeSubtab(this, 'Anime')">Anime</div>
     </div>
 
     <div class="section">
-      <div class="hero">
-        <h2>MOVIESHUB</h2>
-        <p>Free web app • Custom colour • 72h Early Access</p>
-        <button class="pill-btn" onclick="openSlot('Featured Stream', 'MoviesHub featured stream ready.')">▶ PLAY</button>
+      <div class="offer-card">
+        <div>
+          <span class="badge-q" style="background:var(--offer);color:#1b1202;">DISCOUNT OFFER</span>
+          <h3>VIP Pass — Starting ₹100</h3>
+          <p id="vipHomeSub">Ad-Free • HD Quality • Early Access</p>
+        </div>
+        <div>
+          <div class="countdown-pill" id="offerTimer">00:59:59</div>
+          <button class="pill-btn offer" onclick="openOfferModal()">Claim</button>
+        </div>
       </div>
     </div>
 
-    <div class="section">
-      <div class="banner">
-        <span>Friday Early Access: 72h VIP Window</span>
-        <button class="pill-btn" onclick="openVipModal()">₹100/mo</button>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-title"><span>Explore In Your Language</span><span>›</span></div>
-      <div class="h-scroll" id="langCards"></div>
-    </div>
-
-    <div class="section">
-      <div class="section-title">
-        <span>Category Feed (No Title Mode)</span>
-        <span id="vipBadge" style="font-size:12px;color:var(--accent);">FREE + ADS</span>
-      </div>
-      <div class="grid-3" id="homeGrid"></div>
-      <div id="adBanner" class="ad-strip">Ad Slot • Upgrade to VIP ₹100 for Ad-Free</div>
-    </div>
+    <div id="homeShelves"></div>
   </div>
 
   <!-- TAB 2: FIND -->
   <div id="tab-find" class="hidden">
     <div class="section">
-      <div class="section-title"><span>Filter By Category</span></div>
-      <div class="chips" id="langChips"></div>
+      <div class="filter-rows">
+        <div class="chip-row" id="typeChips"></div>
+        <div class="chip-row" id="genreChips"></div>
+        <div class="chip-row" id="langChips"></div>
+      </div>
+      <div class="section-title">
+        <span id="findCountLabel">Catalog</span>
+        <select id="sortSelect" class="chip" onchange="renderFindGrid()">
+          <option value="default">Sort: Rating</option>
+          <option value="title">Sort: A–Z</option>
+        </select>
+      </div>
       <div class="grid-3" id="findGrid"></div>
     </div>
   </div>
@@ -176,219 +195,255 @@
   <!-- TAB 3: TV -->
   <div id="tab-tv" class="hidden">
     <div class="section">
-      <div class="hero" style="margin-bottom:12px;">
-        <p id="tvPreviewText" style="margin:0;">Live Channel Preview Box</p>
+      <input id="tvSearch" class="search" style="width:100%;margin-bottom:10px;" placeholder="Search TV channel..." oninput="renderTvChannels()" />
+      <div class="tv-player" id="tvPlayerMount">
+        <button class="pill-btn" onclick="openSlot(activeTvChannel, 'LIVE TV Stream')">▶ Play <span id="tvActiveLabel">ABP News</span></button>
       </div>
+      <div class="chip-row" style="margin-bottom:10px;" id="tvLangChips"></div>
       <div class="tv-split">
-        <div class="rail" id="tvRail">
-          <div class="active" onclick="selectTvCat(this, 'All (335)')">All (335)</div>
-          <div onclick="selectTvCat(this, 'Live Cricket')">Live Cricket</div>
-          <div onclick="selectTvCat(this, 'Sports')">Sports</div>
-          <div onclick="selectTvCat(this, 'News')">News</div>
-          <div onclick="selectTvCat(this, 'Movies')">Movies</div>
-        </div>
-        <div class="channel-list">
-          <div class="channel" onclick="openSlot('Channel Category 01', 'LIVE TV stream')"><span>Channel Category 01</span><span>LIVE</span></div>
-          <div class="channel" onclick="openSlot('Channel Category 02', 'HD TV stream')"><span>Channel Category 02</span><span>HD</span></div>
-          <div class="channel" onclick="openSlot('Channel Category 03', 'LIVE TV stream')"><span>Channel Category 03</span><span>LIVE</span></div>
-        </div>
+        <div class="rail" id="tvRail"></div>
+        <div class="channel-list" id="tvChannelList"></div>
       </div>
     </div>
   </div>
 
-  <!-- TAB 4: DOWNLOAD & APP UPDATE -->
+  <!-- TAB 4: DOWNLOAD & UPDATE -->
   <div id="tab-download" class="hidden">
     <div class="section">
-      <div class="hero">
-        <h2>Offline Queue & APK Update</h2>
-        <p>Installed version: <strong id="installedVerText">v1.1</strong> • Latest: <strong id="latestVerText">v1.1</strong></p>
+      <div class="chip-row" style="margin-bottom:12px;">
+        <div class="chip active" id="dlSubQueue" onclick="switchDownloadSub('queue')">Download</div>
+        <div class="chip" id="dlSubShare" onclick="switchDownloadSub('share')">Data-free sharing</div>
+      </div>
+
+      <div id="dlQueueView" class="empty-box">
+        <h3>Offline Queue & APK Update</h3>
+        <p>Installed: <strong id="installedVerText">v1.1</strong> • Latest: <strong id="latestVerText">v1.1</strong></p>
         <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-          <a id="apkDownloadBtn" class="pill-btn hidden" href="#" download>⬇ Download APK v1.1</a>
+          <a id="apkDownloadBtn" class="pill-btn" href="#" download>⬇ Download APK v1.1</a>
           <button class="pill-btn secondary" onclick="checkAppUpdate()">🔄 Check Update</button>
-          <button class="pill-btn" onclick="openVipModal()">Unlock with VIP ₹100</button>
+          <button class="pill-btn offer" onclick="openOfferModal()">VIP ₹100</button>
         </div>
-        <p id="apkStatusText" style="margin-top:10px;font-size:12px;color:var(--muted);">APK v1.1 ready hai — upar button se download karein.</p>
+        <p id="apkStatusText" style="margin-top:10px;font-size:12px;color:var(--muted);">Checking release...</p>
+      </div>
+
+      <div id="dlShareView" class="empty-box hidden">
+        <h3>Data-Free Sharing</h3>
+        <p>Share MoviesHub web link or APK release with nearby friends without mobile data usage.</p>
+        <button class="pill-btn" onclick="shareAppLink()">Copy / Share App Link</button>
       </div>
     </div>
   </div>
 
-  <!-- TAB 5: ME (LOGIN / SIGNUP + VIP + UPDATE) -->
+  <!-- TAB 5: ME (LOGIN / SIGNUP / LOGOUT + OFFERS + HISTORY + WATCHLIST + SETTINGS) -->
   <div id="tab-me" class="hidden">
     <div class="section">
-      <div class="auth-box">
-        <div class="row-between">
+      <div class="me-head">
+        <div style="display:flex;gap:10px;align-items:center;">
+          <div class="avatar" id="meAvatar">M</div>
           <div>
-            <h3>Account (Mobile & Gmail)</h3>
-            <p id="authStatusText" style="color:var(--muted);font-size:13px;">Signed out • Login ya Signup karein</p>
+            <div id="meGreeting" style="font-weight:900;font-size:15px;">Guest User</div>
+            <div id="meSubInfo" style="color:var(--muted);font-size:12px;">Sign up or Login with Mobile & Gmail</div>
           </div>
-          <button id="logoutBtn" class="pill-btn secondary hidden" onclick="logoutUser()">Logout</button>
         </div>
+        <div style="display:flex;gap:6px;">
+          <button class="pill-btn secondary" onclick="openSettingsModal()">⚙ Settings</button>
+          <button id="meLogoutBtn" class="pill-btn secondary hidden" onclick="logoutUser()">Logout</button>
+        </div>
+      </div>
+    </div>
 
-        <div id="authFormWrap">
-          <div class="auth-tabs">
-            <button id="modeLoginBtn" class="chip active" onclick="setAuthMode('login')">Login</button>
-            <button id="modeSignupBtn" class="chip" onclick="setAuthMode('signup')">Signup</button>
-          </div>
-          <div class="auth-grid">
-            <input id="authMobile" class="auth-input" type="tel" placeholder="Mobile Number (e.g. 9876543210)" maxlength="15" />
-            <input id="authEmail" class="auth-input" type="email" placeholder="Gmail Address (e.g. name@gmail.com)" />
-            <button id="authSubmitBtn" class="pill-btn" onclick="submitAuth()">Continue with Mobile & Gmail</button>
-          </div>
+    <div class="section" id="authSection">
+      <div class="auth-card">
+        <div style="display:flex;gap:8px;">
+          <button id="authTabLogin" class="chip active" onclick="setAuthMode('login')">Login</button>
+          <button id="authTabSignup" class="chip" onclick="setAuthMode('signup')">Signup</button>
         </div>
-        <div id="authMsg" style="margin-top:8px;font-size:12px;color:var(--accent);"></div>
+        <input id="authMobile" class="input" type="tel" placeholder="Mobile number (10 digits)" maxlength="15" />
+        <input id="authEmail" class="input" type="email" placeholder="Gmail address (name@gmail.com)" />
+        <button id="authSubmitBtn" class="pill-btn" onclick="submitAuth()">Login</button>
+        <div id="authMsg" style="font-size:12px;color:#5eead4;"></div>
       </div>
     </div>
 
     <div class="section">
-      <div class="vip-box">
-        <div class="row-between">
-          <div>
-            <h3>MoviesHub VIP & App Update</h3>
-            <p id="meVipText" style="color:var(--muted);font-size:13px;">Free mode • ₹100/mo Ad-Free</p>
-          </div>
-          <button class="pill-btn" onclick="openVipModal()">Buy VIP</button>
+      <div class="offer-card">
+        <div>
+          <h3>Discount Offers & VIP</h3>
+          <p id="meVipBadge">Free Mode • Unlock ₹100 / ₹259 / ₹499</p>
         </div>
-
-        <div class="code-box">
-          <input id="vipCodeInput" class="code-input" type="text" placeholder="VIP Unlock Code dalein" />
-          <button class="pill-btn" onclick="unlockVipWithCode()">Unlock</button>
-        </div>
-        <div id="vipCodeMsg" style="margin-top:6px;font-size:12px;color:var(--muted);"></div>
-
-        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="pill-btn secondary" onclick="checkAppUpdate()">🔄 Check App Update</button>
-          <button class="pill-btn secondary" onclick="resetVipStatus()">Reset / Clear Status</button>
-          <button class="pill-btn secondary" onclick="clearHistory()">Clear History</button>
-        </div>
+        <button class="pill-btn offer" onclick="openOfferModal()">Plans</button>
       </div>
     </div>
+
     <div class="section">
-      <div class="section-title"><span>Watch History & Watchlist</span></div>
-      <div id="meHistoryEmpty" class="history-empty">Koi item abhi nahi dekha. Kisi card par tap karein.</div>
-      <div class="grid-3 hidden" id="meGrid"></div>
+      <div class="section-title"><span>Watch History</span><span class="more" onclick="clearHistory()">Clear</span></div>
+      <div class="h-row" id="historyRow"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title"><span>My Watchlist</span></div>
+      <div class="grid-3" id="watchlistGrid"></div>
     </div>
   </div>
-
-  <button id="fabVip" class="fab-vip" onclick="openVipModal()">★ Buy VIP ₹100</button>
 
   <!-- BOTTOM NAV -->
   <div class="bottom-nav">
-    <div class="nav-item active" onclick="switchTab('home', this)">Home</div>
-    <div class="nav-item" onclick="switchTab('find', this)">Find</div>
-    <div class="nav-item" onclick="switchTab('tv', this)">TV</div>
-    <div class="nav-item" onclick="switchTab('download', this)">Download</div>
-    <div class="nav-item" onclick="switchTab('me', this)">Me</div>
+    <div class="nav-item active" onclick="switchTab('home', 0)">Home</div>
+    <div class="nav-item" onclick="switchTab('find', 1)">Find</div>
+    <div class="nav-item" onclick="switchTab('tv', 2)">TV</div>
+    <div class="nav-item" onclick="switchTab('download', 3)">Download</div>
+    <div class="nav-item" onclick="switchTab('me', 4)">Me</div>
   </div>
 
-  <!-- VIP CHECKOUT MODAL -->
-  <div id="vipModalBg" class="modal-bg" onclick="closeVipModal(event)">
+  <!-- DISCOUNT OFFERS & UPI MODAL -->
+  <div id="offerModalBg" class="modal-bg" onclick="closeModalOnBg(event, 'offerModalBg')">
     <div class="modal" onclick="event.stopPropagation()">
-      <div id="vipStepLines">
-        <div class="modal-head">
-          <strong>Select Payment Line</strong>
-          <button class="close-btn" onclick="closeVipModal()">✕</button>
-        </div>
-        <button class="line-btn" onclick="selectPayLine('line01')">line01 — UPI Fast Pay (₹100)</button>
-        <button class="line-btn" onclick="selectPayLine('line02')">line02 — UPI Backup (₹100)</button>
-        <button class="line-btn" onclick="selectPayLine('GPay')">GPay Direct (₹100)</button>
+      <div class="modal-head">
+        <strong>Discount Offers • VIP</strong>
+        <button class="close-btn" onclick="closeModal('offerModalBg')">✕</button>
       </div>
 
-      <div id="vipStepPay" class="hidden">
-        <div class="modal-head">
-          <button class="pill-btn secondary" style="padding:5px 10px;" onclick="showLinesStep()">‹ Lines</button>
-          <span style="color:#0284c7;font-size:12px;font-weight:800;">SECURE PAY</span>
-          <button class="close-btn" onclick="closeVipModal()">✕</button>
+      <div class="plan-grid">
+        <div class="plan-box active" data-amt="100" data-label="1 Month" onclick="selectPlan(this)">
+          <div style="font-size:10px;color:#b45309;font-weight:800;">STARTER</div>
+          <div style="font-size:20px;font-weight:900;">₹100</div>
+          <div style="font-size:10px;color:#64748b;">1 Month</div>
         </div>
-
-        <div class="amount-box">
-          <div style="font-size:12px;color:#64748b;">PAYING AMOUNT</div>
-          <h2>₹100.0</h2>
-          <span class="verified-pill" id="selectedLineBadge">MoviesHub • line01</span>
+        <div class="plan-box" data-amt="259" data-label="3 Months" onclick="selectPlan(this)">
+          <div style="font-size:10px;color:#0f766e;font-weight:800;">53% OFF</div>
+          <div style="font-size:20px;font-weight:900;">₹259</div>
+          <div style="font-size:10px;color:#64748b;">3 Months</div>
         </div>
-
-        <div class="pay-tabs">
-          <div id="tabPayApp" class="pay-tab active" onclick="setPayMode('app')">Pay with App</div>
-          <div id="tabPayQr" class="pay-tab" onclick="setPayMode('qr')">Show QR Code</div>
+        <div class="plan-box" data-amt="499" data-label="6 Months" onclick="selectPlan(this)">
+          <div style="font-size:10px;color:#0f766e;font-weight:800;">BEST OFFER</div>
+          <div style="font-size:20px;font-weight:900;">₹499</div>
+          <div style="font-size:10px;color:#64748b;">6 Months</div>
         </div>
+      </div>
 
-        <div id="payAppView">
-          <a id="linkPhonePe" class="upi-row" href="#">PhonePe <span>Pay Now</span></a>
-          <a id="linkPaytm" class="upi-row" href="#">Paytm <span>Pay Now</span></a>
-          <a id="linkGpay" class="upi-row" href="#">Google Pay <span>Pay Now</span></a>
-          <a id="linkOther" class="upi-row" href="#">Other UPI Apps <span>›</span></a>
-        </div>
+      <div style="text-align:center;font-size:12px;color:#475569;margin-bottom:8px;">
+        Payee: <strong>MoviesHub</strong> • UPI: <strong id="offerUpiText"></strong>
+      </div>
 
-        <div id="payQrView" class="qr-wrap hidden">
-          <img id="qrImg" alt="UPI QR" style="width:190px;height:190px;" />
-          <div style="font-size:12px;color:#475569;margin-top:6px;">Merchant: <strong>MoviesHub</strong> • UPI ID: <strong id="upiIdText"></strong></div>
-        </div>
+      <a id="upiPhonePe" class="upi-row" href="#">PhonePe <span>Pay Now</span></a>
+      <a id="upiPaytm" class="upi-row" href="#">Paytm <span>Pay Now</span></a>
+      <a id="upiGpay" class="upi-row" href="#">Google Pay <span>Pay Now</span></a>
 
-        <div class="note-box">
-          • Do not pay twice for same order.<br/>
-          • Pay ₹100 to MoviesHub and submit your 12-digit UTR below.
-        </div>
+      <div class="qr-wrap">
+        <img id="offerQrImg" alt="UPI QR" style="width:150px;height:150px;" />
+      </div>
 
-        <input id="utrInput" class="utr-input" type="text" placeholder="Enter 12-digit UTR number" maxlength="20" />
-        <button class="submit-btn" onclick="submitUtr()">Submit UTR for VIP</button>
+      <input id="utrInput" class="input" style="background:#fff;color:#0f172a;border-color:#cbd5e1;margin-bottom:8px;" placeholder="Enter 12-digit UTR number" />
+      <button class="submit-btn" onclick="submitUtr()">Submit UTR</button>
+      <div id="utrStatus" style="text-align:center;margin-top:8px;font-size:12px;"></div>
 
-        <div id="utrStatus" style="text-align:center;margin-top:10px;font-size:13px;"></div>
+      <div style="display:flex;gap:6px;margin-top:10px;">
+        <input id="vipCodeInput" class="input" style="background:#fff;color:#0f172a;border-color:#cbd5e1;" placeholder="VIP Code (e.g. VIP100)" />
+        <button class="pill-btn" onclick="unlockVipCode()">Unlock</button>
       </div>
     </div>
   </div>
 
-  <!-- INFO / PLAYER MODAL -->
-  <div id="infoModalBg" class="modal-bg" onclick="closeInfoModal(event)">
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModalBg" class="modal-bg" onclick="closeModalOnBg(event, 'settingsModalBg')">
     <div class="modal modal-dark" onclick="event.stopPropagation()">
       <div class="modal-head">
-        <h3 id="infoTitle"></h3>
-        <button class="close-btn" onclick="closeInfoModal()">✕</button>
+        <strong>Settings</strong>
+        <button class="close-btn" onclick="closeModal('settingsModalBg')">✕</button>
       </div>
-      <div id="playerContainer" class="player-box hidden">
+      <div class="settings-group">
+        <div class="setting-row" onclick="copyUserId()">
+          <span>Account & User ID</span>
+          <span class="setting-sub" id="settingsUserId">Copy</span>
+        </div>
+        <div class="setting-row" onclick="shareAppLink()">
+          <span>Share App</span>
+          <span class="setting-sub">›</span>
+        </div>
+        <div class="setting-row" onclick="cycleAppLang()">
+          <span>App Language</span>
+          <span class="setting-sub" id="appLangLabel">English</span>
+        </div>
+        <div class="setting-row" onclick="cyclePlaybackLang()">
+          <span>Preferred Playback Language</span>
+          <span class="setting-sub" id="playbackLangLabel">Hindi / English</span>
+        </div>
+        <div class="setting-row" onclick="clearCache()">
+          <span>Clear Cache</span>
+          <span class="setting-sub" id="cacheSizeLabel">12.4 MB</span>
+        </div>
+        <div class="setting-row" onclick="checkAppUpdate()">
+          <span>Version Update</span>
+          <span class="setting-sub" id="settingsVerLabel">v1.1</span>
+        </div>
+        <div class="setting-row" onclick="toast('Support: WhatsApp +91 63554 35023')">
+          <span>Contact Us & Help Center</span>
+          <span class="setting-sub">›</span>
+        </div>
+        <div class="setting-row" onclick="toast('Terms & Privacy Policy active for MoviesHub')">
+          <span>Terms & Privacy Policy</span>
+          <span class="setting-sub">›</span>
+        </div>
+        <div class="setting-row" onclick="logoutUser()">
+          <span style="color:#fda4af;">Sign out / Log out</span>
+          <span class="setting-sub">›</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAYER MODAL (AUTO DURATION + GESTURES) -->
+  <div id="playerModalBg" class="modal-bg" onclick="closeModalOnBg(event, 'playerModalBg')">
+    <div class="modal modal-dark" onclick="event.stopPropagation()">
+      <div class="modal-head">
+        <h3 id="playerTitle" style="font-size:15px;"></h3>
+        <button class="close-btn" onclick="closePlayerModal()">✕</button>
+      </div>
+
+      <div id="playerBox" class="player-box hidden">
         <div id="mediaMount" style="width:100%;height:100%;"></div>
         <div id="dimLayer" class="dim-layer"></div>
         <div id="gestureLayer" class="gesture-layer hidden">
-          <div id="zoneBrightness" class="gesture-zone" title="Left: Swipe up/down Brightness, left/right Seek"></div>
-          <div id="zoneVolume" class="gesture-zone" title="Right: Swipe up/down Volume, left/right Seek"></div>
+          <div id="zoneLeft"></div>
+          <div id="zoneRight"></div>
         </div>
-        <button id="centerPlayBtn" class="center-play-btn hidden" onclick="togglePlayPause()">⏸</button>
+        <button id="centerPlayBtn" class="center-play-btn hidden" onclick="togglePlay()">⏸</button>
         <div id="gestureHud" class="gesture-hud"></div>
-        <button id="fsExitBtn" class="fs-exit-btn" onclick="toggleFullscreen()">✕ Exit FS</button>
-      </div>
-
-      <div id="episodeBar" class="episode-bar hidden">
-        <label for="episodeSelect">Episode:</label>
-        <select id="episodeSelect" class="episode-select" onchange="onEpisodeChange(this.value)"></select>
       </div>
 
       <div id="timelineBox" class="timeline-box hidden">
         <div class="timeline-head">
-          <span id="timeCurrent">00:00</span>
-          <span>Swipe ◀ / ▶ to seek</span>
-          <span id="timeTotal">00:00</span>
+          <span id="timeCur">00:00</span>
+          <span>Auto Movie Length</span>
+          <span id="timeDur">00:00</span>
         </div>
-        <input id="timelineRange" class="timeline-range" type="range" min="0" max="100" value="0" oninput="onTimelineInput(this.value)" />
+        <input id="timelineRange" class="timeline-range" type="range" min="0" max="100" value="0" oninput="seekTimeline(this.value)" />
       </div>
 
-      <div id="ctrlBar" class="ctrl-bar hidden">
-        <button id="btnBack10" class="c-btn" onclick="seekBy(-10)">⏪ -10s</button>
-        <button id="btnPlayPause" class="c-btn" onclick="togglePlayPause()">⏸ Pause</button>
-        <button id="btnFwd10" class="c-btn" onclick="seekBy(10)">⏩ +10s</button>
-        <button id="btnMute" class="c-btn" onclick="toggleMute()">🔊 Mute</button>
-        <button id="btnFullscreen" class="c-btn" onclick="toggleFullscreen()">⛶ FS</button>
-        <span id="volReadout" class="vol-readout">100%</span>
+      <div id="ctrlRow" class="bar-row hidden">
+        <button class="c-btn" onclick="seekDelta(-10)">-10s</button>
+        <button id="playBtn" class="c-btn" onclick="togglePlay()">Pause</button>
+        <button class="c-btn" onclick="seekDelta(10)">+10s</button>
+        <button id="muteBtn" class="c-btn" onclick="toggleMute()">Mute</button>
+        <button class="c-btn" onclick="toggleFs()">FS</button>
       </div>
-      <div id="qualityBar" class="quality-bar hidden">
-        <span class="quality-label">Quality:</span>
-        <button class="q-btn" data-q="480p" onclick="setStreamQuality('480p')">480p</button>
-        <button class="q-btn" data-q="720p" onclick="setStreamQuality('720p')">720p</button>
-        <button class="q-btn" data-q="1080p" onclick="setStreamQuality('1080p')">1080p</button>
+
+      <div class="bar-row">
+        <span style="font-size:12px;color:var(--muted);">Quality:</span>
+        <button class="q-btn" data-q="480p" onclick="setQuality('480p')">480p</button>
+        <button class="q-btn active" data-q="720p" onclick="setQuality('720p')">720p</button>
+        <button class="q-btn" data-q="1080p" onclick="setQuality('1080p')">1080p</button>
+        <button class="c-btn" style="margin-left:auto;" onclick="toggleWatchlist(activeTitle)">+ Watchlist</button>
       </div>
-      <p id="infoBody" style="color:var(--muted);font-size:13px;margin-bottom:14px;"></p>
-      <button class="pill-btn" onclick="closeInfoModal()">Close</button>
+
+      <p id="playerMeta" style="font-size:12px;color:var(--muted);margin-bottom:10px;"></p>
+      <button class="pill-btn" onclick="closePlayerModal()">Close</button>
     </div>
   </div>
 
-  <!-- Embedded JSON Fallback Data -->
+  <div id="toast" class="toast"></div>
+
+  <!-- EMBEDDED JSON FALLBACKS -->
   <script id="embedded-version-json" type="application/json">
     {
       "version": "v1.1",
@@ -398,712 +453,452 @@
 
   <script id="embedded-catalog-json" type="application/json">
     {
-      "movies": [],
-      "series": []
+      "movies": [
+        { "title": "Ramayana: Rise", "type": "Movie", "genre": "Action", "language": "Multilingual", "quality": "FHD", "rating": "8.1", "url": "https://www.youtube.com/embed/dQw4w9WgXcQ" },
+        { "title": "Chor Nikal Ke Bhaga", "type": "Movie", "genre": "Action", "language": "Multilingual", "quality": "FHD", "rating": "8.0", "url": "" },
+        { "title": "Dune: Part Three", "type": "Movie", "genre": "Sci-Fi", "language": "Multilingual", "quality": "HDTS", "rating": "7.9", "url": "" },
+        { "title": "Avengers: Doomsday", "type": "Movie", "genre": "Action", "language": "Multilingual", "quality": "HDTS", "rating": "8.6", "url": "" },
+        { "title": "Saiyaara", "type": "Movie", "genre": "Romance", "language": "Hindi", "quality": "FHD", "rating": "8.1", "url": "" },
+        { "title": "Dhurandhar", "type": "Movie", "genre": "Action", "language": "Multilingual", "quality": "FHD", "rating": "8.3", "url": "" }
+      ],
+      "series": [
+        { "title": "Panchayat", "type": "Web Series", "genre": "Comedy", "language": "Hindi", "quality": "FHD", "rating": "9.0", "url": "" },
+        { "title": "Dhindora", "type": "Web Series", "genre": "Comedy", "language": "Multilingual", "quality": "HD", "rating": "8.7", "url": "" },
+        { "title": "The Traitors", "type": "Shows", "genre": "Reality", "language": "Hindi", "quality": "HD", "rating": "6.3", "url": "" },
+        { "title": "Solo Leveling", "type": "Anime", "genre": "Action", "language": "Multilingual", "quality": "FHD", "rating": "9.1", "url": "" }
+      ]
     }
   </script>
 
   <script>
     const UPI_ID = "Q432739128@ybl";
-    const UPI_PAYEE_NAME = "MoviesHub";
+    const UPI_NAME = "MoviesHub";
     const WA_NUMBER = "916355435023";
     const VALID_CODES = ["VIP100", "MHVIP100"];
-    const HISTORY_KEY = "movieshub_history";
-    const QUALITY_KEY = "movieshub_quality";
-    const BRIGHTNESS_KEY = "movieshub_brightness";
-    const AUTH_KEY = "movieshub_user";
-    const CATALOG_URL = "./catalog.json";
-    const VERSION_URL = "./version.json";
-
-    function readEmbeddedJson(id, fallback) {
-      try {
-        const el = document.getElementById(id);
-        return el ? JSON.parse(el.textContent) : fallback;
-      } catch (_) {
-        return fallback;
-      }
-    }
-
-    const embeddedVersion = readEmbeddedJson("embedded-version-json", { version: "v1.1", apk_url: "" });
-    const embeddedCatalog = readEmbeddedJson("embedded-catalog-json", { movies: [], series: [] });
-
-    const INSTALLED_VERSION = "v1.1";
-    let latestVersion = String(embeddedVersion.version || "v1.1");
-    let apkDownloadUrl = String(
-      embeddedVersion.apk_url ||
-      "https://github.com/nishithshah001-rgb/movieshub/releases/download/v1.1/MoviesHub-v1.1.apk"
-    );
-
-    const STREAMS = {
-      "Featured Stream": { "480p": "https://www.youtube.com/embed/dQw4w9WgXcQ", "720p": "https://www.youtube.com/embed/dQw4w9WgXcQ", "1080p": "https://www.youtube.com/embed/dQw4w9WgXcQ" },
-      "Shows": { "480p": "", "720p": "", "1080p": "" },
-      "Movie": { "480p": "", "720p": "", "1080p": "" },
-      "Web Series": { "480p": "", "720p": "", "1080p": "" },
-      "Anime": { "480p": "", "720p": "", "1080p": "" },
-      "Hindi": { "480p": "https://www.youtube.com/embed/dQw4w9WgXcQ", "720p": "https://www.youtube.com/embed/dQw4w9WgXcQ", "1080p": "https://www.youtube.com/embed/dQw4w9WgXcQ" },
-      "Tamil": { "480p": "", "720p": "", "1080p": "" },
-      "Kannada": { "480p": "", "720p": "", "1080p": "" },
-      "English": { "480p": "", "720p": "", "1080p": "" },
-      "Marathi": { "480p": "", "720p": "", "1080p": "" },
-      "Gujarati": { "480p": "", "720p": "", "1080p": "" },
-      "Hindi Dubbed": { "480p": "", "720p": "", "1080p": "" },
-      "Channel Category 01": { "480p": "", "720p": "", "1080p": "" },
-      "Channel Category 02": { "480p": "", "720p": "", "1080p": "" },
-      "Channel Category 03": { "480p": "", "720p": "", "1080p": "" }
+    const INSTALLED_VER = "v1.1";
+    const KEYS = {
+      user: "mh_user_v2",
+      vip: "mh_vip_v2",
+      utr: "mh_utr_v2",
+      history: "mh_hist_v2",
+      watchlist: "mh_watch_v2",
+      quality: "mh_qual_v2",
+      bright: "mh_bright_v2"
     };
 
-    const categories = ["Hindi", "Tamil", "Kannada", "English", "Marathi", "Gujarati", "Hindi Dubbed", "Web Series"];
-    const unlockAt = Date.now() + 72 * 3600 * 1000;
-    let selectedLang = "All";
-    let currentLine = "line01";
-    let currentSlotTitle = "";
-    let currentSlotBody = "";
-    let selectedQuality = localStorage.getItem(QUALITY_KEY) || "720p";
-    let brightness = Math.max(0.2, Math.min(1, Number(localStorage.getItem(BRIGHTNESS_KEY) || "1")));
-    let hudTimer = null;
-    let catalogData = {
-      movies: Array.isArray(embeddedCatalog.movies) ? embeddedCatalog.movies : [],
-      series: Array.isArray(embeddedCatalog.series) ? embeddedCatalog.series : []
-    };
+    const readJson = (id, fb) => { try { return JSON.parse(document.getElementById(id).textContent); } catch { return fb; } };
+    const embVer = readJson("embedded-version-json", { version: INSTALLED_VER, apk_url: "" });
+    const embCat = readJson("embedded-catalog-json", { movies: [], series: [] });
+
+    let latestVer = embVer.version || INSTALLED_VER;
+    let apkUrl = embVer.apk_url || "";
+    let catalog = [...(embCat.movies || []), ...(embCat.series || [])];
+    let selectedPlan = { amt: 100, label: "1 Month" };
     let authMode = "login";
-    let isVip = localStorage.getItem("movieshub_vip_unlocked") === "true";
+    let homeSubtab = "All";
+    let filters = { type: "All", genre: "All", lang: "All" };
+    let quality = localStorage.getItem(KEYS.quality) || "720p";
+    let brightness = Number(localStorage.getItem(KEYS.bright) || "1");
+    let activeTitle = "";
+    let activeMeta = "";
+    let activeTvChannel = "ABP News";
+    let activeTvCat = "All (334)";
+    let activeTvLang = "All";
+    let offerEnd = Date.now() + 3600 * 1000;
 
-    function applyApkLinkUI() {
-      document.getElementById("installedVerText").textContent = INSTALLED_VERSION;
-      document.getElementById("latestVerText").textContent = latestVersion;
-      const apkBtn = document.getElementById("apkDownloadBtn");
-      if (apkDownloadUrl.trim()) {
-        apkBtn.href = apkDownloadUrl.trim();
-        apkBtn.classList.remove("hidden");
-        const hasUpdate = latestVersion !== INSTALLED_VERSION;
-        apkBtn.textContent = hasUpdate ? `⬆ Update APK ${latestVersion}` : `⬇ Download APK ${INSTALLED_VERSION}`;
-        document.getElementById("apkStatusText").textContent = hasUpdate
-          ? `Naya update ${latestVersion} available hai — upar button se download karein.`
-          : `APK ${INSTALLED_VERSION} up-to-date hai.`;
-      }
+    const TV_CATS = ["All (334)", "History", "Favorite", "Live Cricket", "Sports", "News", "Movies", "Music"];
+    const TV_CHANNELS = [
+      { name: "ABP News", cat: "News", lang: "Hindi", tag: "LIVE" },
+      { name: "24 Live", cat: "News", lang: "Hindi", tag: "LIVE" },
+      { name: "Aaj Tak", cat: "News", lang: "Hindi", tag: "LIVE" },
+      { name: "Star Sports HD", cat: "Sports", lang: "English", tag: "HD" },
+      { name: "Cricket Live", cat: "Live Cricket", lang: "Hindi", tag: "LIVE" },
+      { name: "MoviesHub Cinema", cat: "Movies", lang: "Hindi", tag: "HD" },
+      { name: "Beats 24x7", cat: "Music", lang: "English", tag: "LIVE" }
+    ];
+    const STARS = ["Katrina Kaif", "Alia Bhatt", "Salman Khan", "Deepika P.", "Ranveer S."];
+
+    const toast = (msg) => {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 1800);
+    };
+
+    const getList = (k) => { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch { return []; } };
+    const setList = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    const getUser = () => { try { return JSON.parse(localStorage.getItem(KEYS.user) || "null"); } catch { return null; } };
+    const isVip = () => localStorage.getItem(KEYS.vip) === "true";
+
+    function fmtSec(s) {
+      const v = Math.max(0, Math.floor(s || 0));
+      const h = Math.floor(v / 3600), m = Math.floor((v % 3600) / 60), r = v % 60;
+      return h > 0 ? `${h}:${String(m).padStart(2,"0")}:${String(r).padStart(2,"0")}` : `${String(m).padStart(2,"0")}:${String(r).padStart(2,"0")}`;
     }
 
-    async function checkAppUpdate() {
-      document.getElementById("apkStatusText").textContent = "Update check ho raha hai...";
-      try {
-        const res = await fetch(VERSION_URL, { cache: "no-store" });
-        if (res.ok) {
-          const data = await res.json();
-          if (data.version) latestVersion = String(data.version);
-          if (data.apk_url) apkDownloadUrl = String(data.apk_url);
-        }
-      } catch (_) {}
-      applyApkLinkUI();
+    function switchTab(name, idx) {
+      ["home", "find", "tv", "download", "me"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== name));
+      document.querySelectorAll(".nav-item").forEach((n, i) => n.classList.toggle("active", i === idx));
+      renderAll();
     }
 
-    function getUser() {
-      try { return JSON.parse(localStorage.getItem(AUTH_KEY) || "null"); }
-      catch { return null; }
-    }
+    function closeModal(id) { document.getElementById(id).style.display = "none"; }
+    function closeModalOnBg(e, id) { if (e.target.id === id) closeModal(id); }
 
+    /* AUTH */
     function setAuthMode(mode) {
       authMode = mode;
-      document.getElementById("modeLoginBtn").classList.toggle("active", mode === "login");
-      document.getElementById("modeSignupBtn").classList.toggle("active", mode === "signup");
-      document.getElementById("authSubmitBtn").textContent = mode === "login" ? "Login (Mobile & Gmail)" : "Signup (Mobile & Gmail)";
+      document.getElementById("authTabLogin").classList.toggle("active", mode === "login");
+      document.getElementById("authTabSignup").classList.toggle("active", mode === "signup");
+      document.getElementById("authSubmitBtn").textContent = mode === "login" ? "Login" : "Signup";
     }
-
-    function renderAuthUI() {
-      const user = getUser();
-      const statusEl = document.getElementById("authStatusText");
-      const formWrap = document.getElementById("authFormWrap");
-      const logoutBtn = document.getElementById("logoutBtn");
-      if (user) {
-        statusEl.textContent = `Logged in • ${user.mobile} • ${user.email}`;
-        formWrap.classList.add("hidden");
-        logoutBtn.classList.remove("hidden");
-      } else {
-        statusEl.textContent = "Signed out • Login ya Signup karein";
-        formWrap.classList.remove("hidden");
-        logoutBtn.classList.add("hidden");
-      }
-    }
-
     function submitAuth() {
-      const mobile = (document.getElementById("authMobile").value || "").trim();
-      const email = (document.getElementById("authEmail").value || "").trim().toLowerCase();
-      const msg = document.getElementById("authMsg");
-      if (!/^\d{10,15}$/.test(mobile.replace(/\D/g, ""))) {
-        msg.style.color = "#ff7675";
-        msg.textContent = "Sahi 10-digit mobile number dalein.";
-        return;
-      }
-      if (!email.includes("@gmail.com")) {
-        msg.style.color = "#ff7675";
-        msg.textContent = "Sahi Gmail address dalein (e.g. name@gmail.com).";
-        return;
-      }
-      localStorage.setItem(AUTH_KEY, JSON.stringify({ mobile, email, mode: authMode }));
-      msg.style.color = "#00b894";
-      msg.textContent = authMode === "login" ? "Login successful!" : "Signup successful!";
-      renderAuthUI();
+      const mobile = document.getElementById("authMobile").value.replace(/\D/g, "");
+      const email = document.getElementById("authEmail").value.trim().toLowerCase();
+      if (mobile.length < 10) return toast("10-digit mobile number dalein");
+      if (!email.includes("@gmail.com")) return toast("Valid Gmail address dalein");
+      const uid = "MH" + mobile.slice(-4) + "885881";
+      localStorage.setItem(KEYS.user, JSON.stringify({ mobile, email, uid, mode: authMode }));
+      document.getElementById("authMsg").textContent = authMode === "signup" ? "Signup complete!" : "Logged in!";
+      renderMe();
     }
-
     function logoutUser() {
-      localStorage.removeItem(AUTH_KEY);
-      document.getElementById("authMsg").textContent = "Logged out.";
-      renderAuthUI();
+      localStorage.removeItem(KEYS.user);
+      closeModal("settingsModalBg");
+      toast("Logged out");
+      renderMe();
     }
 
-    function formatTime(sec) {
-      const s = Math.max(0, Math.floor(sec));
-      const h = Math.floor(s / 3600);
-      const m = Math.floor((s % 3600) / 60);
-      const r = s % 60;
-      if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
-      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    /* OFFERS & UPI */
+    function openOfferModal() {
+      document.getElementById("offerModalBg").style.display = "flex";
+      updateOfferLinks();
     }
-
-    function applyBrightness() {
-      document.getElementById("dimLayer").style.opacity = String(Math.max(0, Math.min(0.8, 1 - brightness)));
-      localStorage.setItem(BRIGHTNESS_KEY, String(brightness));
+    function selectPlan(el) {
+      document.querySelectorAll(".plan-box").forEach(b => b.classList.remove("active"));
+      el.classList.add("active");
+      selectedPlan = { amt: Number(el.dataset.amt), label: el.dataset.label };
+      updateOfferLinks();
     }
-
-    function showHud(text) {
-      const hud = document.getElementById("gestureHud");
-      hud.textContent = text;
-      hud.classList.add("show");
-      clearTimeout(hudTimer);
-      hudTimer = setTimeout(() => hud.classList.remove("show"), 900);
+    function updateOfferLinks() {
+      const url = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_NAME)}&am=${selectedPlan.amt}&cu=INR&tn=${encodeURIComponent("MoviesHub " + selectedPlan.label)}`;
+      document.getElementById("offerUpiText").textContent = UPI_ID;
+      ["upiPhonePe", "upiPaytm", "upiGpay"].forEach(id => document.getElementById(id).href = url);
+      document.getElementById("offerQrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(url)}`;
     }
-
-    function formatRemaining(ms) {
-      const diff = Math.max(0, ms);
-      const h = String(Math.floor(diff / 3600000)).padStart(2, "0");
-      const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
-      const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
-      return `${h}:${m}:${s}`;
-    }
-
-    function getHistory() {
-      try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); }
-      catch { return []; }
-    }
-
-    function addHistory(title) {
-      const list = [title, ...getHistory().filter(x => x !== title)].slice(0, 6);
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
-      renderHistory();
-    }
-
-    function clearHistory() {
-      localStorage.removeItem(HISTORY_KEY);
-      renderHistory();
-    }
-
-    function renderHistory() {
-      const list = getHistory();
-      const emptyEl = document.getElementById("meHistoryEmpty");
-      const gridEl = document.getElementById("meGrid");
-      if (!list.length) {
-        emptyEl.classList.remove("hidden");
-        gridEl.classList.add("hidden");
-        gridEl.innerHTML = "";
-        return;
-      }
-      emptyEl.classList.add("hidden");
-      gridEl.classList.remove("hidden");
-      gridEl.innerHTML = list.map((item, i) => `
-        <div class="card" onclick="openSlot('${item.replace(/'/g, "\\'")}', 'Watched in MoviesHub')">
-          <div class="thumb">
-            <span class="tag">${item.toUpperCase()}</span>
-            <span class="timer">${isVip ? "VIP ACTIVE" : "SAVED"}</span>
-          </div>
-          <div class="card-body">Recent #${i + 1}</div>
-        </div>
-      `).join("");
-    }
-
-    const langCards = document.getElementById("langCards");
-    const langChips = document.getElementById("langChips");
-    const allChip = document.createElement("div");
-    allChip.className = "chip active";
-    allChip.textContent = "All";
-    allChip.onclick = () => selectLang("All", allChip);
-    langChips.appendChild(allChip);
-
-    categories.forEach(lang => {
-      const c = document.createElement("div");
-      c.className = "lang-card";
-      c.innerHTML = `<strong>${lang}</strong><span>Category ›</span>`;
-      c.onclick = () => { switchTab("find", document.querySelectorAll(".nav-item")[1]); selectLang(lang); };
-      langCards.appendChild(c);
-
-      const chip = document.createElement("div");
-      chip.className = "chip";
-      chip.textContent = lang;
-      chip.onclick = () => selectLang(lang, chip);
-      langChips.appendChild(chip);
-    });
-
-    function selectLang(lang, el) {
-      selectedLang = lang;
-      document.querySelectorAll("#langChips .chip").forEach(x => x.classList.remove("active"));
-      if (el) el.classList.add("active");
-      renderGrids();
-    }
-
-    function applyStatusUI() {
-      const pendingUtr = localStorage.getItem("movieshub_pending_utr") || "";
-      const badge = document.getElementById("vipBadge");
-      const meText = document.getElementById("meVipText");
-      const adBanner = document.getElementById("adBanner");
-      const fab = document.getElementById("fabVip");
-
-      if (isVip) {
-        badge.textContent = "VIP ₹100 • AD-FREE";
-        meText.textContent = "VIP Active • Ads band aur HD/Early Access unlocked";
-        adBanner.classList.add("hidden");
-        fab.classList.add("hidden");
-      } else if (pendingUtr) {
-        const last4 = pendingUtr.slice(-4);
-        badge.textContent = `VIP Pending (${last4})`;
-        meText.textContent = `VIP Pending (UTR ...${last4}) • Code milne par unlock karein`;
-        adBanner.classList.remove("hidden");
-        fab.classList.remove("hidden");
-      } else {
-        badge.textContent = "FREE + ADS";
-        meText.textContent = "Free mode • ₹100/mo Ad-Free";
-        adBanner.classList.remove("hidden");
-        fab.classList.remove("hidden");
-      }
-    }
-
-    function buildCatalogCards() {
-      const cards = [];
-      (catalogData.series || []).forEach(s => {
-        if (!s || !s.title) return;
-        cards.push({ title: s.title, tag: "WEB SERIES", category: s.language || "Web Series", poster: s.poster || "", meta: "Series • Episodes" });
-      });
-      (catalogData.movies || []).forEach(m => {
-        if (!m || !m.title) return;
-        cards.push({ title: m.title, tag: "MOVIE", category: m.language || "Movie", poster: m.poster || "", meta: "Movie • HD" });
-      });
-      return cards;
-    }
-
-    function renderGrids() {
-      const query = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      const cd = formatRemaining(unlockAt - Date.now());
-
-      const catCards = categories
-        .filter(l => (selectedLang === "All" || l === selectedLang) && (!query || l.toLowerCase().includes(query)))
-        .map((l, i) => `
-          <div class="card" onclick="openSlot('${l}', '${isVip ? "VIP Unlocked • Ad-Free" : "Free Slot • Buy VIP for Early Access"}')">
-            <div class="thumb">
-              <span class="tag">${l.toUpperCase()}</span>
-              <span class="timer">${isVip ? "VIP ACTIVE" : "FREE IN " + cd}</span>
-            </div>
-            <div class="card-body">Slot #${i + 1} • ${isVip ? "Ad-Free" : "Ads"}</div>
-          </div>
-        `);
-
-      const catalogHtml = buildCatalogCards()
-        .filter(item => {
-          const matchLang = selectedLang === "All" || item.category === selectedLang || (selectedLang === "Web Series" && item.tag === "WEB SERIES");
-          const matchQuery = !query || item.title.toLowerCase().includes(query) || item.category.toLowerCase().includes(query);
-          return matchLang && matchQuery;
-        })
-        .map(item => `
-          <div class="card" onclick="openSlot('${item.title.replace(/'/g, "\\'")}', '${item.meta}')">
-            <div class="thumb" style="${item.poster ? `background-image:url('${item.poster.replace(/'/g, "%27")}')` : ""}">
-              <span class="tag">${item.tag}</span>
-              <span class="timer">${item.category}</span>
-            </div>
-            <div class="card-body">${item.title}</div>
-          </div>
-        `);
-
-      const items = [...catalogHtml, ...catCards].join("");
-      document.getElementById("homeGrid").innerHTML = items;
-      document.getElementById("findGrid").innerHTML = items;
-      applyStatusUI();
-      renderHistory();
-    }
-
-    function registerCatalogStreams(data) {
-      (data.movies || []).forEach(m => {
-        if (!m || !m.title) return;
-        STREAMS[m.title] = { "480p": (m.qualities && m.qualities["480p"]) || "", "720p": (m.qualities && m.qualities["720p"]) || "", "1080p": (m.qualities && m.qualities["1080p"]) || "" };
-      });
-      (data.series || []).forEach(s => {
-        if (!s || !s.title || !Array.isArray(s.seasons)) return;
-        s.seasons.forEach(sec => {
-          (sec.episodes || []).forEach(ep => {
-            const key = `${s.title} - ${ep.code || ep.title || "Ep"}`;
-            STREAMS[key] = { "480p": (ep.qualities && ep.qualities["480p"]) || "", "720p": (ep.qualities && ep.qualities["720p"]) || "", "1080p": (ep.qualities && ep.qualities["1080p"]) || "" };
-          });
-        });
-      });
-    }
-
-    async function loadCatalog() {
-      registerCatalogStreams(catalogData);
-      renderGrids();
-      try {
-        const res = await fetch(CATALOG_URL, { cache: "no-store" });
-        if (!res.ok) return;
-        const data = await res.json();
-        catalogData = { movies: Array.isArray(data.movies) ? data.movies : [], series: Array.isArray(data.series) ? data.series : [] };
-        registerCatalogStreams(catalogData);
-        renderGrids();
-      } catch (_) {}
-    }
-
-    function populateSeriesEpisodes(title) {
-      const bar = document.getElementById("episodeBar");
-      const select = document.getElementById("episodeSelect");
-      const seriesObj = (catalogData.series || []).find(s => s.title === title);
-      if (!seriesObj || !Array.isArray(seriesObj.seasons)) { bar.classList.add("hidden"); return null; }
-      const options = [];
-      seriesObj.seasons.forEach(sec => {
-        (sec.episodes || []).forEach(ep => {
-          const code = ep.code || ep.title || "Ep";
-          options.push({ key: `${seriesObj.title} - ${code}`, label: `S${sec.season} • ${code} - ${ep.title || ""}`.trim() });
-        });
-      });
-      if (!options.length) { bar.classList.add("hidden"); return null; }
-      select.innerHTML = options.map(o => `<option value="${o.key.replace(/"/g, "&quot;")}">${o.label}</option>`).join("");
-      bar.classList.remove("hidden");
-      return options[0].key;
-    }
-
-    function onEpisodeChange(streamKey) {
-      currentSlotTitle = streamKey;
-      renderSlotPlayer(streamKey, currentSlotBody, selectedQuality);
-    }
-
-    function resolveStreamUrl(title, quality) {
-      const entry = STREAMS[title];
-      if (!entry) return { url: "", usedQuality: quality, fallback: false };
-      if (typeof entry === "string") return { url: entry.trim(), usedQuality: quality, fallback: false };
-      const chosen = (entry[quality] || "").trim();
-      if (chosen) return { url: chosen, usedQuality: quality, fallback: false };
-      for (const q of ["720p", "480p", "1080p"]) {
-        const alt = (entry[q] || "").trim();
-        if (alt) return { url: alt, usedQuality: q, fallback: true };
-      }
-      return { url: "", usedQuality: quality, fallback: false };
-    }
-
-    function updateQualityButtons(activeQ) {
-      document.querySelectorAll("#qualityBar .q-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.q === activeQ));
-    }
-
-    function setStreamQuality(quality) {
-      selectedQuality = quality;
-      localStorage.setItem(QUALITY_KEY, quality);
-      updateQualityButtons(quality);
-      if (currentSlotTitle) renderSlotPlayer(currentSlotTitle, currentSlotBody, quality);
-    }
-
-    function syncTimelineUI(video) {
-      const timelineBox = document.getElementById("timelineBox");
-      if (!video || !Number.isFinite(video.duration) || video.duration <= 0) {
-        timelineBox.classList.add("hidden");
-        return;
-      }
-      timelineBox.classList.remove("hidden");
-      const maxSec = Math.floor(video.duration);
-      const range = document.getElementById("timelineRange");
-      range.max = String(maxSec);
-      range.value = String(Math.floor(video.currentTime));
-      document.getElementById("timeCurrent").textContent = formatTime(video.currentTime);
-      document.getElementById("timeTotal").textContent = formatTime(maxSec);
-    }
-
-    function onTimelineInput(val) {
-      const v = getActiveVideo();
-      if (!v || !Number.isFinite(v.duration) || v.duration <= 0) return;
-      const sec = Number(val) || 0;
-      v.currentTime = sec;
-      syncTimelineUI(v);
-      showHud(`⏱ ${formatTime(sec)}`);
-    }
-
-    function seekBy(deltaSec) {
-      const v = getActiveVideo();
-      if (!v || !Number.isFinite(v.duration) || v.duration <= 0) return;
-      v.currentTime = Math.max(0, Math.min(v.duration, v.currentTime + deltaSec));
-      syncTimelineUI(v);
-      showHud(deltaSec < 0 ? `⏪ ${deltaSec}s` : `⏩ +${deltaSec}s`);
-    }
-
-    function syncVideoControlsUI(video) {
-      const btnPlay = document.getElementById("btnPlayPause");
-      const btnMute = document.getElementById("btnMute");
-      const btnBack = document.getElementById("btnBack10");
-      const btnFwd = document.getElementById("btnFwd10");
-      const readout = document.getElementById("volReadout");
-      const centerBtn = document.getElementById("centerPlayBtn");
-
-      if (!video) {
-        [btnPlay, btnMute, btnBack, btnFwd].forEach(b => b.disabled = true);
-        btnPlay.textContent = "▶ Play";
-        btnMute.textContent = "🔇 Mute";
-        readout.textContent = "Embed";
-        centerBtn.classList.add("hidden");
-        document.getElementById("timelineBox").classList.add("hidden");
-        return;
-      }
-      [btnPlay, btnMute, btnBack, btnFwd].forEach(b => b.disabled = false);
-      centerBtn.classList.remove("hidden");
-      btnPlay.textContent = video.paused ? "▶ Play" : "⏸ Pause";
-      centerBtn.textContent = video.paused ? "▶" : "⏸";
-      btnMute.textContent = video.muted ? "🔇 Unmute" : "🔊 Mute";
-      readout.textContent = `${Math.round((video.muted ? 0 : video.volume) * 100)}%`;
-      syncTimelineUI(video);
-    }
-
-    function getActiveVideo() { return document.querySelector("#mediaMount video"); }
-
-    function togglePlayPause() {
-      const v = getActiveVideo();
-      if (!v) return;
-      if (v.paused) { v.play().catch(() => {}); showHud("▶ Play"); }
-      else { v.pause(); showHud("⏸ Pause"); }
-      syncVideoControlsUI(v);
-    }
-
-    function toggleMute() {
-      const v = getActiveVideo();
-      if (!v) return;
-      v.muted = !v.muted;
-      if (!v.muted && v.volume === 0) v.volume = 0.5;
-      syncVideoControlsUI(v);
-      showHud(v.muted ? "🔇 Muted" : `🔊 ${Math.round(v.volume * 100)}%`);
-    }
-
-    function toggleFullscreen() {
-      const box = document.getElementById("playerContainer");
-      const v = getActiveVideo();
-      if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); return; }
-      if (box.requestFullscreen) box.requestFullscreen().catch(() => {});
-      else if (v && v.webkitEnterFullscreen) v.webkitEnterFullscreen();
-    }
-
-    function bindGestureZone(el, mode) {
-      let startX = 0, startY = 0, startVal = 0, startTime = 0, axis = null;
-      el.addEventListener("touchstart", (e) => {
-        if (!e.touches.length) return;
-        startX = e.touches[0].clientX;
-        startY = e.touches[0].clientY;
-        axis = null;
-        const v = getActiveVideo();
-        startVal = mode === "volume" ? (v ? (v.muted ? 0 : v.volume) : 1) : brightness;
-        startTime = v ? v.currentTime : 0;
-      }, { passive: true });
-
-      el.addEventListener("touchmove", (e) => {
-        if (!e.touches.length) return;
-        const dx = e.touches[0].clientX - startX;
-        const dy = startY - e.touches[0].clientY;
-        if (!axis && (Math.abs(dx) > 12 || Math.abs(dy) > 12)) axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
-        if (!axis) return;
-        const v = getActiveVideo();
-        if (axis === "x" && v && Number.isFinite(v.duration) && v.duration > 0) {
-          const deltaSec = Math.round(dx * 0.45);
-          v.currentTime = Math.max(0, Math.min(v.duration, startTime + deltaSec));
-          syncTimelineUI(v);
-          showHud(`${deltaSec >= 0 ? "⏩ +" : "⏪ "}${deltaSec}s (${formatTime(v.currentTime)})`);
-          return;
-        }
-        const next = Math.max(mode === "brightness" ? 0.2 : 0, Math.min(1, startVal + dy / 180));
-        if (mode === "volume") {
-          if (v) { v.volume = next; v.muted = next === 0; syncVideoControlsUI(v); showHud(`🔊 Volume ${Math.round(next * 100)}%`); }
-        } else {
-          brightness = next; applyBrightness(); showHud(`☀ Brightness ${Math.round(brightness * 100)}%`);
-        }
-      }, { passive: true });
-
-      el.addEventListener("touchend", () => { if (!axis) togglePlayPause(); axis = null; });
-    }
-
-    bindGestureZone(document.getElementById("zoneBrightness"), "brightness");
-    bindGestureZone(document.getElementById("zoneVolume"), "volume");
-    applyBrightness();
-
-    function renderSlotPlayer(title, body, quality) {
-      const playerBox = document.getElementById("playerContainer");
-      const mediaMount = document.getElementById("mediaMount");
-      const gestureLayer = document.getElementById("gestureLayer");
-      const ctrlBar = document.getElementById("ctrlBar");
-      const { url, usedQuality, fallback } = resolveStreamUrl(title, quality);
-      updateQualityButtons(usedQuality);
-
-      if (url) {
-        playerBox.classList.remove("hidden");
-        ctrlBar.classList.remove("hidden");
-        const lower = url.toLowerCase();
-        if (lower.endsWith(".mp4") || lower.includes(".m3u8")) {
-          mediaMount.innerHTML = `<video src="${url}" controls autoplay playsinline></video>`;
-          gestureLayer.classList.remove("hidden");
-          const v = getActiveVideo();
-          v.addEventListener("play", () => syncVideoControlsUI(v));
-          v.addEventListener("pause", () => syncVideoControlsUI(v));
-          v.addEventListener("volumechange", () => syncVideoControlsUI(v));
-          v.addEventListener("timeupdate", () => syncTimelineUI(v));
-          v.addEventListener("loadedmetadata", () => syncTimelineUI(v));
-          syncVideoControlsUI(v);
-        } else {
-          mediaMount.innerHTML = `<iframe src="${url}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
-          gestureLayer.classList.add("hidden");
-          syncVideoControlsUI(null);
-        }
-        const qNote = fallback ? `Quality ${quality} unavailable, ${usedQuality} chal raha hai.` : `Quality: ${usedQuality}`;
-        document.getElementById("infoBody").textContent = `${title} • ${body} • ${qNote}`;
-      } else {
-        playerBox.classList.add("hidden");
-        gestureLayer.classList.add("hidden");
-        document.getElementById("timelineBox").classList.add("hidden");
-        ctrlBar.classList.add("hidden");
-        mediaMount.innerHTML = "";
-        document.getElementById("infoBody").textContent = `${title} • ${body} — catalog.json ya STREAMS mein URL add karein.`;
-      }
-    }
-
-    function openSlot(title, body) {
-      addHistory(title);
-      currentSlotBody = body;
-      const firstEpKey = populateSeriesEpisodes(title);
-      currentSlotTitle = firstEpKey || title;
-      document.getElementById("qualityBar").classList.remove("hidden");
-      openInfoModal(title, body);
-      renderSlotPlayer(currentSlotTitle, body, selectedQuality);
-    }
-
-    function unlockVipWithCode() {
-      const code = (document.getElementById("vipCodeInput").value || "").trim().toUpperCase();
-      const msg = document.getElementById("vipCodeMsg");
-      if (VALID_CODES.includes(code)) {
-        isVip = true;
-        localStorage.setItem("movieshub_vip_unlocked", "true");
-        localStorage.setItem("movieshub_vip_status", "active");
-        msg.style.color = "#00b894";
-        msg.textContent = "VIP Unlock ho gaya! Ads band aur HD/Early Access active.";
-        renderGrids();
-      } else {
-        msg.style.color = "#ff7675";
-        msg.textContent = "Galat VIP code. Valid codes: VIP100 / MHVIP100 ya WhatsApp par UTR bhejein.";
-      }
-    }
-
-    function resetVipStatus() {
-      isVip = false;
-      localStorage.removeItem("movieshub_vip_unlocked");
-      localStorage.removeItem("movieshub_vip_status");
-      localStorage.removeItem("movieshub_pending_utr");
-      document.getElementById("vipCodeMsg").textContent = "Status reset ho gaya.";
-      document.getElementById("utrStatus").innerHTML = "";
-      renderGrids();
-    }
-
-    function openVipModal() {
-      document.getElementById("vipModalBg").style.display = "flex";
-      const pendingUtr = localStorage.getItem("movieshub_pending_utr") || "";
-      if (pendingUtr) { selectPayLine(currentLine); document.getElementById("utrInput").value = pendingUtr; showPendingUtrHtml(pendingUtr); }
-      else showLinesStep();
-    }
-
-    function closeVipModal(e) {
-      if (!e || e.target.id === "vipModalBg" || e.target.classList.contains("close-btn")) document.getElementById("vipModalBg").style.display = "none";
-    }
-
-    function showLinesStep() {
-      document.getElementById("vipStepLines").classList.remove("hidden");
-      document.getElementById("vipStepPay").classList.add("hidden");
-    }
-
-    function selectPayLine(line) {
-      currentLine = line;
-      document.getElementById("vipStepLines").classList.add("hidden");
-      document.getElementById("vipStepPay").classList.remove("hidden");
-      document.getElementById("selectedLineBadge").textContent = `${UPI_PAYEE_NAME} • ${line}`;
-      const upiUrl = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_PAYEE_NAME)}&am=100&cu=INR&tn=${encodeURIComponent("MoviesHub VIP " + line)}`;
-      ["linkPhonePe", "linkPaytm", "linkGpay", "linkOther"].forEach(id => document.getElementById(id).href = upiUrl);
-      document.getElementById("upiIdText").textContent = UPI_ID;
-      document.getElementById("qrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
-    }
-
-    function setPayMode(mode) {
-      document.getElementById("tabPayApp").classList.toggle("active", mode === "app");
-      document.getElementById("tabPayQr").classList.toggle("active", mode === "qr");
-      document.getElementById("payAppView").classList.toggle("hidden", mode !== "app");
-      document.getElementById("payQrView").classList.toggle("hidden", mode !== "qr");
-    }
-
-    function showPendingUtrHtml(utr) {
-      const last4 = utr.slice(-4);
-      const waText = encodeURIComponent(`MoviesHub VIP Payment\nAmount: ₹100\nLine: ${currentLine}\nUTR: ${utr}`);
-      document.getElementById("utrStatus").innerHTML = `
-        <div style="color:#065f46;font-weight:700;">VIP Pending (${last4}) • Code ke liye Me tab check karein</div>
-        <a class="wa-btn" href="https://wa.me/${WA_NUMBER}?text=${waText}" target="_blank" rel="noopener">WhatsApp par UTR Bhejein</a>
-      `;
-    }
-
     function submitUtr() {
-      const utr = (document.getElementById("utrInput").value || "").trim();
-      if (utr.length < 6) {
-        document.getElementById("utrStatus").innerHTML = `<span style="color:#dc2626;">Sahi UTR number dalein (kam se kam 6 characters).</span>`;
-        return;
-      }
-      localStorage.setItem("movieshub_pending_utr", utr);
-      localStorage.setItem("movieshub_vip_status", "pending");
-      showPendingUtrHtml(utr);
-      renderGrids();
+      const utr = document.getElementById("utrInput").value.trim();
+      if (utr.length < 6) return toast("Sahi UTR dalein");
+      localStorage.setItem(KEYS.utr, utr);
+      const wa = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(`MoviesHub VIP ₹${selectedPlan.amt} (${selectedPlan.label}) UTR: ${utr}`)}`;
+      document.getElementById("utrStatus").innerHTML = `<div style="color:#0f766e;font-weight:800;">UTR Saved (${utr.slice(-4)})</div><a class="wa-btn" href="${wa}" target="_blank" rel="noopener">Verify on WhatsApp</a>`;
+    }
+    function unlockVipCode() {
+      const code = document.getElementById("vipCodeInput").value.trim().toUpperCase();
+      if (VALID_CODES.includes(code)) {
+        localStorage.setItem(KEYS.vip, "true");
+        toast("VIP Unlocked!");
+        closeModal("offerModalBg");
+        renderAll();
+      } else toast("Invalid VIP code");
     }
 
-    function switchTab(name, el) {
-      ["home", "find", "tv", "download", "me"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== name));
-      if (el) { document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active")); el.classList.add("active"); }
+    /* WATCHLIST & HISTORY */
+    function toggleWatchlist(title) {
+      if (!title) return;
+      const list = getList(KEYS.watchlist);
+      const next = list.includes(title) ? list.filter(x => x !== title) : [title, ...list];
+      setList(KEYS.watchlist, next);
+      toast(list.includes(title) ? "Removed from Watchlist" : "Added to Watchlist");
+      renderMe();
+    }
+    function recordHistory(title) {
+      const list = getList(KEYS.history).filter(x => x.title !== title);
+      list.unshift({ title, pct: Math.floor(25 + Math.random() * 65) });
+      setList(KEYS.history, list.slice(0, 8));
+    }
+    function clearHistory() { localStorage.removeItem(KEYS.history); renderMe(); }
+
+    /* HOME SHELVES */
+    function cardHtml(item, showList = false) {
+      const saved = getList(KEYS.watchlist).includes(item.title);
+      return `
+        <div class="poster-card" onclick="openSlot('${item.title.replace(/'/g,"\\'")}','${item.type} • ${item.language}')">
+          <div class="poster-art">
+            <span class="badge-top">${item.language}</span>
+            <div class="badge-row">
+              <span class="badge-q">${item.quality || "HD"}</span>
+              <span class="badge-rate">★ ${item.rating || "8.0"}</span>
+            </div>
+          </div>
+          <div class="poster-title">${item.title}</div>
+          ${showList ? `<button class="list-btn ${saved ? "saved" : ""}" onclick="event.stopPropagation();toggleWatchlist('${item.title.replace(/'/g,"\\'")}')">${saved ? "✓ In List" : "+ List"}</button>` : ""}
+        </div>`;
     }
 
-    function setSubtab(el, label) {
-      el.parentElement.querySelectorAll(".subtab").forEach(s => s.classList.remove("active"));
+    function setHomeSubtab(el, val) {
+      document.querySelectorAll(".subtab").forEach(s => s.classList.remove("active"));
       el.classList.add("active");
-      if (label === "Web Series") {
-        switchTab("find", document.querySelectorAll(".nav-item")[1]);
-        const chip = Array.from(document.querySelectorAll("#langChips .chip")).find(c => c.textContent === "Web Series");
-        selectLang("Web Series", chip);
-        return;
+      homeSubtab = val;
+      renderHome();
+    }
+
+    function renderHome() {
+      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const base = catalog.filter(x => (homeSubtab === "All" || x.type === homeSubtab) && (!q || x.title.toLowerCase().includes(q)));
+      const movies = base.filter(x => x.type === "Movie");
+      const series = base.filter(x => x.type !== "Movie");
+
+      const shelves = [
+        { title: "Popular Movies", items: movies.length ? movies : base, list: false },
+        { title: "Popular Web Series & Shows", items: series.length ? series : base, list: false },
+        { title: "Upcoming Releases", items: base, list: true }
+      ];
+
+      let html = shelves.map(s => `
+        <div class="section">
+          <div class="section-title"><span>${s.title}</span><span class="more" onclick="switchTab('find',1)">›</span></div>
+          <div class="h-row">${s.items.map(it => cardHtml(it, s.list)).join("")}</div>
+        </div>`).join("");
+
+      html += `
+        <div class="section">
+          <div class="section-title"><span>Trending Top 3</span></div>
+          <div class="h-row">${base.slice(0, 3).map((it, i) => `
+            <div class="rank-wrap">
+              <div class="rank-num">${i + 1}</div>
+              <div style="width:106px;">${cardHtml(it, false)}</div>
+            </div>`).join("")}</div>
+        </div>
+        <div class="section">
+          <div class="section-title"><span>Featured Stars</span></div>
+          <div class="h-row">${STARS.map(st => `
+            <div class="star-card" onclick="document.getElementById('searchInput').value='${st}';renderAll()">
+              <div class="star-avatar">${st[0]}</div>
+              <div class="star-name">${st}</div>
+            </div>`).join("")}</div>
+        </div>`;
+
+      document.getElementById("homeShelves").innerHTML = html;
+      document.getElementById("vipHomeSub").textContent = isVip() ? "VIP ACTIVE • Ad-Free" : "Ad-Free • HD Quality • Early Access";
+    }
+
+    /* FIND */
+    function initFilters() {
+      const renderChips = (id, arr, key) => {
+        const el = document.getElementById(id);
+        el.innerHTML = arr.map(v => `<div class="chip ${filters[key]===v?"active":""}" onclick="filters.${key}='${v}';initFilters();renderFindGrid()">${v}</div>`).join("");
+      };
+      renderChips("typeChips", ["All", "Movie", "Web Series", "Shows", "Anime"], "type");
+      renderChips("genreChips", ["All", "Action", "Comedy", "Romance", "Sci-Fi", "Reality"], "genre");
+      renderChips("langChips", ["All", "Hindi", "Multilingual"], "lang");
+    }
+    function renderFindGrid() {
+      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      let list = catalog.filter(x =>
+        (filters.type === "All" || x.type === filters.type) &&
+        (filters.genre === "All" || x.genre === filters.genre) &&
+        (filters.lang === "All" || x.language === filters.lang) &&
+        (!q || x.title.toLowerCase().includes(q))
+      );
+      if (document.getElementById("sortSelect").value === "title") list.sort((a,b) => a.title.localeCompare(b.title));
+      document.getElementById("findCountLabel").textContent = `${list.length} Titles`;
+      document.getElementById("findGrid").innerHTML = list.map(x => cardHtml(x, true)).join("");
+    }
+
+    /* TV */
+    function renderTvChannels() {
+      const q = (document.getElementById("tvSearch").value || "").toLowerCase().trim();
+      document.getElementById("tvLangChips").innerHTML = ["All", "Hindi", "English"].map(l =>
+        `<div class="chip ${activeTvLang===l?"active":""}" onclick="activeTvLang='${l}';renderTvChannels()">${l}</div>`).join("");
+      document.getElementById("tvRail").innerHTML = TV_CATS.map(c =>
+        `<div class="${activeTvCat===c?"active":""}" onclick="activeTvCat='${c}';renderTvChannels()">${c}</div>`).join("");
+      const chans = TV_CHANNELS.filter(ch =>
+        (activeTvLang === "All" || ch.lang === activeTvLang) &&
+        (activeTvCat.startsWith("All") || ch.cat === activeTvCat || activeTvCat === "History" || activeTvCat === "Favorite") &&
+        (!q || ch.name.toLowerCase().includes(q))
+      );
+      document.getElementById("tvChannelList").innerHTML = chans.map(ch => `
+        <div class="channel ${activeTvChannel===ch.name?"active":""}" onclick="activeTvChannel='${ch.name}';document.getElementById('tvActiveLabel').textContent='${ch.name}';renderTvChannels()">
+          <span>${ch.name}</span><span class="live-tag">${ch.tag}</span>
+        </div>`).join("");
+    }
+
+    /* DOWNLOAD & UPDATE */
+    function switchDownloadSub(mode) {
+      document.getElementById("dlSubQueue").classList.toggle("active", mode === "queue");
+      document.getElementById("dlSubShare").classList.toggle("active", mode === "share");
+      document.getElementById("dlQueueView").classList.toggle("hidden", mode !== "queue");
+      document.getElementById("dlShareView").classList.toggle("hidden", mode !== "share");
+    }
+    function applyApkUi() {
+      document.getElementById("installedVerText").textContent = INSTALLED_VER;
+      document.getElementById("latestVerText").textContent = latestVer;
+      document.getElementById("settingsVerLabel").textContent = latestVer;
+      const btn = document.getElementById("apkDownloadBtn");
+      btn.href = apkUrl || "#";
+      const isNew = latestVer !== INSTALLED_VER;
+      btn.textContent = isNew ? `⬆ Update APK ${latestVer}` : `⬇ Download APK ${INSTALLED_VER}`;
+      document.getElementById("apkStatusText").textContent = isNew ? `Update ${latestVer} available!` : `APK ${INSTALLED_VER} is latest.`;
+    }
+    async function checkAppUpdate() {
+      try {
+        const r = await fetch("./version.json", { cache: "no-store" });
+        if (r.ok) { const d = await r.json(); if (d.version) latestVer = d.version; if (d.apk_url) apkUrl = d.apk_url; }
+      } catch {}
+      applyApkUi();
+      toast(`Version: ${latestVer}`);
+    }
+    function shareAppLink() {
+      const link = location.href;
+      navigator.clipboard?.writeText(link).catch(() => {});
+      toast("App link copied!");
+    }
+
+    /* ME & SETTINGS */
+    function renderMe() {
+      const u = getUser();
+      document.getElementById("meAvatar").textContent = u ? u.email[0].toUpperCase() : "M";
+      document.getElementById("meGreeting").textContent = u ? u.email : "Guest User";
+      document.getElementById("meSubInfo").textContent = u ? `Mobile: ${u.mobile} • ID: ${u.uid}` : "Sign up or Login with Mobile & Gmail";
+      document.getElementById("meLogoutBtn").classList.toggle("hidden", !u);
+      document.getElementById("settingsUserId").textContent = u ? `${u.uid} (Copy)` : "Guest";
+      document.getElementById("meVipBadge").textContent = isVip() ? "VIP ACTIVE • Ad-Free" : "Free Mode • Unlock ₹100 / ₹259 / ₹499";
+
+      const hist = getList(KEYS.history);
+      document.getElementById("historyRow").innerHTML = hist.length
+        ? hist.map(h => `<div class="history-card" onclick="openSlot('${h.title.replace(/'/g,"\\'")}','Resume')"><div style="padding:10px;font-size:12px;font-weight:700;">${h.title}</div><div class="history-bar"><div class="history-fill" style="width:${h.pct}%"></div></div></div>`).join("")
+        : `<div class="empty-box" style="width:100%;padding:14px;">No watch history yet.</div>`;
+
+      const wl = getList(KEYS.watchlist);
+      const wlItems = catalog.filter(x => wl.includes(x.title));
+      document.getElementById("watchlistGrid").innerHTML = wlItems.length
+        ? wlItems.map(x => cardHtml(x, true)).join("")
+        : `<div class="empty-box" style="grid-column:1/-1;padding:14px;">Watchlist is empty.</div>`;
+    }
+    function openSettingsModal() { document.getElementById("settingsModalBg").style.display = "flex"; }
+    function copyUserId() { const u = getUser(); navigator.clipboard?.writeText(u ? u.uid : "GUEST").catch(() => {}); toast("User ID copied"); }
+    function cycleAppLang() {
+      const el = document.getElementById("appLangLabel");
+      el.textContent = el.textContent === "English" ? "Hinglish" : "English";
+    }
+    function cyclePlaybackLang() {
+      const el = document.getElementById("playbackLangLabel");
+      el.textContent = el.textContent === "Hindi / English" ? "Tamil / Telugu" : "Hindi / English";
+    }
+    function clearCache() { document.getElementById("cacheSizeLabel").textContent = "0 MB"; toast("Cache cleared"); }
+
+    /* PLAYER (AUTO DURATION + GESTURES) */
+    function setQuality(q) {
+      quality = q;
+      localStorage.setItem(KEYS.quality, q);
+      document.querySelectorAll(".q-btn").forEach(b => b.classList.toggle("active", b.dataset.q === q));
+      if (activeTitle) openSlot(activeTitle, activeMeta);
+    }
+    function getVideo() { return document.querySelector("#mediaMount video"); }
+    function showHud(txt) {
+      const h = document.getElementById("gestureHud");
+      h.textContent = txt; h.classList.add("show");
+      clearTimeout(h._t); h._t = setTimeout(() => h.classList.remove("show"), 800);
+    }
+    function applyDim() {
+      document.getElementById("dimLayer").style.opacity = String(Math.max(0, Math.min(0.75, 1 - brightness)));
+      localStorage.setItem(KEYS.bright, String(brightness));
+    }
+    function syncVideo(v) {
+      const tBox = document.getElementById("timelineBox");
+      if (!v || !Number.isFinite(v.duration) || v.duration <= 0) { tBox.classList.add("hidden"); return; }
+      tBox.classList.remove("hidden");
+      const rng = document.getElementById("timelineRange");
+      rng.max = String(Math.floor(v.duration));
+      rng.value = String(Math.floor(v.currentTime));
+      document.getElementById("timeCur").textContent = fmtSec(v.currentTime);
+      document.getElementById("timeDur").textContent = fmtSec(v.duration);
+      document.getElementById("playBtn").textContent = v.paused ? "Play" : "Pause";
+      document.getElementById("centerPlayBtn").textContent = v.paused ? "▶" : "⏸";
+    }
+    function seekTimeline(val) { const v = getVideo(); if (v) { v.currentTime = Number(val) || 0; syncVideo(v); } }
+    function seekDelta(d) { const v = getVideo(); if (v && v.duration) { v.currentTime = Math.max(0, Math.min(v.duration, v.currentTime + d)); syncVideo(v); showHud(`${d>0?"+":""}${d}s`); } }
+    function togglePlay() { const v = getVideo(); if (!v) return; v.paused ? v.play().catch(()=>{}) : v.pause(); syncVideo(v); }
+    function toggleMute() { const v = getVideo(); if (!v) return; v.muted = !v.muted; showHud(v.muted ? "Muted" : "Unmuted"); }
+    function toggleFs() { const b = document.getElementById("playerBox"); document.fullscreenElement ? document.exitFullscreen().catch(()=>{}) : b.requestFullscreen?.().catch(()=>{}); }
+
+    function openSlot(title, meta) {
+      activeTitle = title; activeMeta = meta;
+      recordHistory(title);
+      document.getElementById("playerTitle").textContent = title;
+      document.getElementById("playerMeta").textContent = `${meta} • ${quality} • ${isVip() ? "VIP Ad-Free" : "Free"}`;
+      document.getElementById("playerModalBg").style.display = "flex";
+
+      const item = catalog.find(x => x.title === title);
+      const url = (item && item.url) ? item.url : "";
+      const box = document.getElementById("playerBox");
+      const mount = document.getElementById("mediaMount");
+      const ctrl = document.getElementById("ctrlRow");
+      const gLayer = document.getElementById("gestureLayer");
+      const cBtn = document.getElementById("centerPlayBtn");
+
+      if (!url) {
+        box.classList.add("hidden"); ctrl.classList.add("hidden"); document.getElementById("timelineBox").classList.add("hidden");
+        mount.innerHTML = ""; return;
       }
-      if (label && label !== "Home") { addHistory(label); openSlot(label, `${label} section preview`); }
-    }
-
-    function selectTvCat(el, label) {
-      document.querySelectorAll("#tvRail div").forEach(d => d.classList.remove("active"));
-      el.classList.add("active");
-      document.getElementById("tvPreviewText").textContent = `Live Channel Preview: ${label}`;
-    }
-
-    function openInfoModal(title, body) {
-      document.getElementById("infoTitle").textContent = title;
-      document.getElementById("infoBody").textContent = body;
-      document.getElementById("infoModalBg").style.display = "flex";
-    }
-
-    function closeInfoModal(e) {
-      if (!e || e.target.id === "infoModalBg" || e.target.classList.contains("close-btn") || e.target.tagName === "BUTTON") {
-        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-        document.getElementById("infoModalBg").style.display = "none";
-        document.getElementById("mediaMount").innerHTML = "";
-        ["playerContainer", "gestureLayer", "episodeBar", "timelineBox", "ctrlBar", "qualityBar"].forEach(id => document.getElementById(id).classList.add("hidden"));
-        currentSlotTitle = "";
-        currentSlotBody = "";
+      box.classList.remove("hidden");
+      if (url.endsWith(".mp4") || url.includes(".m3u8")) {
+        mount.innerHTML = `<video src="${url}" controls autoplay playsinline></video>`;
+        ctrl.classList.remove("hidden"); gLayer.classList.remove("hidden"); cBtn.classList.remove("hidden");
+        const v = getVideo();
+        ["loadedmetadata","timeupdate","play","pause"].forEach(ev => v.addEventListener(ev, () => syncVideo(v)));
+      } else {
+        mount.innerHTML = `<iframe src="${url}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+        ctrl.classList.add("hidden"); gLayer.classList.add("hidden"); cBtn.classList.add("hidden");
+        document.getElementById("timelineBox").classList.add("hidden");
       }
     }
+    function closePlayerModal() {
+      if (document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+      document.getElementById("playerModalBg").style.display = "none";
+      document.getElementById("mediaMount").innerHTML = "";
+    }
 
-    applyApkLinkUI();
-    renderAuthUI();
-    renderGrids();
-    loadCatalog();
+    function bindGesture(id, mode) {
+      const el = document.getElementById(id);
+      let sy = 0, sv = 0;
+      el.addEventListener("touchstart", e => { sy = e.touches[0].clientY; sv = mode === "bright" ? brightness : (getVideo()?.volume ?? 1); }, { passive: true });
+      el.addEventListener("touchmove", e => {
+        const next = Math.max(mode === "bright" ? 0.2 : 0, Math.min(1, sv + (sy - e.touches[0].clientY) / 180));
+        if (mode === "bright") { brightness = next; applyDim(); showHud(`☀ ${Math.round(brightness*100)}%`); }
+        else { const v = getVideo(); if (v) { v.volume = next; showHud(`🔊 ${Math.round(next*100)}%`); } }
+      }, { passive: true });
+    }
+    bindGesture("zoneLeft", "bright");
+    bindGesture("zoneRight", "vol");
+
+    /* LOAD REMOTE CATALOG + INIT */
+    async function loadRemoteCatalog() {
+      try {
+        const r = await fetch("./catalog.json", { cache: "no-store" });
+        if (r.ok) {
+          const d = await r.json();
+          const merged = [...(d.movies || []), ...(d.series || [])];
+          if (merged.length) catalog = merged;
+        }
+      } catch {}
+      renderAll();
+    }
+
+    function renderAll() { renderHome(); renderFindGrid(); renderTvChannels(); renderMe(); applyApkUi(); }
+
+    setInterval(() => {
+      const rem = Math.max(0, offerEnd - Date.now());
+      document.getElementById("offerTimer").textContent = fmtSec(rem / 1000);
+    }, 1000);
+
+    applyDim();
+    initFilters();
+    renderAll();
+    loadRemoteCatalog();
     checkAppUpdate();
-    setInterval(renderGrids, 1000);
   </script>
 </body>
 </html>
