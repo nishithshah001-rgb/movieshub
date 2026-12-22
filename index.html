@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MoviesHub — Layout</title>
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>MoviesHub — OTT Catalogue & Player</title>
   <style>
     :root {
       --bg: #0b1514;
@@ -17,47 +18,52 @@
       --border: #243e3c;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 78px; overflow-x: hidden; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 84px; overflow-x: hidden; }
     .hidden { display: none !important; }
 
-    /* Open Splash / New Release Promo Layout (Empty by default) */
+    /* Splash */
     .splash-screen {
-      position: fixed; inset: 0; z-index: 100;
+      position: fixed; inset: 0; z-index: 120;
       background: linear-gradient(180deg, #0b1514 0%, #122120 55%, #070d0c 100%);
-      display: flex; flex-direction: column; justify-content: space-between;
-      padding: 20px 16px 28px; background-size: cover; background-position: center;
+      display: flex; flex-direction: column; justify-content: space-between; padding: 20px 16px 28px;
     }
-    .splash-overlay {
-      position: absolute; inset: 0;
-      background: linear-gradient(180deg, rgba(11,21,20,0.45) 0%, rgba(11,21,20,0.25) 45%, rgba(7,13,12,0.95) 100%);
-      pointer-events: none;
-    }
-    .splash-top { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; }
-    .splash-badge { background: rgba(11,21,20,0.75); border: 1px solid var(--border); color: #5eead4; font-size: 11px; font-weight: 800; padding: 6px 12px; border-radius: 999px; }
+    .splash-top { display: flex; justify-content: space-between; align-items: center; }
+    .splash-badge { background: rgba(11,21,20,0.8); border: 1px solid var(--border); color: #5eead4; font-size: 11px; font-weight: 800; padding: 6px 12px; border-radius: 999px; }
     .skip-btn { background: rgba(0,0,0,0.72); color: #fff; border: 1px solid rgba(255,255,255,0.28); border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 800; cursor: pointer; }
-    .splash-center { position: relative; z-index: 2; text-align: center; padding: 24px 12px; }
+    .splash-center { text-align: center; padding: 18px 10px; }
     .splash-slot-frame {
       width: 100%; max-width: 340px; aspect-ratio: 3 / 4; margin: 0 auto 14px;
-      border-radius: 18px; border: 1px dashed var(--border); background: rgba(18,33,32,0.55);
-      background-size: cover; background-position: center; display: flex;
-      align-items: center; justify-content: center; color: var(--muted); font-size: 12px; font-weight: 700;
+      border-radius: 18px; border: 1px dashed var(--border); background: var(--surface);
+      background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center;
+      color: var(--muted); font-size: 12px; font-weight: 700;
     }
-    .splash-bottom { position: relative; z-index: 2; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .splash-bottom { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
     .splash-logo { width: 54px; height: 54px; border-radius: 999px; background: var(--surface-2); border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 900; color: #5eead4; }
 
     /* Topbar & Subtabs */
-    .topbar { position: sticky; top: 0; z-index: 20; background: rgba(11,21,20,0.95); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 10px 12px; display: flex; gap: 8px; align-items: center; }
+    .topbar { position: sticky; top: 0; z-index: 30; background: rgba(11,21,20,0.95); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 10px 12px; display: flex; gap: 8px; align-items: center; }
     .search { flex: 1; min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 9px 14px; color: var(--text); font-size: 13px; }
     .pill-btn { background: var(--accent); color: var(--accent-ink); border: none; border-radius: 999px; padding: 8px 12px; font-weight: 800; font-size: 12px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
     .pill-btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
     .pill-btn.offer { background: var(--offer); color: #1b1202; }
-    .subtabs { display: flex; gap: 18px; padding: 10px 14px; border-bottom: 1px solid var(--border); overflow-x: auto; background: var(--bg); scrollbar-width: none; }
+
+    .status-strip { margin: 8px 14px 0; padding: 8px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-size: 12px; color: #99f6e4; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .status-strip.warn { color: #fde68a; border-color: rgba(245,158,11,0.45); }
+
+    .subtabs { display: flex; gap: 18px; padding: 10px 14px; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
     .subtabs::-webkit-scrollbar { display: none; }
     .subtab { color: var(--muted); font-weight: 700; font-size: 14px; cursor: pointer; white-space: nowrap; position: relative; padding-bottom: 4px; }
     .subtab.active { color: var(--text); }
     .subtab.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; border-radius: 999px; background: var(--accent); }
 
-    /* Sections & Shelves */
+    /* Hero Banner */
+    .hero-banner { margin: 12px 14px 0; border-radius: 18px; overflow: hidden; border: 1px solid var(--border); background: linear-gradient(180deg, rgba(11,21,20,0.22), rgba(7,13,12,0.96)), var(--surface); background-size: cover; background-position: center; min-height: 210px; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px; gap: 8px; }
+    .hero-meta { font-size: 11px; color: #5eead4; font-weight: 800; }
+    .hero-title { font-size: 20px; font-weight: 900; line-height: 1.2; }
+    .hero-desc { font-size: 12px; color: #cbd5e1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .hero-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+
+    /* Sections & Cards */
     .section { padding: 12px 14px; }
     .section-title { font-size: 15px; font-weight: 800; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
     .shelf-strip { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
@@ -67,48 +73,47 @@
     .h-row::-webkit-scrollbar { display: none; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 
-    /* Slot Cards */
-    .poster-card { flex: 0 0 114px; width: 114px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; cursor: pointer; position: relative; scroll-snap-align: start; }
+    .poster-card { flex: 0 0 114px; width: 114px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; scroll-snap-align: start; transition: transform 0.15s ease; }
+    .poster-card:active { transform: scale(0.98); }
     .grid-3 .poster-card { flex: none; width: auto; }
-    .poster-art { height: 162px; background: linear-gradient(160deg, var(--surface-2), #0e1918); background-size: cover; background-position: center; position: relative; padding: 6px; display: flex; flex-direction: column; justify-content: space-between; }
+    .poster-art { height: 158px; background: linear-gradient(160deg, var(--surface-2), #0e1918); background-size: cover; background-position: center; position: relative; padding: 6px; display: flex; flex-direction: column; justify-content: space-between; }
     .badge-top { align-self: flex-end; background: rgba(11,21,20,0.85); color: #5eead4; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(94,234,212,0.25); }
     .badge-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 4px; }
     .badge-q { background: rgba(0,0,0,0.78); color: #fff; font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 4px; }
-    .badge-rate { color: var(--offer); font-size: 11px; font-weight: 900; }
-    .poster-title { padding: 6px 8px; font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 26px; }
+    .badge-rate { color: var(--offer); font-size: 10px; font-weight: 900; background: rgba(0,0,0,0.72); padding: 2px 5px; border-radius: 4px; }
+    .poster-title { padding: 6px 8px 2px; font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .poster-sub { padding: 0 8px 6px; font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .list-btn { width: calc(100% - 14px); margin: 0 7px 7px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 5px 6px; font-size: 10px; font-weight: 700; cursor: pointer; }
     .list-btn.saved { border-color: var(--offer); color: #fde68a; }
 
-    /* Upcoming Release-Date Column Layout */
-    .upcoming-col { flex: 0 0 114px; width: 114px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 5px; }
+    .skeleton-card { height: 215px; border-radius: 12px; background: linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
+    @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+    .upcoming-col { flex: 0 0 114px; width: 114px; display: flex; flex-direction: column; gap: 5px; scroll-snap-align: start; }
     .release-date { font-size: 11px; font-weight: 800; color: var(--muted); min-height: 15px; padding-left: 2px; }
-    .upcoming-col .poster-card { width: 100%; flex: none; }
-
-    /* Fixed Trending Rank Row */
     .rank-wrap { flex: 0 0 132px; display: flex; align-items: flex-end; position: relative; padding-left: 18px; scroll-snap-align: start; }
-    .rank-num { position: absolute; left: 0; bottom: 2px; font-size: 40px; font-weight: 900; line-height: 0.85; color: var(--bg); -webkit-text-stroke: 1.5px var(--accent); z-index: 2; pointer-events: none; user-select: none; }
-    .rank-wrap .poster-card { width: 114px; flex: 0 0 114px; }
+    .rank-num { position: absolute; left: 0; bottom: 2px; font-size: 40px; font-weight: 900; line-height: 0.85; color: var(--bg); -webkit-text-stroke: 1.5px var(--accent); z-index: 2; pointer-events: none; }
+    .star-card { flex: 0 0 76px; text-align: center; }
+    .star-avatar { width: 72px; height: 72px; margin: 0 auto 4px; border-radius: 999px; background: var(--surface-2); border: 2px solid var(--border); }
 
-    /* Stars */
-    .star-card { flex: 0 0 76px; text-align: center; cursor: pointer; }
-    .star-avatar { width: 72px; height: 72px; margin: 0 auto; border-radius: 999px; background: var(--surface-2); border: 2px solid var(--border); }
-
-    /* Offer Banner */
     .offer-card { background: linear-gradient(125deg, #114e4a, #0f292e 55%, #3b2608); border: 1px solid rgba(245,158,11,0.45); border-radius: 16px; padding: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
     .countdown-pill { background: rgba(0,0,0,0.45); border: 1px solid rgba(245,158,11,0.5); color: #fde68a; font-size: 11px; font-weight: 800; padding: 5px 9px; border-radius: 8px; text-align: center; margin-bottom: 6px; }
 
-    /* Filters, TV, Download, Me */
     .chip-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
     .chip-row::-webkit-scrollbar { display: none; }
     .chip { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .chip.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-    .tv-player { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+    .filter-bar { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+
+    .tv-player { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; border: 1px solid var(--border); overflow: hidden; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
     .tv-split { display: grid; grid-template-columns: 112px 1fr; gap: 10px; }
     .rail, .channel-list { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 6px; display: flex; flex-direction: column; gap: 6px; max-height: 340px; overflow-y: auto; }
     .rail div { padding: 8px; border-radius: 8px; font-size: 12px; color: var(--muted); cursor: pointer; font-weight: 700; }
     .rail div.active { background: var(--surface-2); color: #5eead4; border-left: 3px solid var(--accent); }
-    .channel { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 700; }
-    .empty-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px 14px; text-align: center; }
+    .channel { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 700; gap: 8px; }
+    .channel.active { border-color: var(--accent); }
+
+    .empty-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px 14px; text-align: center; }
     .me-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
     .avatar { width: 44px; height: 44px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 900; display: flex; align-items: center; justify-content: center; }
     .settings-group { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
@@ -116,16 +121,14 @@
     .setting-row:last-child { border-bottom: none; }
     .setting-sub { color: var(--muted); font-size: 12px; font-weight: 600; }
 
-    /* Bottom Nav */
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 4px; z-index: 30; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 4px; z-index: 40; }
     .nav-item { text-align: center; font-size: 11px; color: var(--muted); cursor: pointer; font-weight: 700; }
     .nav-item.active { color: #5eead4; }
 
-    /* Sheets & Modals */
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: none; align-items: flex-end; justify-content: center; z-index: 60; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.84); display: none; align-items: flex-end; justify-content: center; z-index: 70; }
     .modal-bg.center { align-items: center; padding: 14px; }
-    .sheet { background: #101b1a; color: var(--text); border-top-left-radius: 22px; border-top-right-radius: 22px; border: 1px solid var(--border); padding: 16px; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; }
-    .modal { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 18px; padding: 16px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; }
+    .sheet { background: #101b1a; color: var(--text); border-top-left-radius: 22px; border-top-right-radius: 22px; border: 1px solid var(--border); padding: 16px; width: 100%; max-width: 540px; max-height: 92vh; overflow-y: auto; }
+    .modal { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 18px; padding: 16px; width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto; }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .close-btn { background: transparent; border: none; font-size: 20px; cursor: pointer; color: inherit; }
     .input, textarea, select.field { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; font-size: 13px; margin-bottom: 8px; }
@@ -133,14 +136,19 @@
     .plan-card { background: var(--surface-2); border: 2px solid var(--border); border-radius: 12px; padding: 10px 6px; text-align: center; cursor: pointer; }
     .plan-card.active { border-color: var(--offer); }
     .gateway-btn { width: 100%; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; display: flex; justify-content: space-between; font-weight: 800; cursor: pointer; }
-    .toast { position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #5eead4; border: 1px solid var(--accent); padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 800; z-index: 90; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+    .toast { position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #5eead4; border: 1px solid var(--accent); padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 800; z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
     .toast.show { opacity: 1; }
+    .details-backdrop { width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; background: var(--surface-2); background-size: cover; background-position: center; margin-bottom: 12px; border: 1px solid var(--border); }
+    .meta-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 10px 0; font-size: 12px; }
+    .meta-box { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+    .suggestions { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin: 8px 14px 0; overflow: hidden; }
+    .suggestion-row { padding: 9px 12px; font-size: 12px; border-bottom: 1px solid var(--border); cursor: pointer; display: flex; justify-content: space-between; }
+    .suggestion-row:last-child { border-bottom: none; }
   </style>
 </head>
 <body>
-  <!-- OPEN SPLASH / NEW RELEASE PROMO LAYOUT (Empty by default) -->
+  <!-- SPLASH -->
   <div id="splashScreen" class="splash-screen">
-    <div class="splash-overlay"></div>
     <div class="splash-top">
       <span id="splashLabel" class="splash-badge">NEW RELEASE SLOT</span>
       <button id="splashSkipBtn" class="skip-btn" onclick="dismissSplash()">4s skip</button>
@@ -159,10 +167,17 @@
 
   <!-- TOPBAR -->
   <div class="topbar">
-    <input id="searchInput" class="search" placeholder="Search..." oninput="renderAll()" />
-    <button class="pill-btn secondary" onclick="openUploadModal()">+ Add</button>
+    <input id="searchInput" class="search" placeholder="Search movies, cast, tags..." oninput="onSearchInput()" autocomplete="off" />
+    <a class="pill-btn secondary" href="./admin.html">Admin</a>
     <button class="pill-btn offer" onclick="openPlanSheet()">Offers</button>
     <button id="apkTopBtn" class="pill-btn" onclick="switchTab('download', 3)">APK v1.1</button>
+  </div>
+  <div id="searchSuggestions" class="suggestions hidden"></div>
+
+  <!-- STATUS / ANNOUNCEMENT STRIP -->
+  <div id="statusStrip" class="status-strip">
+    <span id="statusText">Loading catalogue...</span>
+    <button class="pill-btn secondary" style="padding:4px 9px;font-size:11px;" onclick="refreshData()">Sync</button>
   </div>
 
   <!-- TAB 1: HOME -->
@@ -173,6 +188,16 @@
       <div class="subtab" onclick="setHomeSubtab(this, 'Movie')">Movie</div>
       <div class="subtab" onclick="setHomeSubtab(this, 'Web Series')">Web Series</div>
       <div class="subtab" onclick="setHomeSubtab(this, 'Anime')">Anime</div>
+    </div>
+
+    <div id="heroBanner" class="hero-banner">
+      <div class="hero-meta" id="heroMeta">FEATURED</div>
+      <div class="hero-title" id="heroTitle">MoviesHub Catalogue</div>
+      <div class="hero-desc" id="heroDesc">Publish titles in Admin to sync in realtime without refresh.</div>
+      <div class="hero-actions">
+        <button class="pill-btn" id="heroWatchBtn">▶ Watch Now</button>
+        <button class="pill-btn secondary" id="heroDetailsBtn">Details</button>
+      </div>
     </div>
 
     <div class="section">
@@ -196,11 +221,23 @@
   <div id="tab-find" class="hidden">
     <div class="section">
       <div class="chip-row" id="genreChips"></div>
-      <div class="section-title" style="margin-top:8px;">
+      <div class="filter-bar">
+        <select id="langFilter" class="field" onchange="resetFindPage()"><option value="All">All Languages</option></select>
+        <select id="yearFilter" class="field" onchange="resetFindPage()"><option value="All">All Years</option></select>
+        <select id="sortFilter" class="field" onchange="resetFindPage()">
+          <option value="newest">Newest</option>
+          <option value="rating">Top Rated</option>
+          <option value="title">A–Z</option>
+        </select>
+      </div>
+      <div class="section-title" style="margin-top:4px;">
         <span id="findCountLabel">0 Added</span>
-        <button class="pill-btn secondary" onclick="openUploadModal()">+ Add Slot</button>
+        <button class="pill-btn secondary" onclick="clearFilters()">Reset</button>
       </div>
       <div class="grid-3" id="findGrid"></div>
+      <div style="text-align:center;margin-top:14px;">
+        <button id="loadMoreBtn" class="pill-btn secondary hidden" onclick="loadMoreFind()">Load More</button>
+      </div>
     </div>
   </div>
 
@@ -208,7 +245,10 @@
   <div id="tab-tv" class="hidden">
     <div class="section">
       <input id="tvSearch" class="search" style="width:100%;margin-bottom:10px;" placeholder="Search TV..." oninput="renderTvChannels()" />
-      <div class="tv-player"><button class="pill-btn" onclick="toast('Add stream URL in + Add')">▶ Stream Slot</button></div>
+      <div class="tv-player" id="tvPlayerBox">
+        <button class="pill-btn" onclick="toast('Select a channel below')">▶ Stream Slot</button>
+      </div>
+      <div id="tvNowPlaying" style="font-size:12px;color:#5eead4;font-weight:800;margin-bottom:8px;">Select an authorized channel below</div>
       <div class="chip-row" id="tvLangChips"></div>
       <div class="tv-split">
         <div class="rail" id="tvRail"></div>
@@ -226,7 +266,10 @@
       </div>
       <div id="dlQueueView" class="empty-box">
         <h3>APK Release</h3>
-        <p>Installed: <strong id="installedVerText">v1.1</strong> • Latest: <strong id="latestVerText">v1.1</strong></p>
+        <p style="font-size:12px;color:var(--muted);margin:8px 0;">
+          Installed: <strong id="installedVerText">v1.1</strong> • Latest: <strong id="latestVerText">v1.1</strong><br/>
+          Android browsers cannot download external embeds/DRM streams. Direct downloads only appear when explicitly permitted by the provider.
+        </p>
         <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
           <a id="apkDownloadBtn" class="pill-btn" href="#" download>⬇ Download APK</a>
           <button class="pill-btn secondary" onclick="checkAppUpdate()">🔄 Check Update</button>
@@ -248,7 +291,7 @@
           <div class="avatar" id="meAvatar">M</div>
           <div>
             <div id="meGreeting" style="font-weight:900;">Guest</div>
-            <div id="meSubInfo" style="color:var(--muted);font-size:12px;">Signup / Login</div>
+            <div id="meSubInfo" style="color:var(--muted);font-size:12px;">Local Watchlist & History</div>
           </div>
         </div>
         <button class="pill-btn secondary" onclick="openSettingsModal()">⚙ Settings</button>
@@ -273,6 +316,47 @@
     <div class="nav-item" onclick="switchTab('me', 4)">Me</div>
   </div>
 
+  <!-- DETAILS MODAL -->
+  <div id="detailsModalBg" class="modal-bg" onclick="closeBg(event, 'detailsModalBg')">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="modal-head"><strong id="detTitle">Title</strong><button class="close-btn" onclick="closeModal('detailsModalBg')">✕</button></div>
+      <div id="detBackdrop" class="details-backdrop"></div>
+      <p id="detDesc" style="font-size:13px;color:#cbd5e1;line-height:1.45;"></p>
+      <div class="meta-grid" id="detMeta"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;">
+        <button class="pill-btn" id="detWatchBtn">▶ Watch Now</button>
+        <button class="pill-btn secondary" id="detTrailerBtn">Trailer</button>
+        <button class="pill-btn secondary" id="detWatchlistBtn">+ Watchlist</button>
+        <button class="pill-btn secondary" id="detShareBtn">Share</button>
+      </div>
+      <div id="detFallbackWrap" style="margin-bottom:10px;"></div>
+      <div class="section-title" style="margin-top:8px;"><span>Similar Titles</span></div>
+      <div class="h-row" id="detSimilarRow"></div>
+    </div>
+  </div>
+
+  <!-- PLAYER MODAL -->
+  <div id="playerModalBg" class="modal-bg center" onclick="closeBg(event, 'playerModalBg')">
+    <div class="modal" style="max-width:720px;" onclick="event.stopPropagation()">
+      <div class="modal-head"><strong id="playerTitle">Now Playing</strong><button class="close-btn" onclick="closePlayerModal()">✕</button></div>
+      <div id="playerStage" style="width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;"></div>
+      <div id="playerError" style="color:#fca5a5;font-size:12px;margin-top:8px;"></div>
+      <div id="playerFallbackActions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- STARTUP PROMO POPUP (5s) -->
+  <div id="promoModalBg" class="modal-bg center" onclick="closeBg(event, 'promoModalBg')">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-head"><strong id="promoTitle">Special Offer</strong><button class="close-btn" onclick="closePromoModal()">✕</button></div>
+      <img id="promoImg" alt="Promo" loading="lazy" style="width:100%;border-radius:12px;max-height:240px;object-fit:cover;margin-bottom:10px;" />
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span id="promoCountdown" style="font-size:12px;color:var(--muted);">Closing in 5s</span>
+        <a id="promoLinkBtn" class="pill-btn offer" target="_blank" rel="noopener noreferrer">Open Offer</a>
+      </div>
+    </div>
+  </div>
+
   <!-- SPLASH CONFIG MODAL -->
   <div id="splashConfigBg" class="modal-bg center" onclick="closeBg(event,'splashConfigBg')">
     <div class="modal" onclick="event.stopPropagation()">
@@ -288,47 +372,7 @@
     </div>
   </div>
 
-  <!-- ADD MOVIE / JSON BUILDER MODAL -->
-  <div id="uploadModalBg" class="modal-bg center" onclick="closeBg(event,'uploadModalBg')">
-    <div class="modal" onclick="event.stopPropagation()">
-      <div class="modal-head"><strong>Add Slot (catalog.json)</strong><button class="close-btn" onclick="closeModal('uploadModalBg')">✕</button></div>
-      <input id="upTitle" class="input" placeholder="Title" />
-      <select id="upType" class="field">
-        <option value="Movie">Movie</option>
-        <option value="Web Series">Web Series</option>
-        <option value="Shows">Shows</option>
-        <option value="Anime">Anime</option>
-      </select>
-      <select id="upGenre" class="field">
-        <option value="">Genre (optional)</option>
-        <option value="Comedy Movie">Comedy Movie</option>
-        <option value="Romantic Movie">Romantic Movie</option>
-        <option value="Action Movies">Action Movies</option>
-        <option value="Marvel Movie">Marvel Movie</option>
-        <option value="War Movies">War Movies</option>
-        <option value="Reality Shows">Reality Shows</option>
-        <option value="Crime">Crime</option>
-        <option value="Mystery">Mystery</option>
-        <option value="Gujarati Movies">Gujarati Movies</option>
-        <option value="Tamil Movies">Tamil Movies</option>
-      </select>
-      <input id="upReleaseDate" class="input" placeholder="Release date (for Upcoming, e.g. Dec.25)" />
-      <input id="upPoster" class="input" placeholder="Poster URL (optional)" />
-      <input id="upStream" class="input" placeholder="Stream URL (HTTPS mp4/YouTube/Vimeo)" />
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
-        <input id="upQuality" class="input" placeholder="Quality (opt)" />
-        <input id="upRating" class="input" placeholder="Rating (opt)" />
-        <input id="upLang" class="input" placeholder="Audio (opt)" />
-      </div>
-      <div style="display:flex;gap:8px;">
-        <button class="pill-btn" style="flex:1;" onclick="addCatalogItem()">Add to Preview</button>
-        <button class="pill-btn secondary" onclick="copyCatalogJson()">Copy JSON</button>
-      </div>
-      <textarea id="catalogJsonOut" rows="5" readonly style="margin-top:8px;"></textarea>
-    </div>
-  </div>
-
-  <!-- DIRECT UPI PLAN SHEET (No UTR) -->
+  <!-- DIRECT UPI PLAN SHEET -->
   <div id="planSheetBg" class="modal-bg" onclick="closeBg(event,'planSheetBg')">
     <div class="sheet" onclick="event.stopPropagation()">
       <div class="modal-head"><strong>Premium Plan</strong><button class="close-btn" onclick="closeModal('planSheetBg')">✕</button></div>
@@ -349,79 +393,85 @@
       <div class="settings-group">
         <div class="setting-row" onclick="openSplashConfig()"><span>Open Splash Poster & Skip Timer</span><span class="setting-sub">›</span></div>
         <div class="setting-row" onclick="toggleSplashEnabled()"><span>Show Splash on Open</span><span class="setting-sub" id="splashToggleState">ON</span></div>
-        <div class="setting-row" onclick="toggleCardTags()"><span>Card Badges (FHD / Rating / Audio)</span><span class="setting-sub" id="tagToggleState">OFF</span></div>
-        <div class="setting-row" onclick="openUploadModal()"><span>Add / Export catalog.json</span><span class="setting-sub">›</span></div>
-        <div class="setting-row" onclick="clearCatalog()"><span>Reset Empty Layout Slots</span><span class="setting-sub">›</span></div>
-        <div class="setting-row" onclick="toast('Logged out')"><span style="color:#fda4af;">Log out</span><span class="setting-sub">›</span></div>
+        <div class="setting-row" onclick="toggleCardTags()"><span>Card Badges (FHD / Rating / Audio)</span><span class="setting-sub" id="tagToggleState">ON</span></div>
+        <div class="setting-row" onclick="clearLocalCache()"><span>Clear Local Cache & History</span><span class="setting-sub">›</span></div>
       </div>
     </div>
   </div>
 
-  <!-- SERVER STREAM PLAYER (#mhPlayer) -->
-  <div id="mhPlayer" style="display:none;position:fixed;inset:0;z-index:99999;background:#000;padding:15px;">
-    <button onclick="closeMHPlayer()" style="padding:12px 20px;margin-bottom:15px;border-radius:999px;border:1px solid #243e3c;background:#192d2c;color:#eef7f6;font-weight:800;cursor:pointer;">
-      ← Back
-    </button>
-    <h3 id="mhTitle" style="color:white;margin-bottom:12px;"></h3>
-    <video id="mhVideo" controls playsinline style="width:100%;max-height:75vh;background:#111;border-radius:12px;"></video>
-  </div>
-
-  <!-- THIRD-PARTY / EMBED PLAYER OVERLAY (#thirdPartyPlayer) -->
-  <div id="thirdPartyPlayer" style="display:none;position:fixed;inset:0;background:#000;z-index:99999;padding:15px;">
-    <button onclick="closeThirdPartyPlayer()" style="padding:12px 20px;margin-bottom:15px;border-radius:999px;border:1px solid #243e3c;background:#192d2c;color:#eef7f6;font-weight:800;cursor:pointer;">
-      ← Back
-    </button>
-    <h3 id="thirdPartyTitle" style="color:white;margin-bottom:12px;"></h3>
-    <div id="thirdPartyScreen" style="width:100%;aspect-ratio:16/9;background:#111;border-radius:12px;overflow:hidden;"></div>
-  </div>
-
   <div id="toast" class="toast"></div>
 
-  <script id="embedded-catalog-json" type="application/json">
-    { "movies": [], "series": [], "upcoming": [] }
-  </script>
+  <script src="./firebase-config.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 
   <script>
     const UPI_ID = "Q432739128@ybl";
     const UPI_NAME = "MoviesHub";
     const INSTALLED_VER = "v1.1";
-    const MOVIE_SERVER = "https://YOUR-SERVER-DOMAIN.com";
     const GENRES = [
-      "Comedy Movie",
-      "Romantic Movie",
-      "Action Movies",
-      "Marvel Movie",
-      "War Movies",
-      "Reality Shows",
-      "Crime",
-      "Mystery",
-      "Gujarati Movies",
-      "Tamil Movies"
+      "Comedy Movie", "Romantic Movie", "Action Movies", "Marvel Movie",
+      "War Movies", "Reality Shows", "Crime", "Mystery", "Gujarati Movies", "Tamil Movies"
     ];
     const KEYS = {
-      catalog: "mh_cat_az_v5",
-      tags: "mh_tags_az_v5",
-      hist: "mh_hist_az_v5",
-      watch: "mh_watch_az_v5",
-      splash: "mh_splash_cfg_v1"
+      cache: "mh_rtdb_cache_v1",
+      tags: "mh_tags_az_v6",
+      hist: "mh_hist_az_v6",
+      watch: "mh_watch_az_v6",
+      splash: "mh_splash_cfg_v1",
+      promoShown: "mh_promo_last_shown"
     };
 
-    let catalog = (() => {
-      try { const s = JSON.parse(localStorage.getItem(KEYS.catalog) || "null"); if (Array.isArray(s)) return s; } catch {}
-      try { const e = JSON.parse(document.getElementById("embedded-catalog-json").textContent); return [...(e.movies||[]), ...(e.series||[]), ...(e.upcoming||[])]; } catch { return []; }
-    })();
+    const escapeHtml = (v) => String(v ?? "")
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 
+    const isSafeUrl = (raw) => {
+      if (!raw || typeof raw !== "string") return false;
+      try { return new URL(raw.trim()).protocol === "https:"; } catch { return false; }
+    };
+    const isDirectVideo = (u) => /\.(mp4|webm|ogg)(\?.*)?$/i.test(u);
+    const isHls = (u) => /\.m3u8(\?.*)?$/i.test(u);
+    const getYouTubeId = (raw) => {
+      try {
+        const u = new URL(raw);
+        if (u.hostname === "youtu.be") return u.pathname.split("/").filter(Boolean)[0] || "";
+        if (u.hostname.includes("youtube.com")) {
+          if (u.pathname.startsWith("/shorts/") || u.pathname.startsWith("/embed/")) return u.pathname.split("/")[2] || "";
+          return u.searchParams.get("v") || "";
+        }
+        return "";
+      } catch { return ""; }
+    };
+    const getVimeoId = (raw) => {
+      try {
+        const u = new URL(raw);
+        return u.hostname.includes("vimeo.com") ? (u.pathname.split("/").filter(Boolean).pop() || "") : "";
+      } catch { return ""; }
+    };
+
+    let state = { movies: [], tvChannels: [], banners: {}, ads: {}, announcements: {}, settings: {} };
     let splashCfg = (() => {
       try { return Object.assign({ enabled: true, poster: "", title: "", sub: "", seconds: 4 }, JSON.parse(localStorage.getItem(KEYS.splash) || "{}")); }
       catch { return { enabled: true, poster: "", title: "", sub: "", seconds: 4 }; }
     })();
 
-    let showTags = localStorage.getItem(KEYS.tags) === "true";
+    let showTags = localStorage.getItem(KEYS.tags) !== "false";
     let homeSubtab = "All";
     let activeGenre = "All";
+    let findPage = 1;
+    const FIND_PAGE_SIZE = 18;
+    let activeTvLang = "All";
+    let activeTvCat = "All";
     let selectedPlan = { amt: 100, label: "1 Month" };
     let offerEnd = Date.now() + (59 * 60 + 30) * 1000;
     let splashTimer = null;
+    let promoTimer = null;
+    let searchTimer = null;
+    let hlsPlayer = null;
+    let tvHlsPlayer = null;
+    let firebaseBound = false;
 
     const toast = (m) => { const el = document.getElementById("toast"); el.textContent = m; el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 1600); };
     const closeModal = (id) => { document.getElementById(id).style.display = "none"; };
@@ -429,21 +479,34 @@
     const getArr = (k) => { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch { return []; } };
     const setArr = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 
-    /* SPLASH / NEW RELEASE LAYOUT */
+    document.addEventListener("contextmenu", (e) => {
+      if (!e.target.closest("input, textarea")) e.preventDefault();
+    });
+
+    function saveCache() { try { localStorage.setItem(KEYS.cache, JSON.stringify(state)); } catch {} }
+    function loadCache() {
+      try {
+        const c = JSON.parse(localStorage.getItem(KEYS.cache) || "null");
+        if (c && typeof c === "object") state = Object.assign(state, c);
+      } catch {}
+    }
+
+    /* SPLASH */
     function dismissSplash() { clearInterval(splashTimer); document.getElementById("splashScreen").classList.add("hidden"); }
     function applySplashUi() {
       const slot = document.getElementById("splashPosterSlot");
-      if (splashCfg.poster) { slot.style.backgroundImage = `url('${splashCfg.poster}')`; slot.style.borderStyle = "solid"; slot.textContent = ""; }
+      const poster = state.settings?.splashPoster || splashCfg.poster || "";
+      if (isSafeUrl(poster)) { slot.style.backgroundImage = `url('${encodeURI(poster)}')`; slot.style.borderStyle = "solid"; slot.textContent = ""; }
       else { slot.style.backgroundImage = "none"; slot.style.borderStyle = "dashed"; slot.textContent = "Poster Slot (Add URL in Settings)"; }
-      document.getElementById("splashTitle").textContent = splashCfg.title || "";
-      document.getElementById("splashSub").textContent = splashCfg.sub || "";
+      document.getElementById("splashTitle").textContent = state.settings?.splashTitle || splashCfg.title || "";
+      document.getElementById("splashSub").textContent = state.settings?.splashSub || splashCfg.sub || "";
     }
     function startSplash() {
       applySplashUi();
       const screen = document.getElementById("splashScreen");
       if (!splashCfg.enabled) return screen.classList.add("hidden");
       screen.classList.remove("hidden");
-      let left = Number(splashCfg.seconds) || 4;
+      let left = Number(state.settings?.splashSeconds || splashCfg.seconds) || 4;
       document.getElementById("splashSkipBtn").textContent = `${left}s skip`;
       clearInterval(splashTimer);
       splashTimer = setInterval(() => {
@@ -476,14 +539,49 @@
     }
 
     function switchTab(name, idx) {
-      ["home","find","tv","download","me"].forEach(t => document.getElementById("tab-"+t).classList.toggle("hidden", t !== name));
-      document.querySelectorAll(".nav-item").forEach((n,i) => n.classList.toggle("active", i === idx));
+      ["home","find","tv","download","me"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== name));
+      document.querySelectorAll(".nav-item").forEach((n, i) => n.classList.toggle("active", i === idx));
       renderAll();
     }
-    function openGenreInFind(genre) {
-      activeGenre = genre;
-      switchTab("find", 1);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    function setHomeSubtab(el, val) {
+      document.querySelectorAll(".subtab").forEach(s => s.classList.remove("active"));
+      el.classList.add("active"); homeSubtab = val; renderHome();
+    }
+    function openGenreInFind(genre) { activeGenre = genre; findPage = 1; switchTab("find", 1); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    function clearFilters() { activeGenre = "All"; document.getElementById("langFilter").value = "All"; document.getElementById("yearFilter").value = "All"; document.getElementById("sortFilter").value = "newest"; findPage = 1; renderFind(); }
+    function resetFindPage() { findPage = 1; renderFind(); }
+    function loadMoreFind() { findPage += 1; renderFind(); }
+
+    function renderStatus() {
+      const strip = document.getElementById("statusStrip");
+      const text = document.getElementById("statusText");
+      const cfg = window.MOVIESHUB_FIREBASE_CONFIG;
+      const configured = Boolean(cfg && cfg.apiKey && !cfg.apiKey.includes("YOUR_") && cfg.databaseURL && !cfg.databaseURL.includes("YOUR_"));
+      const ann = state.announcements?.active ? state.announcements.message : "";
+      if (!navigator.onLine) {
+        strip.classList.add("warn");
+        text.textContent = "Offline — showing cached catalogue";
+      } else if (!configured) {
+        strip.classList.add("warn");
+        text.textContent = "Firebase config pending in firebase-config.js";
+      } else {
+        strip.classList.remove("warn");
+        text.textContent = ann || `Live synced • ${state.movies.length} published titles`;
+      }
+    }
+
+    function renderHero() {
+      const featured = state.movies.find(m => m.featured) || state.movies[0];
+      const banner = document.getElementById("heroBanner");
+      const backdrop = state.banners?.heroBackdrop || featured?.backdrop || featured?.poster || "";
+      banner.style.backgroundImage = isSafeUrl(backdrop)
+        ? `linear-gradient(180deg, rgba(11,21,20,0.22), rgba(7,13,12,0.96)), url('${encodeURI(backdrop)}')`
+        : "linear-gradient(180deg, #132826, #070d0c)";
+      document.getElementById("heroMeta").textContent = state.banners?.heroBadge || (featured ? `${featured.category || "Movie"} • ${featured.year || ""} • ★ ${featured.rating || "N/A"}` : "FEATURED");
+      document.getElementById("heroTitle").textContent = state.banners?.heroTitle || featured?.title || "MoviesHub Catalogue";
+      document.getElementById("heroDesc").textContent = state.banners?.heroSubtitle || featured?.description || "Publish titles in Admin to sync in realtime without refresh.";
+      document.getElementById("heroWatchBtn").onclick = () => featured ? openPlayerForItem(featured) : toast("No featured title yet");
+      document.getElementById("heroDetailsBtn").onclick = () => featured ? openDetailsModal(featured.id) : null;
     }
 
     function toggleWatchlist(btn, id) {
@@ -492,390 +590,385 @@
       const exists = list.includes(id);
       const next = exists ? list.filter(x => x !== id) : [id, ...list];
       setArr(KEYS.watch, next);
-      btn.classList.toggle("saved", !exists);
-      btn.textContent = !exists ? "✓ List" : "+ List";
+      if (btn) { btn.classList.toggle("saved", !exists); btn.textContent = !exists ? "✓ List" : "+ List"; }
       renderMe();
     }
 
     function slotCard(item = {}, allowList = false) {
-      const hasMeta = showTags || Boolean(item.quality || item.rating || item.language);
-      const style = item.poster ? `style="background-image:url('${item.poster}')"` : "";
       const id = item.id || "";
+      const hasMeta = showTags || Boolean(item.quality || item.rating || item.language);
+      const style = isSafeUrl(item.poster) ? `style="background-image:url('${encodeURI(item.poster)}')"` : "";
       const saved = id && getArr(KEYS.watch).includes(id);
       return `
-        <div class="poster-card" onclick="openSlotModal('${id}')">
+        <div class="poster-card" onclick="${id ? `openDetailsModal('${escapeHtml(id)}')` : `toast('Publish titles in admin.html')`}">
           <div class="poster-art" ${style}>
-            ${hasMeta && item.language ? `<span class="badge-top">${item.language}</span>` : `<span></span>`}
+            ${hasMeta && item.language ? `<span class="badge-top">${escapeHtml(item.language)}</span>` : `<span></span>`}
             <div class="badge-row">
-              ${hasMeta && item.quality ? `<span class="badge-q">${item.quality}</span>` : `<span></span>`}
-              ${hasMeta && item.rating ? `<span class="badge-rate">★ ${item.rating}</span>` : `<span></span>`}
+              ${hasMeta && item.quality ? `<span class="badge-q">${escapeHtml(item.quality)}</span>` : `<span></span>`}
+              ${hasMeta && item.rating ? `<span class="badge-rate">★ ${escapeHtml(item.rating)}</span>` : `<span></span>`}
             </div>
           </div>
-          <div class="poster-title">${item.title || ""}</div>
-          ${allowList ? `<button class="list-btn ${saved ? "saved" : ""}" onclick="event.stopPropagation();toggleWatchlist(this,'${id}')">${saved ? "✓ List" : "+ List"}</button>` : ""}
+          <div class="poster-title">${escapeHtml(item.title || "")}</div>
+          <div class="poster-sub">${escapeHtml(item.year || "")} ${item.category ? "• " + escapeHtml(item.category) : ""}</div>
+          ${allowList ? `<button class="list-btn ${saved ? "saved" : ""}" onclick="event.stopPropagation();toggleWatchlist(this,'${escapeHtml(id)}')">${saved ? "✓ List" : "+ List"}</button>` : ""}
         </div>`;
     }
 
     function upcomingCard(item = {}) {
       return `
         <div class="upcoming-col">
-          <div class="release-date">${item.releaseDate || ""}</div>
+          <div class="release-date">${escapeHtml(item.releaseDate || "")}</div>
           ${slotCard(item, true)}
         </div>`;
     }
 
-    function setHomeSubtab(el, val) {
-      document.querySelectorAll(".subtab").forEach(s => s.classList.remove("active"));
-      el.classList.add("active"); homeSubtab = val; renderHome();
+    function renderSkeletons() {
+      document.getElementById("homeShelves").innerHTML = `<div class="section"><div class="grid-3">${[1,2,3].map(() => `<div class="skeleton-card"></div>`).join("")}</div></div>`;
     }
 
     function renderHome() {
+      renderHero();
       const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
-      const filtered = catalog.filter(x => (homeSubtab === "All" || x.type === homeSubtab) && (!q || (x.title||"").toLowerCase().includes(q)));
+      const filtered = state.movies.filter(m =>
+        (homeSubtab === "All" || m.category === homeSubtab) &&
+        (!q || `${m.title || ""} ${m.cast || ""} ${m.tags || ""}`.toLowerCase().includes(q))
+      );
       const emptySlots = Array.from({ length: 5 }, () => ({ id: "" }));
-      const movies = filtered.filter(x => x.type === "Movie");
-      const series = filtered.filter(x => x.type !== "Movie");
-      const upcoming = filtered.filter(x => Boolean(x.releaseDate));
+      const movies = filtered.filter(m => m.category === "Movie");
+      const series = filtered.filter(m => m.category !== "Movie");
+      const upcoming = filtered.filter(m => m.section === "upcoming" || Boolean(m.releaseDate));
 
       const baseShelves = [
-        { title: "Popular Movies", items: movies.length ? movies : emptySlots, list: false, genre: "All" },
-        { title: "Popular WebSeries", items: series.length ? series : emptySlots, list: false, genre: "All" },
-        { title: "Continue Watching", items: emptySlots.slice(0, 4), list: false, genre: "All" },
-        { title: "Action & Thriller", items: emptySlots, list: false, genre: "Action Movies" },
-        { title: "Comedy & Drama", items: emptySlots, list: false, genre: "Comedy Movie" }
+        { title: "Trending", items: (filtered.filter(m => m.section === "trending").length ? filtered.filter(m => m.section === "trending") : filtered).slice(0, 12), ranked: true },
+        { title: "New Releases", items: (filtered.filter(m => m.section === "new_releases").length ? filtered.filter(m => m.section === "new_releases") : filtered).slice(0, 12) },
+        { title: "Top Rated", items: [...filtered].sort((a,b) => (Number(b.rating)||0) - (Number(a.rating)||0)).slice(0, 12) },
+        { title: "Popular Movies", items: movies.length ? movies.slice(0, 12) : emptySlots },
+        { title: "Popular WebSeries", items: series.length ? series.slice(0, 12) : emptySlots },
+        { title: "Recently Added", items: [...filtered].sort((a,b) => (b.updatedAt||0) - (a.updatedAt||0)).slice(0, 12) }
       ];
 
       let html = baseShelves.map(s => `
         <div class="section">
-          <div class="section-title">
-            <span class="shelf-strip" onclick="openGenreInFind('${s.genre}')">${s.title}</span>
-            <span class="more" onclick="openGenreInFind('${s.genre}')">›</span>
+          <div class="section-title"><span class="shelf-strip" onclick="switchTab('find',1)">${escapeHtml(s.title)}</span><span class="more" onclick="switchTab('find',1)">›</span></div>
+          <div class="h-row">
+            ${s.ranked
+              ? [1,2,3].map(n => `<div class="rank-wrap"><div class="rank-num">${n}</div>${slotCard(s.items[n-1] || {}, false)}</div>`).join("")
+              : s.items.map(it => slotCard(it, false)).join("")}
           </div>
-          <div class="h-row">${s.items.map(it => slotCard(it, s.list)).join("")}</div>
         </div>`).join("");
 
       html += `
         <div class="section">
-          <div class="section-title"><span class="shelf-strip" onclick="switchTab('find',1)">Trending</span></div>
-          <div class="h-row">${[1,2,3].map(n => `<div class="rank-wrap"><div class="rank-num">${n}</div>${slotCard(filtered[n-1] || {}, false)}</div>`).join("")}</div>
-        </div>
-        <div class="section">
-          <div class="section-title">
-            <span class="shelf-strip" onclick="switchTab('find',1)">Upcoming</span>
-            <span class="more" onclick="switchTab('find',1)">›</span>
-          </div>
-          <div class="h-row">${(upcoming.length ? upcoming : emptySlots.slice(0, 4)).map(it => upcomingCard(it)).join("")}</div>
+          <div class="section-title"><span class="shelf-strip" onclick="switchTab('find',1)">Upcoming</span><span class="more" onclick="switchTab('find',1)">›</span></div>
+          <div class="h-row">${(upcoming.length ? upcoming.slice(0, 12) : emptySlots.slice(0, 4)).map(it => upcomingCard(it)).join("")}</div>
         </div>`;
 
       html += GENRES.map(g => {
-        const gItems = filtered.filter(x => x.genre === g);
+        const gItems = filtered.filter(m => m.genre === g).slice(0, 10);
         return `
           <div class="section">
-            <div class="section-title">
-              <span class="shelf-strip" onclick="openGenreInFind('${g}')">${g}</span>
-              <span class="more" onclick="openGenreInFind('${g}')">›</span>
-            </div>
+            <div class="section-title"><span class="shelf-strip" onclick="openGenreInFind('${escapeHtml(g)}')">${escapeHtml(g)}</span><span class="more" onclick="openGenreInFind('${escapeHtml(g)}')">›</span></div>
             <div class="h-row">${(gItems.length ? gItems : emptySlots).map(it => slotCard(it, false)).join("")}</div>
           </div>`;
       }).join("");
 
+      const stars = [...new Set(filtered.flatMap(m => (m.cast || "").split(",").map(s => s.trim()).filter(Boolean)))].slice(0, 8);
       html += `
         <div class="section">
-          <div class="section-title"><span class="shelf-strip" onclick="switchTab('find',1)">Stars</span></div>
-          <div class="h-row">${[1,2,3,4,5].map(() => `<div class="star-card"><div class="star-avatar"></div></div>`).join("")}</div>
+          <div class="section-title"><span class="shelf-strip">Stars</span></div>
+          <div class="h-row">${stars.length ? stars.map(name => `<div class="star-card"><div class="star-avatar"></div><div style="font-size:11px;font-weight:700;">${escapeHtml(name)}</div></div>`).join("") : [1,2,3,4,5].map(() => `<div class="star-card"><div class="star-avatar"></div></div>`).join("")}</div>
         </div>`;
 
       document.getElementById("homeShelves").innerHTML = html;
     }
 
+    function populateFilters() {
+      const langs = [...new Set(state.movies.map(m => m.language).filter(Boolean))].sort();
+      const years = [...new Set(state.movies.map(m => m.year).filter(Boolean))].sort().reverse();
+      const lSel = document.getElementById("langFilter");
+      const ySel = document.getElementById("yearFilter");
+      const curL = lSel.value, curY = ySel.value;
+      lSel.innerHTML = `<option value="All">All Languages</option>` + langs.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join("");
+      ySel.innerHTML = `<option value="All">All Years</option>` + years.map(y => `<option value="${escapeHtml(y)}">${escapeHtml(y)}</option>`).join("");
+      if (langs.includes(curL)) lSel.value = curL;
+      if (years.includes(curY)) ySel.value = curY;
+    }
+
     function renderFind() {
-      const chips = ["All", ...GENRES];
-      document.getElementById("genreChips").innerHTML = chips.map(g =>
-        `<div class="chip ${activeGenre === g ? "active" : ""}" onclick="activeGenre='${g}';renderFind();">${g}</div>`
+      document.getElementById("genreChips").innerHTML = ["All", ...GENRES].map(g =>
+        `<div class="chip ${activeGenre === g ? "active" : ""}" onclick="activeGenre='${escapeHtml(g)}';resetFindPage();">${escapeHtml(g)}</div>`
       ).join("");
 
       const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
-      const matched = catalog.filter(x =>
-        (activeGenre === "All" || x.genre === activeGenre) &&
-        (!q || (x.title||"").toLowerCase().includes(q))
+      const lang = document.getElementById("langFilter").value;
+      const year = document.getElementById("yearFilter").value;
+      const sort = document.getElementById("sortFilter").value;
+
+      let matched = state.movies.filter(m =>
+        (activeGenre === "All" || m.genre === activeGenre) &&
+        (lang === "All" || m.language === lang) &&
+        (year === "All" || String(m.year) === String(year)) &&
+        (!q || `${m.title || ""} ${m.cast || ""} ${m.tags || ""}`.toLowerCase().includes(q))
       );
-      const list = matched.length ? matched : Array.from({ length: 6 }, () => ({}));
-      document.getElementById("findCountLabel").textContent = `${activeGenre} • ${matched.length} Added`;
-      document.getElementById("findGrid").innerHTML = list.map(x => slotCard(x, true)).join("");
+
+      if (sort === "rating") matched.sort((a,b) => (Number(b.rating)||0) - (Number(a.rating)||0));
+      else if (sort === "title") matched.sort((a,b) => (a.title||"").localeCompare(b.title||""));
+      else matched.sort((a,b) => (b.updatedAt||0) - (a.updatedAt||0));
+
+      const slice = matched.slice(0, findPage * FIND_PAGE_SIZE);
+      document.getElementById("findCountLabel").textContent = `${activeGenre} • ${matched.length} Titles`;
+      document.getElementById("findGrid").innerHTML = slice.length
+        ? slice.map(m => slotCard(m, true)).join("")
+        : Array.from({ length: 6 }, () => slotCard({}, true)).join("");
+      document.getElementById("loadMoreBtn").classList.toggle("hidden", slice.length >= matched.length);
     }
+
+    function onSearchInput() {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+        const box = document.getElementById("searchSuggestions");
+        if (!q) { box.classList.add("hidden"); renderAll(); return; }
+        const matches = state.movies.filter(m => (m.title || "").toLowerCase().includes(q)).slice(0, 5);
+        if (matches.length) {
+          box.innerHTML = matches.map(m => `<div class="suggestion-row" onclick="document.getElementById('searchSuggestions').classList.add('hidden');openDetailsModal('${escapeHtml(m.id)}')"><span>${escapeHtml(m.title)}</span><span style="color:var(--muted);">${escapeHtml(m.year || "")}</span></div>`).join("");
+          box.classList.remove("hidden");
+        } else {
+          box.classList.add("hidden");
+        }
+        renderHome(); renderFind();
+      }, 220);
+    }
+
+    function openDetailsModal(id) {
+      const item = state.movies.find(m => String(m.id) === String(id));
+      if (!item) return;
+      recordHistory(item);
+      document.getElementById("detTitle").textContent = item.title || "Untitled";
+      const bd = document.getElementById("detBackdrop");
+      const img = item.backdrop || item.poster || "";
+      bd.style.backgroundImage = isSafeUrl(img) ? `url('${encodeURI(img)}')` : "none";
+      document.getElementById("detDesc").textContent = item.description || "No description available.";
+      document.getElementById("detMeta").innerHTML = `
+        <div class="meta-box"><strong>Genre:</strong> ${escapeHtml(item.genre || "—")}</div>
+        <div class="meta-box"><strong>Year / Runtime:</strong> ${escapeHtml(item.year || "—")} • ${escapeHtml(item.runtime || "—")}</div>
+        <div class="meta-box"><strong>Language / Rating:</strong> ${escapeHtml(item.language || "—")} • ★ ${escapeHtml(item.rating || "—")}</div>
+        <div class="meta-box"><strong>Director:</strong> ${escapeHtml(item.director || "—")}</div>
+        <div class="meta-box" style="grid-column:1/-1;"><strong>Cast:</strong> ${escapeHtml(item.cast || "—")}</div>`;
+      document.getElementById("detWatchBtn").onclick = () => openPlayerForItem(item);
+      const tBtn = document.getElementById("detTrailerBtn");
+      if (isSafeUrl(item.trailerUrl)) { tBtn.classList.remove("hidden"); tBtn.onclick = () => openStreamPlayer(`${item.title} — Trailer`, item.trailerUrl, ""); }
+      else tBtn.classList.add("hidden");
+
+      const wlBtn = document.getElementById("detWatchlistBtn");
+      const saved = getArr(KEYS.watch).includes(item.id);
+      wlBtn.textContent = saved ? "✓ In Watchlist" : "+ Watchlist";
+      wlBtn.onclick = () => { toggleWatchlist(null, item.id); openDetailsModal(item.id); };
+      document.getElementById("detShareBtn").onclick = () => { navigator.clipboard?.writeText(location.href).catch(() => {}); toast("Link copied"); };
+      document.getElementById("detFallbackWrap").innerHTML = (item.allowDownload && isSafeUrl(item.downloadUrl))
+        ? `<a class="pill-btn secondary" href="${encodeURI(item.downloadUrl)}" download>⬇ Permitted Direct Download</a>` : "";
+
+      const similar = state.movies.filter(m => m.id !== item.id && (m.genre === item.genre || m.category === item.category)).slice(0, 6);
+      document.getElementById("detSimilarRow").innerHTML = similar.length ? similar.map(s => slotCard(s, false)).join("") : `<div class="empty-box" style="width:100%;">No similar titles</div>`;
+      document.getElementById("detailsModalBg").style.display = "flex";
+    }
+
+    function openPlayerForItem(item) {
+      recordHistory(item);
+      openStreamPlayer(item.title, item.videoUrl || item.url || "", item.fallbackUrl || "");
+    }
+
+    function openStreamPlayer(title, url, fallbackUrl = "") {
+      const modal = document.getElementById("playerModalBg");
+      const stage = document.getElementById("playerStage");
+      const errEl = document.getElementById("playerError");
+      const fbEl = document.getElementById("playerFallbackActions");
+      document.getElementById("playerTitle").textContent = title || "Now Playing";
+      stage.innerHTML = ""; errEl.textContent = ""; fbEl.innerHTML = "";
+      if (hlsPlayer) { hlsPlayer.destroy(); hlsPlayer = null; }
+
+      if (!isSafeUrl(url)) {
+        errEl.textContent = "No valid HTTPS stream URL configured for this title.";
+        modal.style.display = "flex";
+        return;
+      }
+
+      const ytId = getYouTubeId(url);
+      const vimeoId = getVimeoId(url);
+      if (ytId) {
+        stage.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(ytId)}" sandbox="allow-scripts allow-same-origin allow-presentation" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="width:100%;height:100%;border:0;"></iframe>`;
+      } else if (vimeoId) {
+        stage.innerHTML = `<iframe src="https://player.vimeo.com/video/${encodeURIComponent(vimeoId)}" sandbox="allow-scripts allow-same-origin allow-presentation" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen style="width:100%;height:100%;border:0;"></iframe>`;
+      } else if (isHls(url) && window.Hls && window.Hls.isSupported()) {
+        const video = document.createElement("video");
+        video.controls = true; video.autoplay = true; video.playsInline = true; video.style.cssText = "width:100%;height:100%;";
+        stage.appendChild(video);
+        hlsPlayer = new window.Hls();
+        hlsPlayer.loadSource(url);
+        hlsPlayer.attachMedia(video);
+        hlsPlayer.on(window.Hls.Events.ERROR, (_, d) => { if (d.fatal) errEl.textContent = "HLS playback failed. Try fallback if available."; });
+      } else if (isDirectVideo(url) || isHls(url)) {
+        const video = document.createElement("video");
+        video.controls = true; video.autoplay = true; video.playsInline = true; video.src = url; video.style.cssText = "width:100%;height:100%;";
+        video.onerror = () => { errEl.textContent = "Direct stream failed to load."; };
+        stage.appendChild(video);
+      } else {
+        stage.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;"><a class="pill-btn" href="${encodeURI(url)}" target="_blank" rel="noopener noreferrer">Open External Stream ↗</a></div>`;
+      }
+
+      if (isSafeUrl(fallbackUrl)) {
+        fbEl.innerHTML += `<button class="pill-btn secondary" onclick="openStreamPlayer('${escapeHtml(title)} (Fallback)','${encodeURI(fallbackUrl)}','')">Try Fallback</button>`;
+      }
+      fbEl.innerHTML += `<a class="pill-btn secondary" href="${encodeURI(url)}" target="_blank" rel="noopener noreferrer">Open in Browser ↗</a>`;
+      modal.style.display = "flex";
+    }
+
+    function closePlayerModal() {
+      if (hlsPlayer) { hlsPlayer.destroy(); hlsPlayer = null; }
+      document.getElementById("playerStage").innerHTML = "";
+      document.getElementById("playerModalBg").style.display = "none";
+    }
+
     function renderTvChannels() {
-      document.getElementById("tvLangChips").innerHTML = ["All","Hindi","English"].map(l => `<div class="chip">${l}</div>`).join("");
-      document.getElementById("tvRail").innerHTML = ["All","History","Favorite","Sports","News","Movies"].map((c,i) => `<div class="${i===0?"active":""}">${c}</div>`).join("");
-      document.getElementById("tvChannelList").innerHTML = [1,2,3,4,5].map(n => `<div class="channel"><span>Slot 0${n}</span><span style="color:var(--muted);">URL</span></div>`).join("");
+      const q = (document.getElementById("tvSearch").value || "").toLowerCase().trim();
+      const langs = ["All", ...new Set(state.tvChannels.map(c => c.language).filter(Boolean))];
+      const cats = ["All", "History", "Favorite", "Sports", "News", "Movies"];
+      document.getElementById("tvLangChips").innerHTML = langs.map(l => `<div class="chip ${activeTvLang === l ? "active" : ""}" onclick="activeTvLang='${escapeHtml(l)}';renderTvChannels();">${escapeHtml(l)}</div>`).join("");
+      document.getElementById("tvRail").innerHTML = cats.map(c => `<div class="${activeTvCat === c ? "active" : ""}" onclick="activeTvCat='${escapeHtml(c)}';renderTvChannels();">${escapeHtml(c)}</div>`).join("");
+      const filtered = state.tvChannels.filter(c =>
+        (activeTvLang === "All" || c.language === activeTvLang) &&
+        (activeTvCat === "All" || c.category === activeTvCat) &&
+        (!q || (c.name || "").toLowerCase().includes(q))
+      );
+      document.getElementById("tvChannelList").innerHTML = filtered.length
+        ? filtered.map(c => `<div class="channel" onclick="playTvChannel('${escapeHtml(c.id)}')"><span>${escapeHtml(c.name || "Channel")}</span><span style="color:#5eead4;">${escapeHtml(c.status || "LIVE")}</span></div>`).join("")
+        : [1,2,3,4,5].map(n => `<div class="channel"><span>Slot 0${n}</span><span style="color:var(--muted);">URL</span></div>`).join("");
     }
+
+    function playTvChannel(id) {
+      const ch = state.tvChannels.find(c => String(c.id) === String(id));
+      if (!ch || !isSafeUrl(ch.streamUrl)) return toast("Channel stream URL missing");
+      document.getElementById("tvNowPlaying").textContent = `Playing: ${ch.name || "Channel"}`;
+      const box = document.getElementById("tvPlayerBox");
+      if (tvHlsPlayer) { tvHlsPlayer.destroy(); tvHlsPlayer = null; }
+      const video = document.createElement("video");
+      video.controls = true; video.autoplay = true; video.playsInline = true; video.style.cssText = "width:100%;height:100%;";
+      box.innerHTML = ""; box.appendChild(video);
+      if (isHls(ch.streamUrl) && window.Hls && window.Hls.isSupported()) {
+        tvHlsPlayer = new window.Hls(); tvHlsPlayer.loadSource(ch.streamUrl); tvHlsPlayer.attachMedia(video);
+      } else {
+        video.src = ch.streamUrl;
+      }
+    }
+
+    function recordHistory(item) {
+      const h = getArr(KEYS.hist).filter(x => x.id !== item.id);
+      h.unshift({ id: item.id, title: item.title || "Untitled" });
+      setArr(KEYS.hist, h.slice(0, 12));
+      renderMe();
+    }
+    function clearHistory() { localStorage.removeItem(KEYS.hist); renderMe(); }
+    function renderMe() {
+      const h = getArr(KEYS.hist);
+      document.getElementById("historyRow").innerHTML = h.length
+        ? h.map(x => `<div class="empty-box" style="min-width:130px;padding:12px;cursor:pointer;" onclick="openDetailsModal('${escapeHtml(x.id)}')">${escapeHtml(x.title)}</div>`).join("")
+        : `<div class="empty-box" style="width:100%;">Empty</div>`;
+      const wIds = getArr(KEYS.watch);
+      const wItems = state.movies.filter(m => wIds.includes(m.id));
+      document.getElementById("watchlistGrid").innerHTML = wItems.length ? wItems.map(m => slotCard(m, true)).join("") : `<div class="empty-box" style="grid-column:1/-1;">Empty</div>`;
+    }
+
+    function maybeShowPromoPopup() {
+      const ad = state.ads?.startupPopup;
+      if (!ad || !ad.enabled || !isSafeUrl(ad.imageUrl)) return;
+      const freq = ad.frequency || "once_per_day";
+      const last = Number(localStorage.getItem(KEYS.promoShown) || 0);
+      if (freq === "once_per_day" && Date.now() - last < 24 * 60 * 60 * 1000) return;
+      localStorage.setItem(KEYS.promoShown, String(Date.now()));
+
+      let left = Math.max(2, Math.min(15, Number(ad.durationSec) || 5));
+      document.getElementById("promoTitle").textContent = ad.title || "Special Offer";
+      document.getElementById("promoImg").src = ad.imageUrl;
+      const linkBtn = document.getElementById("promoLinkBtn");
+      linkBtn.href = isSafeUrl(ad.targetUrl) ? ad.targetUrl : "#";
+      linkBtn.onclick = () => closePromoModal();
+      document.getElementById("promoCountdown").textContent = `Closing in ${left}s`;
+      document.getElementById("promoModalBg").style.display = "flex";
+      clearInterval(promoTimer);
+      promoTimer = setInterval(() => {
+        left -= 1;
+        if (left <= 0) closePromoModal();
+        else document.getElementById("promoCountdown").textContent = `Closing in ${left}s`;
+      }, 1000);
+    }
+    function closePromoModal() { clearInterval(promoTimer); closeModal("promoModalBg"); }
+
     function switchDownloadSub(m) {
       document.getElementById("dlSubQueue").classList.toggle("active", m === "queue");
       document.getElementById("dlSubShare").classList.toggle("active", m === "share");
       document.getElementById("dlQueueView").classList.toggle("hidden", m !== "queue");
       document.getElementById("dlShareView").classList.toggle("hidden", m !== "share");
     }
-    function openUploadModal() { syncCatalogJsonBox(); document.getElementById("uploadModalBg").style.display = "flex"; }
-    function addCatalogItem() {
-      const title = document.getElementById("upTitle").value.trim();
-      if (!title) return toast("Title dalein");
-      catalog.push({
-        id: "item_" + Date.now(),
-        title,
-        type: document.getElementById("upType").value,
-        genre: document.getElementById("upGenre").value,
-        releaseDate: document.getElementById("upReleaseDate").value.trim(),
-        poster: document.getElementById("upPoster").value.trim(),
-        url: document.getElementById("upStream").value.trim(),
-        quality: document.getElementById("upQuality").value.trim(),
-        rating: document.getElementById("upRating").value.trim(),
-        language: document.getElementById("upLang").value.trim()
-      });
-      window.catalog = catalog;
-      localStorage.setItem(KEYS.catalog, JSON.stringify(catalog));
-      ["upTitle","upGenre","upReleaseDate","upPoster","upStream","upQuality","upRating","upLang"].forEach(id => document.getElementById(id).value = "");
-      syncCatalogJsonBox(); renderAll(); toast("Slot added");
+    async function checkAppUpdate() {
+      try { const r = await fetch("./version.json", { cache: "no-store" }); if (r.ok) { const d = await r.json(); if (d.version) document.getElementById("latestVerText").textContent = d.version; if (d.apk_url && isSafeUrl(d.apk_url)) document.getElementById("apkDownloadBtn").href = d.apk_url; } } catch {}
     }
-    function syncCatalogJsonBox() {
-      const payload = {
-        movies: catalog.filter(x => x.type === "Movie" && !x.releaseDate),
-        series: catalog.filter(x => x.type !== "Movie" && !x.releaseDate),
-        upcoming: catalog.filter(x => Boolean(x.releaseDate))
-      };
-      document.getElementById("catalogJsonOut").value = JSON.stringify(payload, null, 2);
-    }
-    function copyCatalogJson() { syncCatalogJsonBox(); navigator.clipboard?.writeText(document.getElementById("catalogJsonOut").value).catch(()=>{}); toast("catalog.json copied"); }
-    function clearCatalog() { catalog = []; window.catalog = catalog; localStorage.removeItem(KEYS.catalog); renderAll(); toast("Reset to empty slots"); }
-    function toggleCardTags() { showTags = !showTags; localStorage.setItem(KEYS.tags, String(showTags)); document.getElementById("tagToggleState").textContent = showTags ? "ON" : "OFF"; renderAll(); }
-    function openSettingsModal() {
-      document.getElementById("tagToggleState").textContent = showTags ? "ON" : "OFF";
-      document.getElementById("splashToggleState").textContent = splashCfg.enabled ? "ON" : "OFF";
-      document.getElementById("settingsModalBg").style.display = "flex";
-    }
-
-    function openSlotModal(id) {
-      const item = catalog.find(x => String(x.id) === String(id));
-      if (!item) return openUploadModal();
-
-      const hist = getArr(KEYS.hist).filter(x => x !== item.title);
-      hist.unshift(item.title);
-      setArr(KEYS.hist, hist.slice(0, 8));
-      renderMe();
-
-      if (item.source === "server") {
-        playServerMovie(item.id, item.title);
-        return;
-      }
-
-      if (!item.url) {
-        toast(item.title + " — Stream URL khali hai");
-        return;
-      }
-
-      let link;
-      try {
-        link = new URL(item.url);
-      } catch {
-        alert("Invalid video link");
-        return;
-      }
-
-      const isLocalHost = link.hostname === "localhost" || link.hostname === "127.0.0.1";
-      if (link.protocol !== "https:" && !(link.protocol === "http:" && isLocalHost)) {
-        alert("Only secure HTTPS links are allowed");
-        return;
-      }
-
-      const isSupportedEmbed =
-        /\.(mp4|webm|ogg)(\?.*)?$/i.test(link.href) ||
-        ["www.youtube.com", "youtube.com", "youtu.be", "vimeo.com", "player.vimeo.com"].includes(link.hostname);
-
-      if (isSupportedEmbed) {
-        playThirdParty(item.url, item.title);
-      } else {
-        window.open(item.url, "_blank", "noopener,noreferrer");
-      }
-    }
-
-    function clearHistory() { localStorage.removeItem(KEYS.hist); renderMe(); }
-    function renderMe() {
-      const h = getArr(KEYS.hist);
-      document.getElementById("historyRow").innerHTML = h.length ? h.map(t => `<div class="empty-box" style="min-width:130px;padding:12px;">${t}</div>`).join("") : `<div class="empty-box" style="width:100%;">Empty</div>`;
-      const wIds = getArr(KEYS.watch);
-      const wItems = catalog.filter(x => wIds.includes(x.id));
-      document.getElementById("watchlistGrid").innerHTML = wItems.length ? wItems.map(x => slotCard(x, true)).join("") : `<div class="empty-box" style="grid-column:1/-1;">Empty</div>`;
-    }
+    function shareAppLink() { navigator.clipboard?.writeText(location.href).catch(() => {}); toast("Link copied"); }
     function openPlanSheet() { document.getElementById("planSheetBg").style.display = "flex"; }
     function pickPlan(el) { document.querySelectorAll(".plan-card").forEach(c => c.classList.remove("active")); el.classList.add("active"); selectedPlan = { amt: Number(el.dataset.amt), label: el.dataset.label }; }
     function openDirectUpi(line) {
       window.location.href = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(UPI_NAME)}&am=${selectedPlan.amt}&cu=INR&tn=${encodeURIComponent("MoviesHub " + line)}`;
     }
-    async function checkAppUpdate() {
-      try { const r = await fetch("./version.json", { cache: "no-store" }); if (r.ok) { const d = await r.json(); if (d.version) document.getElementById("latestVerText").textContent = d.version; if (d.apk_url) document.getElementById("apkDownloadBtn").href = d.apk_url; } } catch {}
+    function openSettingsModal() {
+      document.getElementById("tagToggleState").textContent = showTags ? "ON" : "OFF";
+      document.getElementById("splashToggleState").textContent = splashCfg.enabled ? "ON" : "OFF";
+      document.getElementById("settingsModalBg").style.display = "flex";
     }
-    function shareAppLink() { navigator.clipboard?.writeText(location.href).catch(()=>{}); toast("Link copied"); }
-    function renderAll() { renderHome(); renderFind(); renderTvChannels(); renderMe(); }
+    function toggleCardTags() { showTags = !showTags; localStorage.setItem(KEYS.tags, String(showTags)); document.getElementById("tagToggleState").textContent = showTags ? "ON" : "OFF"; renderHome(); renderFind(); }
+    function clearLocalCache() { localStorage.removeItem(KEYS.cache); localStorage.removeItem(KEYS.hist); localStorage.removeItem(KEYS.watch); toast("Cache cleared"); renderMe(); }
 
-    /* Global exposure for catalog-auto.js */
-    window.catalog = catalog;
-    window.KEYS = KEYS;
-    window.renderAll = renderAll;
+    function connectFirebaseRealtime() {
+      if (firebaseBound) return;
+      const cfg = window.MOVIESHUB_FIREBASE_CONFIG;
+      if (!cfg || !cfg.apiKey || cfg.apiKey.includes("YOUR_") || !window.firebase) return;
+      firebaseBound = true;
+      if (!firebase.apps.length) firebase.initializeApp(cfg);
+      const db = firebase.database();
+
+      db.ref("movies").orderByChild("status").equalTo("published").on("value", (snap) => {
+        const raw = snap.val() || {};
+        state.movies = Object.entries(raw).map(([id, data]) => ({ id, ...data }));
+        saveCache(); populateFilters(); renderStatus(); renderHome(); renderFind(); renderMe();
+      }, () => renderStatus());
+
+      db.ref("tvChannels").on("value", (snap) => {
+        state.tvChannels = Object.entries(snap.val() || {}).map(([id, data]) => ({ id, ...data }));
+        saveCache(); renderTvChannels();
+      });
+      db.ref("banners").on("value", (snap) => { state.banners = snap.val() || {}; saveCache(); renderHero(); });
+      db.ref("announcements").on("value", (snap) => { state.announcements = snap.val() || {}; saveCache(); renderStatus(); });
+      db.ref("settings").on("value", (snap) => { state.settings = snap.val() || {}; saveCache(); applySplashUi(); });
+      db.ref("ads").on("value", (snap) => { state.ads = snap.val() || {}; saveCache(); maybeShowPromoPopup(); });
+    }
+
+    function refreshData() { populateFilters(); renderStatus(); renderHome(); renderFind(); renderTvChannels(); renderMe(); toast("Synced"); }
 
     setInterval(() => {
       const rem = Math.max(0, Math.floor((offerEnd - Date.now()) / 1000));
-      document.getElementById("offerTimer").textContent = `${String(Math.floor(rem/60)).padStart(2,"0")}:${String(rem%60).padStart(2,"0")}`;
+      document.getElementById("offerTimer").textContent = `${String(Math.floor(rem / 60)).padStart(2, "0")}:${String(rem % 60).padStart(2, "0")}`;
     }, 1000);
 
     document.getElementById("installedVerText").textContent = INSTALLED_VER;
-    renderAll(); checkAppUpdate(); startSplash();
+    loadCache();
+    renderSkeletons();
+    populateFilters();
+    renderStatus();
+    renderHome();
+    renderFind();
+    renderTvChannels();
+    renderMe();
+    checkAppUpdate();
+    connectFirebaseRealtime();
+    startSplash();
   </script>
-
-  <!-- SERVER CATALOG SYNC + PLAYER -->
-  <script>
-    async function loadServerMovies() {
-      const base = (MOVIE_SERVER || "").trim().replace(/\/$/, "");
-      if (!base || base.includes("YOUR-SERVER-DOMAIN")) return [];
-
-      const response = await fetch(base + "/api/movies", { cache: "no-store" });
-      if (!response.ok) throw new Error("Catalogue loading failed");
-
-      const raw = await response.json();
-      const list = Array.isArray(raw) ? raw : [
-        ...(Array.isArray(raw.movies) ? raw.movies : []),
-        ...(Array.isArray(raw.series) ? raw.series : []),
-        ...(Array.isArray(raw.upcoming) ? raw.upcoming : [])
-      ];
-
-      const serverItems = list.map(m => ({
-        ...m,
-        source: "server",
-        url: m.url || `${base}/api/stream/${encodeURIComponent(m.id)}`
-      }));
-
-      const nonServer = catalog.filter(item => item.source !== "server");
-      const ids = new Set(nonServer.map(item => String(item.id)));
-      catalog = [...nonServer, ...serverItems.filter(item => !ids.has(String(item.id)))];
-
-      window.catalog = catalog;
-      localStorage.setItem(KEYS.catalog, JSON.stringify(catalog));
-      renderAll();
-      return serverItems;
-    }
-
-    function playServerMovie(id, title = "Now Playing") {
-      const base = (MOVIE_SERVER || "").trim().replace(/\/$/, "");
-      if (!base || base.includes("YOUR-SERVER-DOMAIN")) {
-        alert("Server URL set nahi hai.");
-        return;
-      }
-      const player = document.getElementById("mhPlayer");
-      const video = document.getElementById("mhVideo");
-      document.getElementById("mhTitle").textContent = title;
-      video.src = `${base}/api/stream/${encodeURIComponent(id)}`;
-      player.style.display = "block";
-      video.play().catch(() => {});
-    }
-
-    function closeMHPlayer() {
-      const video = document.getElementById("mhVideo");
-      video.pause();
-      video.removeAttribute("src");
-      video.load();
-      document.getElementById("mhPlayer").style.display = "none";
-    }
-
-    loadServerMovies().catch(() => {});
-  </script>
-
-  <!-- THIRD-PARTY / EMBED PLAYER -->
-  <script>
-    function playThirdParty(url, title = "Now Playing") {
-      const player = document.getElementById("thirdPartyPlayer");
-      const screen = document.getElementById("thirdPartyScreen");
-
-      let link;
-      try {
-        link = new URL(url);
-      } catch {
-        alert("Invalid video link");
-        return;
-      }
-
-      const isLocalHost = link.hostname === "localhost" || link.hostname === "127.0.0.1";
-      if (link.protocol !== "https:" && !(link.protocol === "http:" && isLocalHost)) {
-        alert("Only secure HTTPS links are allowed");
-        return;
-      }
-
-      screen.innerHTML = "";
-      document.getElementById("thirdPartyTitle").textContent = title;
-
-      const video = document.createElement("video");
-      video.controls = true;
-      video.autoplay = true;
-      video.playsInline = true;
-      video.style.width = "100%";
-      video.style.height = "100%";
-
-      if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(link.href)) {
-        video.src = link.href;
-        screen.appendChild(video);
-      } else if (
-        link.hostname === "www.youtube.com" ||
-        link.hostname === "youtube.com" ||
-        link.hostname === "youtu.be"
-      ) {
-        let id = "";
-        if (link.hostname === "youtu.be") {
-          id = link.pathname.split("/").filter(Boolean)[0] || "";
-        } else if (link.pathname.startsWith("/shorts/") || link.pathname.startsWith("/embed/")) {
-          id = link.pathname.split("/")[2] || "";
-        } else {
-          id = link.searchParams.get("v") || link.pathname.split("/").filter(Boolean).pop() || "";
-        }
-
-        if (!id) {
-          alert("Invalid YouTube link");
-          return;
-        }
-
-        const frame = document.createElement("iframe");
-        frame.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id);
-        frame.allow = "autoplay; encrypted-media; picture-in-picture";
-        frame.allowFullscreen = true;
-        frame.style.cssText = "width:100%;height:100%;border:0;";
-        screen.appendChild(frame);
-      } else if (link.hostname === "vimeo.com" || link.hostname === "player.vimeo.com") {
-        const id = link.pathname.split("/").filter(Boolean).pop() || "";
-        if (!id) {
-          alert("Invalid Vimeo link");
-          return;
-        }
-
-        const frame = document.createElement("iframe");
-        frame.src = "https://player.vimeo.com/video/" + encodeURIComponent(id);
-        frame.allow = "autoplay; fullscreen; picture-in-picture";
-        frame.allowFullscreen = true;
-        frame.style.cssText = "width:100%;height:100%;border:0;";
-        screen.appendChild(frame);
-      } else {
-        window.open(link.href, "_blank", "noopener,noreferrer");
-        return;
-      }
-
-      player.style.display = "block";
-    }
-
-    function closeThirdPartyPlayer() {
-      const screen = document.getElementById("thirdPartyScreen");
-      screen.querySelectorAll("video, iframe").forEach(el => {
-        el.pause?.();
-        el.src = "";
-      });
-      screen.innerHTML = "";
-      document.getElementById("thirdPartyPlayer").style.display = "none";
-    }
-  </script>
-
-  <script src="./catalog-auto.js"></script>
 </body>
 </html>
