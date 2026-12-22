@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -166,7 +166,7 @@
   <div id="searchSuggestions" class="suggestions hidden"></div>
 
   <div id="statusStrip" class="status-strip">
-    <span id="statusText">Loading catalogue...</span>
+    <span id="statusText">कैटलॉग लोड हो रहा है...</span>
     <button class="pill-btn secondary" style="padding:4px 9px;font-size:11px;" onclick="refreshData()">Sync</button>
   </div>
 
@@ -182,7 +182,7 @@
     <div id="heroBanner" class="hero-banner">
       <div class="hero-meta" id="heroMeta">FEATURED</div>
       <div class="hero-title" id="heroTitle">MoviesHub Catalogue</div>
-      <div class="hero-desc" id="heroDesc">Publish titles in Admin to sync in realtime without refresh.</div>
+      <div class="hero-desc" id="heroDesc">Admin में टाइटल पब्लिश करें ताकि बिना रिफ्रेश किए लाइव सिंक हो।</div>
       <div class="hero-actions">
         <button class="pill-btn" id="heroWatchBtn">▶ Watch Now</button>
         <button class="pill-btn secondary" id="heroDetailsBtn">Details</button>
@@ -219,9 +219,9 @@
     <div class="section">
       <input id="tvSearch" class="search" style="width:100%;margin-bottom:10px;" placeholder="Search TV..." oninput="renderTvChannels()" />
       <div class="tv-player" id="tvPlayerBox">
-        <button class="pill-btn" onclick="toast('Select a channel below')">▶ Stream Slot</button>
+        <button class="pill-btn" onclick="toast('नीचे से चैनल चुनें')">▶ Stream Slot</button>
       </div>
-      <div id="tvNowPlaying" style="font-size:12px;color:#5eead4;font-weight:800;margin-bottom:8px;">Select an authorized channel below</div>
+      <div id="tvNowPlaying" style="font-size:12px;color:#5eead4;font-weight:800;margin-bottom:8px;">नीचे से चैनल चुनें</div>
       <div class="chip-row" id="tvLangChips"></div>
       <div class="tv-split">
         <div class="rail" id="tvRail"></div>
@@ -240,7 +240,7 @@
         <h3>APK Release</h3>
         <p style="font-size:12px;color:var(--muted);margin:8px 0;">
           Installed: <strong id="installedVerText">v1.1</strong> • Latest: <strong id="latestVerText">v1.1</strong><br/>
-          Android browsers cannot download external embeds/DRM streams. Direct downloads only appear when explicitly permitted by the provider.
+          Android ब्राउज़र बाहरी एम्बेड या DRM स्ट्रीम डाउनलोड नहीं कर सकते। डायरेक्ट डाउनलोड तभी दिखेगा जब प्रोवाइडर की अनुमति हो।
         </p>
         <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
           <a id="apkDownloadBtn" class="pill-btn" href="#" download>⬇ Download APK</a>
@@ -249,7 +249,7 @@
       </div>
       <div id="dlShareView" class="empty-box hidden">
         <h3>Data-Free Sharing</h3>
-        <p>Share app link locally.</p>
+        <p>ऐप लिंक लोकली शेयर करें।</p>
         <button class="pill-btn" onclick="shareAppLink()">Copy Link</button>
       </div>
     </div>
@@ -376,12 +376,23 @@
 
   <div id="toast" class="toast"></div>
 
-  <script src="./firebase-config.js"></script>
+  <script src="./firebase-config.js" onerror="void(0)"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 
   <script>
+    const FALLBACK_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCSqGJtkw1A-A5cE8HV2jxzu2A_vGoRq3E",
+      authDomain: "movieshub-e26fb.firebaseapp.com",
+      databaseURL: "https://movieshub-e26fb-default-rtdb.firebaseio.com",
+      projectId: "movieshub-e26fb",
+      storageBucket: "movieshub-e26fb.firebasestorage.app",
+      messagingSenderId: "461467699994",
+      appId: "1:461467699994:web:f32a687dc8df67872b3aa3",
+      measurementId: "G-SPJ76KQNBJ"
+    };
+
     const UPI_ID = "Q432739128@ybl";
     const UPI_NAME = "MoviesHub";
     const INSTALLED_VER = "v1.1";
@@ -398,7 +409,27 @@
       promoShown: "mh_promo_last_shown"
     };
 
-    const { escapeHtml, isSafeHttpUrl: isSafeUrl, isDirectVideoUrl: isDirectVideo, isHlsUrl: isHls, getYouTubeId, getVimeoId, isConfigured } = window.MHUtils;
+    const fallbackUtils = {
+      escapeHtml: (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])),
+      isSafeHttpUrl: (u) => { try { const p = new URL(String(u || "")); return p.protocol === "https:" || p.protocol === "http:"; } catch { return false; } },
+      isDirectVideoUrl: (u) => /\.(mp4|webm|ogg)(\?.*)?$/i.test(String(u || "")),
+      isHlsUrl: (u) => /\.m3u8(\?.*)?$/i.test(String(u || "")),
+      getYouTubeId: (u) => { const m = String(u || "").match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/); return m ? m[1] : ""; },
+      getVimeoId: (u) => { const m = String(u || "").match(/vimeo\.com\/(?:video\/)?(\d+)/); return m ? m[1] : ""; },
+      isConfigured: () => Boolean(getActiveFirebaseConfig()?.apiKey && getActiveFirebaseConfig()?.projectId)
+    };
+
+    function getActiveFirebaseConfig() {
+      const ext = window.MOVIESHUB_FIREBASE_CONFIG;
+      if (ext && ext.apiKey && !String(ext.apiKey).startsWith("YOUR_")) {
+        return Object.assign({}, FALLBACK_FIREBASE_CONFIG, ext);
+      }
+      return FALLBACK_FIREBASE_CONFIG;
+    }
+
+    const utils = Object.assign({}, fallbackUtils, window.MHUtils || {});
+    const { escapeHtml, isSafeHttpUrl: isSafeUrl, isDirectVideoUrl: isDirectVideo, isHlsUrl: isHls, getYouTubeId, getVimeoId } = utils;
+    const isConfigured = () => Boolean(getActiveFirebaseConfig()?.apiKey && getActiveFirebaseConfig()?.projectId);
 
     let state = { movies: [], tvChannels: [], banners: {}, ads: {}, announcements: {}, settings: {} };
     let splashCfg = (() => {
@@ -505,10 +536,10 @@
       const ann = state.announcements?.active ? state.announcements.message : "";
       if (!navigator.onLine) {
         strip.classList.add("warn");
-        text.textContent = "Offline — showing cached catalogue";
+        text.textContent = "ऑफ़लाइन — कैश किया हुआ कैटलॉग दिख रहा है";
       } else if (!isConfigured()) {
         strip.classList.add("warn");
-        text.textContent = "Firebase config pending in firebase-config.js";
+        text.textContent = "Firebase config बाकी है";
       } else {
         strip.classList.remove("warn");
         text.textContent = ann || `Live synced • ${state.movies.length} published titles`;
@@ -524,13 +555,13 @@
         : "linear-gradient(180deg, #132826, #070d0c)";
       document.getElementById("heroMeta").textContent = state.banners?.heroBadge || (featured ? `${featured.category || "Movie"} • ${featured.year || ""} • ★ ${featured.rating || "N/A"}` : "FEATURED");
       document.getElementById("heroTitle").textContent = state.banners?.heroTitle || featured?.title || "MoviesHub Catalogue";
-      document.getElementById("heroDesc").textContent = state.banners?.heroSubtitle || featured?.description || "Publish titles in Admin to sync in realtime without refresh.";
-      document.getElementById("heroWatchBtn").onclick = () => featured ? openPlayerForItem(featured) : toast("No featured title yet");
+      document.getElementById("heroDesc").textContent = state.banners?.heroSubtitle || featured?.description || "Admin में टाइटल पब्लिश करें ताकि बिना रिफ्रेश किए लाइव सिंक हो।";
+      document.getElementById("heroWatchBtn").onclick = () => featured ? openPlayerForItem(featured) : toast("अभी कोई फ़ीचर्ड टाइटल नहीं है");
       document.getElementById("heroDetailsBtn").onclick = () => featured ? openDetailsModal(featured.id) : null;
     }
 
     function toggleWatchlist(btn, id) {
-      if (!id) return toast("Slot empty");
+      if (!id) return toast("स्लॉट खाली है");
       const list = getArr(KEYS.watch);
       const exists = list.includes(id);
       const next = exists ? list.filter(x => x !== id) : [id, ...list];
@@ -545,7 +576,7 @@
       const style = isSafeUrl(item.poster) ? `style="background-image:url('${encodeURI(item.poster)}')"` : "";
       const saved = id && getArr(KEYS.watch).includes(id);
       return `
-        <div class="poster-card" onclick="${id ? `openDetailsModal('${escapeHtml(id)}')` : `toast('Publish titles in admin.html')`}">
+        <div class="poster-card" onclick="${id ? `openDetailsModal('${escapeHtml(id)}')` : `toast('admin.html में टाइटल पब्लिश करें')`}">
           <div class="poster-art" ${style}>
             ${hasMeta && item.language ? `<span class="badge-top">${escapeHtml(item.language)}</span>` : `<span></span>`}
             <div class="badge-row">
@@ -693,7 +724,7 @@
       const bd = document.getElementById("detBackdrop");
       const img = item.backdrop || item.poster || "";
       bd.style.backgroundImage = isSafeUrl(img) ? `url('${encodeURI(img)}')` : "none";
-      document.getElementById("detDesc").textContent = item.description || "No description available.";
+      document.getElementById("detDesc").textContent = item.description || "विवरण उपलब्ध नहीं है।";
       document.getElementById("detMeta").innerHTML = `
         <div class="meta-box"><strong>Genre:</strong> ${escapeHtml(item.genre || "—")}</div>
         <div class="meta-box"><strong>Year / Runtime:</strong> ${escapeHtml(item.year || "—")} • ${escapeHtml(item.runtime || "—")}</div>
@@ -709,12 +740,12 @@
       const saved = getArr(KEYS.watch).includes(item.id);
       wlBtn.textContent = saved ? "✓ In Watchlist" : "+ Watchlist";
       wlBtn.onclick = () => { toggleWatchlist(null, item.id); openDetailsModal(item.id); };
-      document.getElementById("detShareBtn").onclick = () => { navigator.clipboard?.writeText(location.href).catch(() => {}); toast("Link copied"); };
+      document.getElementById("detShareBtn").onclick = () => { navigator.clipboard?.writeText(location.href).catch(() => {}); toast("लिंक कॉपी हो गया"); };
       document.getElementById("detFallbackWrap").innerHTML = (item.allowDownload && isSafeUrl(item.downloadUrl))
         ? `<a class="pill-btn secondary" href="${encodeURI(item.downloadUrl)}" download>⬇ Permitted Direct Download</a>` : "";
 
       const similar = state.movies.filter(m => m.id !== item.id && (m.genre === item.genre || m.category === item.category)).slice(0, 6);
-      document.getElementById("detSimilarRow").innerHTML = similar.length ? similar.map(s => slotCard(s, false)).join("") : `<div class="empty-box" style="width:100%;">No similar titles</div>`;
+      document.getElementById("detSimilarRow").innerHTML = similar.length ? similar.map(s => slotCard(s, false)).join("") : `<div class="empty-box" style="width:100%;">कोई मिलता-जुलता टाइटल नहीं</div>`;
       document.getElementById("detailsModalBg").style.display = "flex";
     }
 
@@ -733,7 +764,7 @@
       if (hlsPlayer) { hlsPlayer.destroy(); hlsPlayer = null; }
 
       if (!isSafeUrl(url)) {
-        errEl.textContent = "No valid HTTPS stream URL configured for this title.";
+        errEl.textContent = "इस टाइटल के लिए सही HTTPS स्ट्रीम URL सेट नहीं है।";
         modal.style.display = "flex";
         return;
       }
@@ -751,11 +782,11 @@
         hlsPlayer = new window.Hls();
         hlsPlayer.loadSource(url);
         hlsPlayer.attachMedia(video);
-        hlsPlayer.on(window.Hls.Events.ERROR, (_, d) => { if (d.fatal) errEl.textContent = "HLS playback failed. Try fallback if available."; });
+        hlsPlayer.on(window.Hls.Events.ERROR, (_, d) => { if (d.fatal) errEl.textContent = "HLS प्लेबैक विफल हुआ। यदि उपलब्ध हो तो fallback आज़माएँ।"; });
       } else if (isDirectVideo(url) || isHls(url)) {
         const video = document.createElement("video");
         video.controls = true; video.autoplay = true; video.playsInline = true; video.src = url; video.style.cssText = "width:100%;height:100%;";
-        video.onerror = () => { errEl.textContent = "Direct stream failed to load."; };
+        video.onerror = () => { errEl.textContent = "डायरेक्ट स्ट्रीम लोड नहीं हो सकी।"; };
         stage.appendChild(video);
       } else {
         stage.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;"><a class="pill-btn" href="${encodeURI(url)}" target="_blank" rel="noopener noreferrer">Open External Stream ↗</a></div>`;
@@ -792,7 +823,7 @@
 
     function playTvChannel(id) {
       const ch = state.tvChannels.find(c => String(c.id) === String(id));
-      if (!ch || !isSafeUrl(ch.streamUrl)) return toast("Channel stream URL missing");
+      if (!ch || !isSafeUrl(ch.streamUrl)) return toast("चैनल स्ट्रीम URL मौजूद नहीं है");
       document.getElementById("tvNowPlaying").textContent = `Playing: ${ch.name || "Channel"}`;
       const box = document.getElementById("tvPlayerBox");
       if (tvHlsPlayer) { tvHlsPlayer.destroy(); tvHlsPlayer = null; }
@@ -817,10 +848,10 @@
       const h = getArr(KEYS.hist);
       document.getElementById("historyRow").innerHTML = h.length
         ? h.map(x => `<div class="empty-box" style="min-width:130px;padding:12px;cursor:pointer;" onclick="openDetailsModal('${escapeHtml(x.id)}')">${escapeHtml(x.title)}</div>`).join("")
-        : `<div class="empty-box" style="width:100%;">Empty</div>`;
+        : `<div class="empty-box" style="width:100%;">खाली</div>`;
       const wIds = getArr(KEYS.watch);
       const wItems = state.movies.filter(m => wIds.includes(m.id));
-      document.getElementById("watchlistGrid").innerHTML = wItems.length ? wItems.map(m => slotCard(m, true)).join("") : `<div class="empty-box" style="grid-column:1/-1;">Empty</div>`;
+      document.getElementById("watchlistGrid").innerHTML = wItems.length ? wItems.map(m => slotCard(m, true)).join("") : `<div class="empty-box" style="grid-column:1/-1;">खाली</div>`;
     }
 
     function maybeShowPromoPopup() {
@@ -857,7 +888,7 @@
     async function checkAppUpdate() {
       try { const r = await fetch("./version.json", { cache: "no-store" }); if (r.ok) { const d = await r.json(); if (d.version) document.getElementById("latestVerText").textContent = d.version; if (d.apk_url && isSafeUrl(d.apk_url)) document.getElementById("apkDownloadBtn").href = d.apk_url; } } catch {}
     }
-    function shareAppLink() { navigator.clipboard?.writeText(location.href).catch(() => {}); toast("Link copied"); }
+    function shareAppLink() { navigator.clipboard?.writeText(location.href).catch(() => {}); toast("लिंक कॉपी हो गया"); }
     function openPlanSheet() { document.getElementById("planSheetBg").style.display = "flex"; }
     function pickPlan(el) { document.querySelectorAll(".plan-card").forEach(c => c.classList.remove("active")); el.classList.add("active"); selectedPlan = { amt: Number(el.dataset.amt), label: el.dataset.label }; }
     function openDirectUpi(line) {
@@ -869,12 +900,12 @@
       document.getElementById("settingsModalBg").style.display = "flex";
     }
     function toggleCardTags() { showTags = !showTags; localStorage.setItem(KEYS.tags, String(showTags)); document.getElementById("tagToggleState").textContent = showTags ? "ON" : "OFF"; renderHome(); renderFind(); }
-    function clearLocalCache() { localStorage.removeItem(KEYS.cache); localStorage.removeItem(KEYS.hist); localStorage.removeItem(KEYS.watch); toast("Cache cleared"); renderMe(); }
+    function clearLocalCache() { localStorage.removeItem(KEYS.cache); localStorage.removeItem(KEYS.hist); localStorage.removeItem(KEYS.watch); toast("कैश साफ़ हो गया"); renderMe(); }
 
     function connectFirebaseRealtime() {
       if (firebaseBound || !isConfigured() || !window.firebase) return;
       firebaseBound = true;
-      if (!firebase.apps.length) firebase.initializeApp(window.MOVIESHUB_FIREBASE_CONFIG);
+      if (!firebase.apps.length) firebase.initializeApp(getActiveFirebaseConfig());
       const db = firebase.database();
 
       db.ref("movies").orderByChild("status").equalTo("published").on("value", (snap) => {
@@ -893,17 +924,13 @@
       db.ref("ads").on("value", (snap) => { state.ads = snap.val() || {}; saveCache(); maybeShowPromoPopup(); });
     }
 
-    function refreshData() { populateFilters(); renderStatus(); renderHome(); renderFind(); renderTvChannels(); renderMe(); toast("Synced"); }
+    function renderAll() { populateFilters(); renderStatus(); renderHome(); renderFind(); renderTvChannels(); renderMe(); }
+    function refreshData() { renderAll(); toast("सिंक हो गया"); }
 
     document.getElementById("installedVerText").textContent = INSTALLED_VER;
     loadCache();
     renderSkeletons();
-    populateFilters();
-    renderStatus();
-    renderHome();
-    renderFind();
-    renderTvChannels();
-    renderMe();
+    renderAll();
     checkAppUpdate();
     connectFirebaseRealtime();
     startSplash();
