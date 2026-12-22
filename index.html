@@ -6,50 +6,110 @@
   <title>MoviesHub</title>
   <style>
     :root {
-      --bg: #0b1514;
-      --surface: #122120;
-      --surface-2: #192d2c;
-      --text: #eef7f6;
-      --muted: #8fa9a6;
-      --accent: #14b8a6;
-      --accent-ink: #04201d;
-      --border: #243e3c;
+      --bg: #0c0d10;
+      --surface: #15171c;
+      --surface-2: #1f232b;
+      --text: #f3f5f8;
+      --muted: #9aa2b1;
+      --accent: #f59e0b;
+      --accent-ink: #141007;
+      --border: #2a2f3a;
+      --teal: #14b8a6;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 1040px; margin: 0 auto; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
-    .btn { background: var(--accent); color: var(--accent-ink); border: none; border-radius: 999px; padding: 8px 14px; font-weight: 800; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; }
+    body { background: var(--bg); color: var(--text); padding: 12px 12px 84px; max-width: 1140px; margin: 0 auto; }
+
+    /* Top bar & tabs */
+    .search-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .search { flex: 1; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 10px 14px; font-size: 14px; outline: none; }
+    .pill-btn { background: var(--accent); color: var(--accent-ink); border: none; border-radius: 999px; padding: 9px 12px; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .top-tabs { display: flex; gap: 18px; overflow-x: auto; padding: 4px 2px 10px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+    .top-tab { background: none; border: none; color: var(--muted); font-size: 15px; font-weight: 700; cursor: pointer; position: relative; padding-bottom: 6px; white-space: nowrap; }
+    .top-tab.active { color: var(--text); }
+    .top-tab.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 999px; background: var(--accent); }
+
+    /* Notice & Hero */
+    .notice { background: #172726; border: 1px solid #244744; color: #99f6e4; padding: 10px 14px; border-radius: 12px; margin-bottom: 12px; font-size: 13px; display: none; }
+    .hero { position: relative; border-radius: 18px; overflow: hidden; border: 1px solid var(--border); background: linear-gradient(180deg, rgba(12,13,16,0.15), rgba(12,13,16,0.92)), var(--surface); min-height: 260px; display: flex; flex-direction: column; justify-content: flex-end; padding: 18px; background-size: cover; background-position: center; margin-bottom: 12px; }
+    .badge { display: inline-block; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(12,13,16,0.85); color: var(--accent); border: 1px solid var(--border); margin-bottom: 8px; width: fit-content; }
+    .promo-strip { background: linear-gradient(90deg, #0f5132, #146c43); border: 1px solid #258f5b; border-radius: 12px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; font-size: 13px; font-weight: 700; }
+
+    /* Sections & Rows */
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin: 16px 0 9px; }
+    .section-title { font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .section-title::before { content: ""; width: 4px; height: 16px; border-radius: 4px; background: var(--accent); }
+    .row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x proximity; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+
+    /* Language cards */
+    .lang-card { min-width: 135px; height: 74px; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; justify-content: center; border: 1px solid var(--border); background: linear-gradient(135deg, #272214, var(--surface-2)); cursor: pointer; flex-shrink: 0; }
+    .lang-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+
+    /* Movie Card */
+    .card { min-width: 140px; max-width: 170px; flex-shrink: 0; cursor: pointer; scroll-snap-align: start; }
+    .grid-3 .card { min-width: 0; max-width: none; }
+    .poster-wrap { position: relative; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--surface); aspect-ratio: 2 / 3; }
+    .poster { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .tag-tl { position: absolute; top: 6px; right: 6px; background: rgba(12,13,16,0.85); color: #fff; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 6px; }
+    .tag-lock { position: absolute; top: 6px; left: 6px; background: var(--accent); color: var(--accent-ink); font-size: 9px; font-weight: 900; padding: 2px 6px; border-radius: 6px; }
+    .tag-bl { position: absolute; left: 6px; bottom: 6px; background: rgba(12,13,16,0.85); color: #fde68a; font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 5px; }
+    .tag-br { position: absolute; right: 6px; bottom: 6px; background: rgba(12,13,16,0.88); color: #fff; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 5px; }
+    .rank-num { font-size: 46px; font-weight: 900; line-height: 1; color: transparent; -webkit-text-stroke: 2px #9aa2b1; align-self: flex-end; margin-right: -4px; user-select: none; }
+    .rank-item { display: flex; align-items: flex-end; flex-shrink: 0; }
+    .card-title { font-size: 12px; font-weight: 700; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-sub { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Filters (Find tab) */
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; }
+    .chip { background: var(--surface); color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .chip.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+    /* Panels (TV, Download, Me) */
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+    .list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .list-item:last-child { border-bottom: none; }
+
+    /* Modal */
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 60; }
+    .modal-bg.open { display: flex; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; max-width: 520px; width: 100%; max-height: 88vh; overflow: auto; padding: 16px; }
+    .btn { background: var(--accent); color: var(--accent-ink); border: none; border-radius: 10px; padding: 10px 14px; font-weight: 800; font-size: 13px; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     .btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-    .notice { background: var(--surface-2); border: 1px solid var(--border); color: #99f6e4; padding: 10px 14px; border-radius: 12px; margin-bottom: 14px; font-size: 13px; display: none; }
-    .hero { background: linear-gradient(135deg, var(--surface), var(--surface-2)); border: 1px solid var(--border); border-radius: 18px; padding: 20px; margin-bottom: 16px; background-size: cover; background-position: center; }
-    .badge { display: inline-block; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: var(--bg); color: #5eead4; border: 1px solid var(--border); margin-bottom: 8px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
-    .poster { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; background: var(--surface-2); display: block; }
-    .card-body { padding: 10px; }
-    .title { font-size: 14px; font-weight: 800; margin-bottom: 4px; }
-    .meta { font-size: 12px; color: var(--muted); }
-    .empty { color: var(--muted); font-size: 13px; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+
+    /* Bottom Nav */
+    .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(12,13,16,0.97); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 4px; z-index: 50; }
+    .nav-btn { background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .nav-btn.active { color: var(--accent); }
+    .empty { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; color: var(--muted); font-size: 13px; }
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <h1 style="font-size:20px;">MoviesHub</h1>
-    <a class="btn secondary" href="./admin.html">Admin Panel</a>
+  <div class="search-row">
+    <input id="searchInput" class="search" type="search" placeholder="Search movie, show, anime..." oninput="renderView()" />
+    <button class="pill-btn" onclick="openPlansModal()">Plans</button>
+  </div>
+
+  <div id="homeSubTabs" class="top-tabs">
+    <button class="top-tab active" data-sub="Home" onclick="setSubTab('Home')">Home</button>
+    <button class="top-tab" data-sub="Shows" onclick="setSubTab('Shows')">Shows</button>
+    <button class="top-tab" data-sub="Movie" onclick="setSubTab('Movie')">Movie</button>
+    <button class="top-tab" data-sub="Anime" onclick="setSubTab('Anime')">Anime</button>
   </div>
 
   <div id="noticeBox" class="notice"></div>
+  <div id="mainContent"><div class="empty">Loading...</div></div>
 
-  <section id="heroBox" class="hero">
-    <span id="heroBadge" class="badge">FEATURED</span>
-    <h2 id="heroTitle" style="font-size:24px;margin-bottom:6px;">MoviesHub Catalogue</h2>
-    <p id="heroSub" style="color:var(--muted);font-size:14px;">Published movies & series</p>
-  </section>
-
-  <h3 style="margin-bottom:10px;">Published Titles (<span id="count">0</span>)</h3>
-  <div id="moviesGrid" class="grid">
-    <div class="empty">Loading...</div>
+  <div id="modalBg" class="modal-bg" onclick="if(event.target===this)closeModal()">
+    <div id="modalBox" class="modal"></div>
   </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-nav="home" onclick="setNav('home')">🏠<span>Home</span></button>
+    <button class="nav-btn" data-nav="find" onclick="setNav('find')">🔎<span>Find</span></button>
+    <button class="nav-btn" data-nav="tv" onclick="setNav('tv')">📺<span>TV</span></button>
+    <button class="nav-btn" data-nav="download" onclick="setNav('download')">⬇️<span>Download</span></button>
+    <button class="nav-btn" data-nav="me" onclick="setNav('me')">😎<span>Me</span></button>
+  </nav>
 
   <script src="./firebase-config.js" onerror="void(0)"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -70,11 +130,265 @@
     if (!firebase.apps.length) firebase.initializeApp(cfg);
     const db = firebase.database();
 
+    const WINDOW_72H_MS = 72 * 60 * 60 * 1000;
+    const GENRES = ["All", "Comedy Movie", "Romantic Movie", "Action Movies", "Marvel Movie", "War Movies", "Reality Shows", "Crime", "Mystery", "Gujarati Movies", "Tamil Movies"];
+    const PLATFORMS = ["All", "Netflix", "JioHotstar", "Z5", "Prime"];
+
+    let movies = [];
+    let heroData = {};
+    let navTab = "home";
+    let subTab = "Home";
+    let selectedLang = "";
+    let findType = "All";
+    let findGenre = "All";
+    let findPlatform = "All";
+
     function esc(s) {
       return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     }
 
-    db.ref("notice").on("value", (snap) => {
+    function isSubscribed() {
+      const exp = Number(localStorage.getItem("mh_sub_until") || 0);
+      return exp > Date.now();
+    }
+
+    // Sirf wahi movie 72h lock mein aayegi jisme releaseDate / createdAt set ho aur 72h baaki hon
+    function get72hStatus(m) {
+      const raw = m.releaseDate || m.releaseTimestamp || (m.isLatest72h ? m.createdAt : 0);
+      const ts = typeof raw === "number" ? raw : Date.parse(raw || "");
+      if (!ts || Number.isNaN(ts)) return { locked: false, remainingText: "" };
+      const diff = (ts + WINDOW_72H_MS) - Date.now();
+      if (diff > 0) {
+        const hrs = Math.ceil(diff / (60 * 60 * 1000));
+        return { locked: !isSubscribed(), remainingText: `${hrs}h left` };
+      }
+      return { locked: false, remainingText: "" };
+    }
+
+    function setNav(n) {
+      navTab = n;
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.nav === n));
+      document.getElementById("homeSubTabs").style.display = n === "home" ? "flex" : "none";
+      renderView();
+    }
+
+    function setSubTab(s) {
+      subTab = s;
+      document.querySelectorAll(".top-tab").forEach(b => b.classList.toggle("active", b.dataset.sub === s));
+      renderView();
+    }
+
+    function cardHtml(m, rank = null) {
+      const lock = get72hStatus(m);
+      const card = `
+        <article class="card" onclick='openMovie(${JSON.stringify(m).replace(/'/g, "&#39;")})'>
+          <div class="poster-wrap">
+            ${m.poster ? `<img class="poster" src="${esc(m.poster)}" alt="${esc(m.title || "")}" loading="lazy" onerror="this.style.display='none'" />` : ""}
+            ${lock.remainingText ? `<span class="tag-lock">72h • ${esc(lock.remainingText)}</span>` : ""}
+            ${m.language ? `<span class="tag-tl">${esc(m.language)}</span>` : ""}
+            ${m.quality ? `<span class="tag-bl">${esc(m.quality)}</span>` : ""}
+            ${m.rating ? `<span class="tag-br">${esc(m.rating)}</span>` : ""}
+          </div>
+          <div class="card-title">${esc(m.title || "Untitled")}</div>
+          <div class="card-sub">${esc([m.category, m.genre].filter(Boolean).join(" • "))}</div>
+        </article>
+      `;
+      if (rank !== null) {
+        return `<div class="rank-item"><span class="rank-num">${rank}</span>${card}</div>`;
+      }
+      return card;
+    }
+
+    function getFilteredMovies() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      return movies.filter(m => {
+        if (selectedLang && !(m.language || "").toLowerCase().includes(selectedLang.toLowerCase())) return false;
+        if (q) {
+          const hay = `${m.title || ""} ${m.genre || ""} ${m.category || ""} ${m.language || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderHome() {
+      let list = getFilteredMovies();
+      if (subTab === "Shows") list = list.filter(m => (m.category || "").toLowerCase().includes("series") || (m.category || "").toLowerCase().includes("show"));
+      if (subTab === "Movie") list = list.filter(m => (m.category || "").toLowerCase().includes("movie"));
+      if (subTab === "Anime") list = list.filter(m => (m.category || "").toLowerCase().includes("anime"));
+
+      const heroBg = heroData.heroBackdrop
+        ? `style="background-image:linear-gradient(180deg,rgba(12,13,16,0.2),rgba(12,13,16,0.94)),url('${esc(heroData.heroBackdrop)}')"`
+        : "";
+
+      const featured = list[0];
+      const langs = ["Hindi", "Tamil", "Telugu", "English", "Gujarati"];
+      const trending = list.filter(m => m.section === "trending");
+      const newRel = list.filter(m => m.section === "new_releases");
+      const upcoming = list.filter(m => m.section === "upcoming");
+      const rest = list.filter(m => !["trending", "new_releases", "upcoming"].includes(m.section || ""));
+
+      let html = `
+        <section class="hero" ${heroBg}>
+          <span class="badge">${esc(heroData.heroBadge || "FEATURED")}</span>
+          <h2 style="font-size:24px;margin-bottom:6px;">${esc(heroData.heroTitle || "MoviesHub Catalogue")}</h2>
+          <p style="color:var(--muted);font-size:13px;margin-bottom:12px;">${esc(heroData.heroSubtitle || "Latest releases • 72h Premium First")}</p>
+          ${featured ? `<div style="display:flex;gap:8px;"><button class="btn" onclick='openMovie(${JSON.stringify(featured).replace(/'/g, "&#39;")})'>▶ PLAY</button></div>` : ""}
+        </section>
+        <div class="promo-strip">
+          <span>🔥 Latest Release: 72h Premium First • After 72h Free with Ads</span>
+          <button class="pill-btn" onclick="openPlansModal()">Subscribe</button>
+        </div>
+        <div class="section-head"><div class="section-title">Explore In Your Language</div>${selectedLang ? `<button class="chip active" onclick="selectedLang='';renderView()">Clear: ${esc(selectedLang)}</button>` : ""}</div>
+        <div class="row">
+          ${langs.map(l => `<div class="lang-card ${selectedLang === l ? "active" : ""}" onclick="selectedLang = selectedLang==='${l}'?'':'${l}';renderView()"><strong>${l}</strong><span style="font-size:11px;color:var(--muted);">Tap to filter</span></div>`).join("")}
+        </div>
+      `;
+
+      if (trending.length) {
+        html += `<div class="section-head"><div class="section-title">Most Watching Trending Now</div></div><div class="row">${trending.slice(0, 10).map((m, i) => cardHtml(m, i + 1)).join("")}</div>`;
+      }
+      if (newRel.length) {
+        html += `<div class="section-head"><div class="section-title">New Releases</div></div><div class="row">${newRel.map(m => cardHtml(m)).join("")}</div>`;
+      }
+      if (upcoming.length) {
+        html += `<div class="section-head"><div class="section-title">Upcoming</div></div><div class="row">${upcoming.map(m => cardHtml(m)).join("")}</div>`;
+      }
+      if (rest.length || !list.length) {
+        html += `<div class="section-head"><div class="section-title">Catalogue (${rest.length})</div></div>`;
+        html += rest.length
+          ? `<div class="grid-3">${rest.map(m => cardHtml(m)).join("")}</div>`
+          : `<div class="empty">Is filter mein koi published title nahi mila.</div>`;
+      }
+      return html;
+    }
+
+    function renderFind() {
+      const types = ["All", "Movie", "Web Series", "Shows", "Anime"];
+      const filtered = getFilteredMovies().filter(m => {
+        if (findType !== "All" && (m.category || "") !== findType) return false;
+        if (findGenre !== "All" && (m.genre || "") !== findGenre) return false;
+        if (findPlatform !== "All" && (m.platform || "").toLowerCase() !== findPlatform.toLowerCase()) return false;
+        return true;
+      });
+
+      return `
+        <div class="chips">${types.map(t => `<button class="chip ${findType===t?"active":""}" onclick="findType='${t}';renderView()">${t}</button>`).join("")}</div>
+        <div class="chips">${GENRES.map(g => `<button class="chip ${findGenre===g?"active":""}" onclick="findGenre='${g}';renderView()">${g}</button>`).join("")}</div>
+        <div class="chips">${PLATFORMS.map(p => `<button class="chip ${findPlatform===p?"active":""}" onclick="findPlatform='${p}';renderView()">${p}</button>`).join("")}</div>
+        <div class="section-head"><div class="section-title">Results (${filtered.length})</div></div>
+        ${filtered.length ? `<div class="grid-3">${filtered.map(m => cardHtml(m)).join("")}</div>` : `<div class="empty">Koi match nahi mila.</div>`}
+      `;
+    }
+
+    function renderTV() {
+      return `
+        <div class="panel">
+          <h3 style="margin-bottom:10px;">Live TV & Channels</h3>
+          <div style="background:#000;border-radius:12px;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:var(--muted);margin-bottom:12px;">Select a channel to start stream</div>
+          <div class="list-item"><span>Sports / Cricket Feed</span><span class="badge">LIVE</span></div>
+          <div class="list-item"><span>News & Entertainment</span><span class="badge">FREE</span></div>
+        </div>
+      `;
+    }
+
+    function renderDownload() {
+      const favs = JSON.parse(localStorage.getItem("mh_favs") || "[]");
+      return `
+        <div class="panel">
+          <h3 style="margin-bottom:8px;">My List / Saved (${favs.length})</h3>
+          <p style="color:var(--muted);font-size:13px;margin-bottom:12px;">Offline downloads & Premium First ke liye plan activate karein.</p>
+          <button class="btn" onclick="openPlansModal()">👑 Subscribe Now</button>
+        </div>
+      `;
+    }
+
+    function renderMe() {
+      const active = isSubscribed();
+      return `
+        <div class="panel">
+          <h3 style="margin-bottom:6px;">Account & Membership</h3>
+          <p style="color:var(--muted);font-size:13px;margin-bottom:12px;">Status: <strong style="color:${active ? "#34d399" : "var(--accent)"}">${active ? "Premium Active (Demo)" : "Free User (Ads)"}</strong></p>
+          <button class="btn" onclick="openPlansModal()">Manage Plan</button>
+        </div>
+        <div class="panel">
+          <div class="list-item"><span>72h Rule</span><span style="color:var(--muted);">Latest only</span></div>
+          <div class="list-item"><span>Playback Mode</span><span style="color:var(--muted);">With Ads</span></div>
+          <div class="list-item"><span>Version</span><span style="color:var(--muted);">MoviesHub Web</span></div>
+        </div>
+      `;
+    }
+
+    function renderView() {
+      const box = document.getElementById("mainContent");
+      if (navTab === "home") box.innerHTML = renderHome();
+      else if (navTab === "find") box.innerHTML = renderFind();
+      else if (navTab === "tv") box.innerHTML = renderTV();
+      else if (navTab === "download") box.innerHTML = renderDownload();
+      else box.innerHTML = renderMe();
+    }
+
+    function openMovie(m) {
+      const lock = get72hStatus(m);
+      const favs = JSON.parse(localStorage.getItem("mh_favs") || "[]");
+      const saved = favs.includes(m.title);
+      const box = document.getElementById("modalBox");
+
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+          <h3>${esc(m.title || "Untitled")}</h3>
+          <button class="btn secondary" onclick="closeModal()">Close</button>
+        </div>
+        <p style="color:var(--muted);font-size:12px;margin-bottom:10px;">${esc([m.category, m.genre, m.year, m.language, m.quality].filter(Boolean).join(" • "))}</p>
+        <p style="font-size:14px;line-height:1.5;margin-bottom:14px;">${esc(m.description || "No description.")}</p>
+        ${lock.locked ? `
+          <div class="panel" style="border-color:var(--accent);margin-bottom:12px;">
+            <strong style="color:var(--accent);">🔒 72h Premium First Window (${esc(lock.remainingText)})</strong>
+            <p style="font-size:12px;color:var(--muted);margin:6px 0 10px;">Yeh latest release abhi 72 hours ke andar hai. Subscription ke baad (with ads) watch karein, ya 72h ke baad free with ads.</p>
+            <button class="btn" onclick="openPlansModal()">Unlock with Subscription</button>
+          </div>
+        ` : `
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${m.videoUrl ? `<a class="btn" href="${esc(m.videoUrl)}" target="_blank" rel="noopener">▶ Watch Now (Ads)</a>` : `<button class="btn secondary" disabled>Link Pending</button>`}
+            <button class="btn secondary" onclick="toggleFav('${esc(m.title || "")}')">${saved ? "✓ Saved" : "+ My List"}</button>
+          </div>
+        `}
+      `;
+      document.getElementById("modalBg").classList.add("open");
+    }
+
+    function openPlansModal() {
+      const box = document.getElementById("modalBox");
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h3>Premium Plans</h3>
+          <button class="btn secondary" onclick="closeModal()">Close</button>
+        </div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">72h Premium First access (with ads). Real UPI/payment gateway ke liye backend verify zaroori hota hai.</p>
+        <div class="panel"><div class="list-item"><div><strong>1 Month</strong><div style="font-size:12px;color:var(--muted);">72h early access</div></div><button class="btn" onclick="activateDemoPlan(30)">₹100</button></div></div>
+        <div class="panel"><div class="list-item"><div><strong>3 Months</strong><div style="font-size:12px;color:var(--muted);">Popular</div></div><button class="btn" onclick="activateDemoPlan(90)">₹259</button></div></div>
+      `;
+      document.getElementById("modalBg").classList.add("open");
+    }
+
+    function activateDemoPlan(days) {
+      localStorage.setItem("mh_sub_until", String(Date.now() + days * 86400000));
+      closeModal();
+      renderView();
+    }
+
+    function toggleFav(title) {
+      const favs = JSON.parse(localStorage.getItem("mh_favs") || "[]");
+      const next = favs.includes(title) ? favs.filter(x => x !== title) : [...favs, title];
+      localStorage.setItem("mh_favs", JSON.stringify(next));
+      closeModal();
+    }
+
+    function closeModal() {
+      document.getElementById("modalBg").classList.remove("open");
+    }
+
+    db.ref("notice").on("value", snap => {
       const n = snap.val() || {};
       const box = document.getElementById("noticeBox");
       if (n.active && n.message) {
@@ -85,37 +399,17 @@
       }
     });
 
-    db.ref("hero").on("value", (snap) => {
-      const h = snap.val() || {};
-      if (h.heroBadge) document.getElementById("heroBadge").textContent = h.heroBadge;
-      if (h.heroTitle) document.getElementById("heroTitle").textContent = h.heroTitle;
-      if (h.heroSubtitle) document.getElementById("heroSub").textContent = h.heroSubtitle;
-      if (h.heroBackdrop) {
-        document.getElementById("heroBox").style.backgroundImage =
-          `linear-gradient(rgba(11,21,20,0.72), rgba(11,21,20,0.88)), url("${esc(h.heroBackdrop)}")`;
-      }
+    db.ref("hero").on("value", snap => {
+      heroData = snap.val() || {};
+      renderView();
     });
 
-    db.ref("movies").orderByChild("status").equalTo("published").on("value", (snap) => {
+    db.ref("movies").orderByChild("status").equalTo("published").on("value", snap => {
       const data = snap.val() || {};
-      const list = Object.values(data).sort((a, b) => (b?.updatedAt || 0) - (a?.updatedAt || 0));
-      document.getElementById("count").textContent = list.length;
-      const grid = document.getElementById("moviesGrid");
-      if (!list.length) {
-        grid.innerHTML = `<div class="empty">Abhi koi published movie nahi hai.</div>`;
-        return;
-      }
-      grid.innerHTML = list.map(m => `
-        <article class="card">
-          ${m.poster ? `<img class="poster" src="${esc(m.poster)}" alt="${esc(m.title || "")}" loading="lazy" />` : `<div class="poster"></div>`}
-          <div class="card-body">
-            <div class="title">${esc(m.title || "Untitled")}</div>
-            <div class="meta">${esc([m.year, m.language, m.quality].filter(Boolean).join(" • "))}</div>
-          </div>
-        </article>
-      `).join("");
-    }, (err) => {
-      document.getElementById("moviesGrid").innerHTML = `<div class="empty">Load error: ${esc(err.code || err.message)}</div>`;
+      movies = Object.values(data).sort((a, b) => (b?.updatedAt || 0) - (a?.updatedAt || 0));
+      renderView();
+    }, err => {
+      document.getElementById("mainContent").innerHTML = `<div class="empty">Load error: ${esc(err.code || err.message)}</div>`;
     });
   </script>
 </body>
