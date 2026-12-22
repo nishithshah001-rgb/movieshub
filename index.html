@@ -69,10 +69,10 @@
     .h-row::-webkit-scrollbar { display: none; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 
-    .poster-card { flex: 0 0 114px; width: 114px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; scroll-snap-align: start; transition: transform 0.15s ease; }
+    .poster-card { flex: 0 0 114px; width: 114px; min-height: 215px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; scroll-snap-align: start; transition: transform 0.15s ease; }
     .poster-card:active { transform: scale(0.98); }
     .grid-3 .poster-card { flex: none; width: auto; }
-    .poster-art { height: 158px; background: linear-gradient(160deg, var(--surface-2), #0e1918); background-size: cover; background-position: center; position: relative; padding: 6px; display: flex; flex-direction: column; justify-content: space-between; }
+    .poster-art { flex: 1; min-height: 158px; background: linear-gradient(160deg, var(--surface-2), #0e1918); background-size: cover; background-position: center; position: relative; padding: 6px; display: flex; flex-direction: column; justify-content: space-between; }
     .badge-top { align-self: flex-end; background: rgba(11,21,20,0.85); color: #5eead4; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(94,234,212,0.25); }
     .badge-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 4px; }
     .badge-q { background: rgba(0,0,0,0.78); color: #fff; font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 4px; }
@@ -92,9 +92,6 @@
     .star-card { flex: 0 0 76px; text-align: center; }
     .star-avatar { width: 72px; height: 72px; margin: 0 auto 4px; border-radius: 999px; background: var(--surface-2); border: 2px solid var(--border); }
 
-    .offer-card { background: linear-gradient(125deg, #114e4a, #0f292e 55%, #3b2608); border: 1px solid rgba(245,158,11,0.45); border-radius: 16px; padding: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    .countdown-pill { background: rgba(0,0,0,0.45); border: 1px solid rgba(245,158,11,0.5); color: #fde68a; font-size: 11px; font-weight: 800; padding: 5px 9px; border-radius: 8px; text-align: center; margin-bottom: 6px; }
-
     .chip-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
     .chip-row::-webkit-scrollbar { display: none; }
     .chip { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
@@ -111,6 +108,7 @@
     .empty-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px 14px; text-align: center; }
     .me-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
     .avatar { width: 44px; height: 44px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 900; display: flex; align-items: center; justify-content: center; }
+    .sub-card { background: linear-gradient(135deg, #102a29, #182726); border: 1px solid rgba(20,184,166,0.45); border-radius: 16px; padding: 14px; }
     .settings-group { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
     .setting-row { padding: 13px 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 13px; font-weight: 700; }
     .setting-row:last-child { border-bottom: none; }
@@ -162,7 +160,7 @@
   <div class="topbar">
     <input id="searchInput" class="search" placeholder="Search movies, cast, tags..." oninput="onSearchInput()" autocomplete="off" />
     <a class="pill-btn secondary" href="./admin.html">Admin</a>
-    <button class="pill-btn offer" onclick="openPlanSheet()">Offers</button>
+    <button class="pill-btn offer" onclick="openPlanSheet()">Plans</button>
     <button id="apkTopBtn" class="pill-btn" onclick="switchTab('download', 3)">APK v1.1</button>
   </div>
   <div id="searchSuggestions" class="suggestions hidden"></div>
@@ -188,20 +186,6 @@
       <div class="hero-actions">
         <button class="pill-btn" id="heroWatchBtn">▶ Watch Now</button>
         <button class="pill-btn secondary" id="heroDetailsBtn">Details</button>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="offer-card">
-        <div>
-          <span class="badge-q" style="background:var(--offer);color:#1b1202;">OFFER</span>
-          <h3 style="margin-top:4px;">VIP Pass — ₹100 / ₹259 / ₹499</h3>
-          <p id="vipHomeSub" style="font-size:12px;color:#cbd5e1;">Direct UPI • No UTR required</p>
-        </div>
-        <div>
-          <div class="countdown-pill" id="offerTimer">59:30</div>
-          <button class="pill-btn offer" onclick="openPlanSheet()">Claim</button>
-        </div>
       </div>
     </div>
 
@@ -285,6 +269,17 @@
       </div>
     </div>
     <div class="section">
+      <div class="sub-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div>
+            <div style="font-size:14px;font-weight:900;color:#5eead4;">Premium Subscription</div>
+            <div style="font-size:12px;color:#cbd5e1;margin-top:2px;">Plans: ₹100 (1M) • ₹259 (3M) • ₹499 (6M)</div>
+          </div>
+          <button class="pill-btn offer" onclick="openPlanSheet()">Subscribe</button>
+        </div>
+      </div>
+    </div>
+    <div class="section">
       <div class="section-title"><span>Continue Watching</span><span class="more" onclick="clearHistory()">Clear</span></div>
       <div class="h-row" id="historyRow"></div>
     </div>
@@ -331,11 +326,11 @@
 
   <div id="promoModalBg" class="modal-bg center" onclick="closeBg(event, 'promoModalBg')">
     <div class="modal" onclick="event.stopPropagation()">
-      <div class="modal-head"><strong id="promoTitle">Special Offer</strong><button class="close-btn" onclick="closePromoModal()">✕</button></div>
+      <div class="modal-head"><strong id="promoTitle">Premium Subscription</strong><button class="close-btn" onclick="closePromoModal()">✕</button></div>
       <img id="promoImg" alt="Promo" loading="lazy" style="width:100%;border-radius:12px;max-height:240px;object-fit:cover;margin-bottom:10px;" />
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <span id="promoCountdown" style="font-size:12px;color:var(--muted);">Closing in 5s</span>
-        <a id="promoLinkBtn" class="pill-btn offer" target="_blank" rel="noopener noreferrer">Open Offer</a>
+        <a id="promoLinkBtn" class="pill-btn offer" target="_blank" rel="noopener noreferrer">Open Link</a>
       </div>
     </div>
   </div>
@@ -356,7 +351,7 @@
 
   <div id="planSheetBg" class="modal-bg" onclick="closeBg(event,'planSheetBg')">
     <div class="sheet" onclick="event.stopPropagation()">
-      <div class="modal-head"><strong>Premium Plan</strong><button class="close-btn" onclick="closeModal('planSheetBg')">✕</button></div>
+      <div class="modal-head"><strong>Premium Subscription</strong><button class="close-btn" onclick="closeModal('planSheetBg')">✕</button></div>
       <div class="plan-grid">
         <div class="plan-card active" data-amt="100" data-label="1 Month" onclick="pickPlan(this)"><strong>₹100</strong><div style="font-size:11px;">1 Month</div></div>
         <div class="plan-card" data-amt="259" data-label="3 Months" onclick="pickPlan(this)"><strong>₹259</strong><div style="font-size:11px;">3 Months</div></div>
@@ -419,7 +414,6 @@
     let activeTvLang = "All";
     let activeTvCat = "All";
     let selectedPlan = { amt: 100, label: "1 Month" };
-    let offerEnd = Date.now() + (59 * 60 + 30) * 1000;
     let splashTimer = null;
     let promoTimer = null;
     let searchTimer = null;
@@ -591,11 +585,11 @@
 
       const baseShelves = [
         { title: "Trending", items: (filtered.filter(m => m.section === "trending").length ? filtered.filter(m => m.section === "trending") : filtered).slice(0, 12), ranked: true },
-        { title: "New Releases", items: (filtered.filter(m => m.section === "new_releases").length ? filtered.filter(m => m.section === "new_releases") : filtered).slice(0, 12) },
-        { title: "Top Rated", items: [...filtered].sort((a,b) => (Number(b.rating)||0) - (Number(a.rating)||0)).slice(0, 12) },
+        { title: "New Releases", items: (filtered.filter(m => m.section === "new_releases").length ? filtered.filter(m => m.section === "new_releases") : emptySlots).slice(0, 12) },
+        { title: "Top Rated", items: (filtered.length ? [...filtered].sort((a,b) => (Number(b.rating)||0) - (Number(a.rating)||0)) : emptySlots).slice(0, 12) },
         { title: "Popular Movies", items: movies.length ? movies.slice(0, 12) : emptySlots },
         { title: "Popular WebSeries", items: series.length ? series.slice(0, 12) : emptySlots },
-        { title: "Recently Added", items: [...filtered].sort((a,b) => (b.updatedAt||0) - (a.updatedAt||0)).slice(0, 12) }
+        { title: "Recently Added", items: (filtered.length ? [...filtered].sort((a,b) => (b.updatedAt||0) - (a.updatedAt||0)) : emptySlots).slice(0, 12) }
       ];
 
       let html = baseShelves.map(s => `
@@ -838,7 +832,7 @@
       localStorage.setItem(KEYS.promoShown, String(Date.now()));
 
       let left = Math.max(2, Math.min(15, Number(ad.durationSec) || 5));
-      document.getElementById("promoTitle").textContent = ad.title || "Special Offer";
+      document.getElementById("promoTitle").textContent = ad.title || "Premium Subscription";
       document.getElementById("promoImg").src = ad.imageUrl;
       const linkBtn = document.getElementById("promoLinkBtn");
       linkBtn.href = isSafeUrl(ad.targetUrl) ? ad.targetUrl : "#";
@@ -900,11 +894,6 @@
     }
 
     function refreshData() { populateFilters(); renderStatus(); renderHome(); renderFind(); renderTvChannels(); renderMe(); toast("Synced"); }
-
-    setInterval(() => {
-      const rem = Math.max(0, Math.floor((offerEnd - Date.now()) / 1000));
-      document.getElementById("offerTimer").textContent = `${String(Math.floor(rem / 60)).padStart(2, "0")}:${String(rem % 60).padStart(2, "0")}`;
-    }, 1000);
 
     document.getElementById("installedVerText").textContent = INSTALLED_VER;
     loadCache();
