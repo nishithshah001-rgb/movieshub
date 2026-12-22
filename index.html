@@ -301,16 +301,30 @@
         renderMoviesList();
       }, (e) => setStatus("Movies read error: " + e.code, true));
 
-      db.ref("banners").once("value", (snap) => {
-        const b = snap.val() || {};
-        document.getElementById("bBadge").value = b.heroBadge || "";
-        document.getElementById("bTitle").value = b.heroTitle || "";
-        document.getElementById("bSub").value = b.heroSubtitle || "";
-        document.getElementById("bBackdrop").value = b.heroBackdrop || "";
+      db.ref("hero").once("value", async (snap) => {
+        let b = snap.val();
+        if (!b) {
+          try {
+            const legacy = await db.ref("banners").once("value");
+            b = legacy.val();
+          } catch (_) {}
+        }
+        b = b || {};
+        document.getElementById("bBadge").value = b.heroBadge || b.badge || "";
+        document.getElementById("bTitle").value = b.heroTitle || b.title || "";
+        document.getElementById("bSub").value = b.heroSubtitle || b.subtitle || "";
+        document.getElementById("bBackdrop").value = b.heroBackdrop || b.backdrop || "";
       });
 
-      db.ref("announcements").once("value", (snap) => {
-        const a = snap.val() || {};
+      db.ref("notice").once("value", async (snap) => {
+        let a = snap.val();
+        if (!a) {
+          try {
+            const legacy = await db.ref("announcements").once("value");
+            a = legacy.val();
+          } catch (_) {}
+        }
+        a = a || {};
         document.getElementById("aActive").checked = Boolean(a.active);
         document.getElementById("aMessage").value = a.message || "";
       });
@@ -431,11 +445,12 @@
 
     async function saveBanner() {
       try {
-        await db.ref("banners").set({
+        await db.ref("hero").set({
           heroBadge: document.getElementById("bBadge").value.trim(),
           heroTitle: document.getElementById("bTitle").value.trim(),
           heroSubtitle: document.getElementById("bSub").value.trim(),
-          heroBackdrop: document.getElementById("bBackdrop").value.trim()
+          heroBackdrop: document.getElementById("bBackdrop").value.trim(),
+          updatedAt: Date.now()
         });
         setStatus("Hero banner saved.");
       } catch (e) {
@@ -445,9 +460,10 @@
 
     async function saveAnnouncement() {
       try {
-        await db.ref("announcements").set({
+        await db.ref("notice").set({
           active: document.getElementById("aActive").checked,
-          message: document.getElementById("aMessage").value.trim()
+          message: document.getElementById("aMessage").value.trim(),
+          updatedAt: Date.now()
         });
         setStatus("Announcement saved.");
       } catch (e) {
