@@ -21,7 +21,6 @@
     body { background: var(--bg); color: var(--text); padding-bottom: 84px; overflow-x: hidden; }
     .hidden { display: none !important; }
 
-    /* Splash */
     .splash-screen {
       position: fixed; inset: 0; z-index: 120;
       background: linear-gradient(180deg, #0b1514 0%, #122120 55%, #070d0c 100%);
@@ -40,7 +39,6 @@
     .splash-bottom { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
     .splash-logo { width: 54px; height: 54px; border-radius: 999px; background: var(--surface-2); border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; font-weight: 900; color: #5eead4; }
 
-    /* Topbar & Subtabs */
     .topbar { position: sticky; top: 0; z-index: 30; background: rgba(11,21,20,0.95); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 10px 12px; display: flex; gap: 8px; align-items: center; }
     .search { flex: 1; min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 9px 14px; color: var(--text); font-size: 13px; }
     .pill-btn { background: var(--accent); color: var(--accent-ink); border: none; border-radius: 999px; padding: 8px 12px; font-weight: 800; font-size: 12px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
@@ -56,14 +54,12 @@
     .subtab.active { color: var(--text); }
     .subtab.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; border-radius: 999px; background: var(--accent); }
 
-    /* Hero Banner */
     .hero-banner { margin: 12px 14px 0; border-radius: 18px; overflow: hidden; border: 1px solid var(--border); background: linear-gradient(180deg, rgba(11,21,20,0.22), rgba(7,13,12,0.96)), var(--surface); background-size: cover; background-position: center; min-height: 210px; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px; gap: 8px; }
     .hero-meta { font-size: 11px; color: #5eead4; font-weight: 800; }
     .hero-title { font-size: 20px; font-weight: 900; line-height: 1.2; }
     .hero-desc { font-size: 12px; color: #cbd5e1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .hero-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
 
-    /* Sections & Cards */
     .section { padding: 12px 14px; }
     .section-title { font-size: 15px; font-weight: 800; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
     .shelf-strip { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
@@ -111,7 +107,6 @@
     .rail div { padding: 8px; border-radius: 8px; font-size: 12px; color: var(--muted); cursor: pointer; font-weight: 700; }
     .rail div.active { background: var(--surface-2); color: #5eead4; border-left: 3px solid var(--accent); }
     .channel { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 700; gap: 8px; }
-    .channel.active { border-color: var(--accent); }
 
     .empty-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px 14px; text-align: center; }
     .me-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
@@ -147,7 +142,6 @@
   </style>
 </head>
 <body>
-  <!-- SPLASH -->
   <div id="splashScreen" class="splash-screen">
     <div class="splash-top">
       <span id="splashLabel" class="splash-badge">NEW RELEASE SLOT</span>
@@ -165,7 +159,6 @@
     </div>
   </div>
 
-  <!-- TOPBAR -->
   <div class="topbar">
     <input id="searchInput" class="search" placeholder="Search movies, cast, tags..." oninput="onSearchInput()" autocomplete="off" />
     <a class="pill-btn secondary" href="./admin.html">Admin</a>
@@ -174,13 +167,11 @@
   </div>
   <div id="searchSuggestions" class="suggestions hidden"></div>
 
-  <!-- STATUS / ANNOUNCEMENT STRIP -->
   <div id="statusStrip" class="status-strip">
     <span id="statusText">Loading catalogue...</span>
     <button class="pill-btn secondary" style="padding:4px 9px;font-size:11px;" onclick="refreshData()">Sync</button>
   </div>
 
-  <!-- TAB 1: HOME -->
   <div id="tab-home">
     <div class="subtabs">
       <div class="subtab active" onclick="setHomeSubtab(this, 'All')">Home</div>
@@ -217,7 +208,6 @@
     <div id="homeShelves"></div>
   </div>
 
-  <!-- TAB 2: FIND -->
   <div id="tab-find" class="hidden">
     <div class="section">
       <div class="chip-row" id="genreChips"></div>
@@ -241,7 +231,6 @@
     </div>
   </div>
 
-  <!-- TAB 3: TV -->
   <div id="tab-tv" class="hidden">
     <div class="section">
       <input id="tvSearch" class="search" style="width:100%;margin-bottom:10px;" placeholder="Search TV..." oninput="renderTvChannels()" />
@@ -257,7 +246,6 @@
     </div>
   </div>
 
-  <!-- TAB 4: DOWNLOAD -->
   <div id="tab-download" class="hidden">
     <div class="section">
       <div class="chip-row" style="margin-bottom:10px;">
@@ -283,7 +271,6 @@
     </div>
   </div>
 
-  <!-- TAB 5: ME -->
   <div id="tab-me" class="hidden">
     <div class="section">
       <div class="me-head">
@@ -307,7 +294,6 @@
     </div>
   </div>
 
-  <!-- BOTTOM NAV -->
   <div class="bottom-nav">
     <div class="nav-item active" onclick="switchTab('home', 0)">Home</div>
     <div class="nav-item" onclick="switchTab('find', 1)">Find</div>
@@ -316,7 +302,6 @@
     <div class="nav-item" onclick="switchTab('me', 4)">Me</div>
   </div>
 
-  <!-- DETAILS MODAL -->
   <div id="detailsModalBg" class="modal-bg" onclick="closeBg(event, 'detailsModalBg')">
     <div class="sheet" onclick="event.stopPropagation()">
       <div class="modal-head"><strong id="detTitle">Title</strong><button class="close-btn" onclick="closeModal('detailsModalBg')">✕</button></div>
@@ -335,7 +320,6 @@
     </div>
   </div>
 
-  <!-- PLAYER MODAL -->
   <div id="playerModalBg" class="modal-bg center" onclick="closeBg(event, 'playerModalBg')">
     <div class="modal" style="max-width:720px;" onclick="event.stopPropagation()">
       <div class="modal-head"><strong id="playerTitle">Now Playing</strong><button class="close-btn" onclick="closePlayerModal()">✕</button></div>
@@ -345,7 +329,6 @@
     </div>
   </div>
 
-  <!-- STARTUP PROMO POPUP (5s) -->
   <div id="promoModalBg" class="modal-bg center" onclick="closeBg(event, 'promoModalBg')">
     <div class="modal" onclick="event.stopPropagation()">
       <div class="modal-head"><strong id="promoTitle">Special Offer</strong><button class="close-btn" onclick="closePromoModal()">✕</button></div>
@@ -357,7 +340,6 @@
     </div>
   </div>
 
-  <!-- SPLASH CONFIG MODAL -->
   <div id="splashConfigBg" class="modal-bg center" onclick="closeBg(event,'splashConfigBg')">
     <div class="modal" onclick="event.stopPropagation()">
       <div class="modal-head"><strong>Open Splash Layout</strong><button class="close-btn" onclick="closeModal('splashConfigBg')">✕</button></div>
@@ -372,7 +354,6 @@
     </div>
   </div>
 
-  <!-- DIRECT UPI PLAN SHEET -->
   <div id="planSheetBg" class="modal-bg" onclick="closeBg(event,'planSheetBg')">
     <div class="sheet" onclick="event.stopPropagation()">
       <div class="modal-head"><strong>Premium Plan</strong><button class="close-btn" onclick="closeModal('planSheetBg')">✕</button></div>
@@ -386,7 +367,6 @@
     </div>
   </div>
 
-  <!-- SETTINGS MODAL -->
   <div id="settingsModalBg" class="modal-bg center" onclick="closeBg(event,'settingsModalBg')">
     <div class="modal" onclick="event.stopPropagation()">
       <div class="modal-head"><strong>Settings</strong><button class="close-btn" onclick="closeModal('settingsModalBg')">✕</button></div>
@@ -423,33 +403,7 @@
       promoShown: "mh_promo_last_shown"
     };
 
-    const escapeHtml = (v) => String(v ?? "")
-      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-
-    const isSafeUrl = (raw) => {
-      if (!raw || typeof raw !== "string") return false;
-      try { return new URL(raw.trim()).protocol === "https:"; } catch { return false; }
-    };
-    const isDirectVideo = (u) => /\.(mp4|webm|ogg)(\?.*)?$/i.test(u);
-    const isHls = (u) => /\.m3u8(\?.*)?$/i.test(u);
-    const getYouTubeId = (raw) => {
-      try {
-        const u = new URL(raw);
-        if (u.hostname === "youtu.be") return u.pathname.split("/").filter(Boolean)[0] || "";
-        if (u.hostname.includes("youtube.com")) {
-          if (u.pathname.startsWith("/shorts/") || u.pathname.startsWith("/embed/")) return u.pathname.split("/")[2] || "";
-          return u.searchParams.get("v") || "";
-        }
-        return "";
-      } catch { return ""; }
-    };
-    const getVimeoId = (raw) => {
-      try {
-        const u = new URL(raw);
-        return u.hostname.includes("vimeo.com") ? (u.pathname.split("/").filter(Boolean).pop() || "") : "";
-      } catch { return ""; }
-    };
+    const { escapeHtml, isSafeHttpUrl: isSafeUrl, isDirectVideoUrl: isDirectVideo, isHlsUrl: isHls, getYouTubeId, getVimeoId, isConfigured } = window.MHUtils;
 
     let state = { movies: [], tvChannels: [], banners: {}, ads: {}, announcements: {}, settings: {} };
     let splashCfg = (() => {
@@ -491,7 +445,6 @@
       } catch {}
     }
 
-    /* SPLASH */
     function dismissSplash() { clearInterval(splashTimer); document.getElementById("splashScreen").classList.add("hidden"); }
     function applySplashUi() {
       const slot = document.getElementById("splashPosterSlot");
@@ -555,13 +508,11 @@
     function renderStatus() {
       const strip = document.getElementById("statusStrip");
       const text = document.getElementById("statusText");
-      const cfg = window.MOVIESHUB_FIREBASE_CONFIG;
-      const configured = Boolean(cfg && cfg.apiKey && !cfg.apiKey.includes("YOUR_") && cfg.databaseURL && !cfg.databaseURL.includes("YOUR_"));
       const ann = state.announcements?.active ? state.announcements.message : "";
       if (!navigator.onLine) {
         strip.classList.add("warn");
         text.textContent = "Offline — showing cached catalogue";
-      } else if (!configured) {
+      } else if (!isConfigured()) {
         strip.classList.add("warn");
         text.textContent = "Firebase config pending in firebase-config.js";
       } else {
@@ -927,11 +878,9 @@
     function clearLocalCache() { localStorage.removeItem(KEYS.cache); localStorage.removeItem(KEYS.hist); localStorage.removeItem(KEYS.watch); toast("Cache cleared"); renderMe(); }
 
     function connectFirebaseRealtime() {
-      if (firebaseBound) return;
-      const cfg = window.MOVIESHUB_FIREBASE_CONFIG;
-      if (!cfg || !cfg.apiKey || cfg.apiKey.includes("YOUR_") || !window.firebase) return;
+      if (firebaseBound || !isConfigured() || !window.firebase) return;
       firebaseBound = true;
-      if (!firebase.apps.length) firebase.initializeApp(cfg);
+      if (!firebase.apps.length) firebase.initializeApp(window.MOVIESHUB_FIREBASE_CONFIG);
       const db = firebase.database();
 
       db.ref("movies").orderByChild("status").equalTo("published").on("value", (snap) => {
