@@ -1,11 +1,12 @@
 window.MOVIESHUB_FIREBASE_CONFIG = {
-  apiKey: "YOUR_FIREBASE_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyCSqGJtkw1A-A5cE8HV2jxzu2A_vGoRq3E",
+  authDomain: "movieshub-e26fb.firebaseapp.com",
+  databaseURL: "https://movieshub-e26fb-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "movieshub-e26fb",
+  storageBucket: "movieshub-e26fb.firebasestorage.app",
+  messagingSenderId: "461467699994",
+  appId: "1:461467699994:web:f32a687dc8df67872b3aa3",
+  measurementId: "G-SPJ76KQNBJ"
 };
 
 window.MHUtils = {
@@ -17,51 +18,32 @@ window.MHUtils = {
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
   },
-  isSafeHttpUrl(rawUrl) {
-    if (!rawUrl || typeof rawUrl !== "string") return false;
+  isSafeHttpUrl(value) {
     try {
-      return new URL(rawUrl.trim()).protocol === "https:";
+      const parsed = new URL(String(value || ""));
+      return parsed.protocol === "https:" || parsed.protocol === "http:";
     } catch {
       return false;
     }
   },
-  isDirectVideoUrl(url) {
-    return /\.(mp4|webm|ogg)(\?.*)?$/i.test(url);
+  isDirectVideoUrl(value) {
+    return /\.(mp4|webm|ogg)(\?.*)?$/i.test(String(value || ""));
   },
-  isHlsUrl(url) {
-    return /\.m3u8(\?.*)?$/i.test(url);
+  isHlsUrl(value) {
+    return /\.m3u8(\?.*)?$/i.test(String(value || ""));
   },
-  getYouTubeId(url) {
-    try {
-      const u = new URL(url);
-      if (u.hostname === "youtu.be") return u.pathname.split("/").filter(Boolean)[0] || "";
-      if (u.hostname.includes("youtube.com")) {
-        if (u.pathname.startsWith("/shorts/") || u.pathname.startsWith("/embed/")) {
-          return u.pathname.split("/")[2] || "";
-        }
-        return u.searchParams.get("v") || "";
-      }
-      return "";
-    } catch {
-      return "";
-    }
+  getYouTubeId(value) {
+    const match = String(value || "").match(
+      /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/
+    );
+    return match ? match[1] : "";
   },
-  getVimeoId(url) {
-    try {
-      const u = new URL(url);
-      if (u.hostname.includes("vimeo.com")) {
-        return u.pathname.split("/").filter(Boolean).pop() || "";
-      }
-      return "";
-    } catch {
-      return "";
-    }
+  getVimeoId(value) {
+    const match = String(value || "").match(/vimeo\.com\/(?:video\/)?(\d+)/);
+    return match ? match[1] : "";
   },
   isConfigured() {
-    const cfg = window.MOVIESHUB_FIREBASE_CONFIG || {};
-    return Boolean(
-      cfg.apiKey && !cfg.apiKey.includes("YOUR_") &&
-      cfg.databaseURL && !cfg.databaseURL.includes("YOUR_")
-    );
+    const cfg = window.MOVIESHUB_FIREBASE_CONFIG;
+    return Boolean(cfg && cfg.apiKey && cfg.projectId && !String(cfg.apiKey).startsWith("YOUR_"));
   }
 };
