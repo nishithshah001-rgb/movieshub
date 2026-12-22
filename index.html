@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MoviesHub — Admin Panel</title>
+  <title>MoviesHub</title>
   <style>
     :root {
       --bg: #0b1514;
@@ -13,197 +13,46 @@
       --muted: #8fa9a6;
       --accent: #14b8a6;
       --accent-ink: #04201d;
-      --danger: #ef4444;
       --border: #243e3c;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 920px; margin: 0 auto; }
-    .hidden { display: none !important; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
-    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 700; }
-    input, select, textarea { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 13px; margin-bottom: 10px; }
-    textarea { min-height: 78px; resize: vertical; }
-    .btn { background: var(--accent); color: var(--accent-ink); border: none; border-radius: 999px; padding: 9px 15px; font-weight: 800; font-size: 13px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 1040px; margin: 0 auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .btn { background: var(--accent); color: var(--accent-ink); border: none; border-radius: 999px; padding: 8px 14px; font-weight: 800; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; }
     .btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-    .btn.danger { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
-    .status { font-size: 12px; padding: 8px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); margin-bottom: 12px; color: #99f6e4; }
-    .status.err { color: #fca5a5; border-color: rgba(239,68,68,0.45); }
-    .movie-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--border); color: #5eead4; font-weight: 700; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    .check-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 13px; font-weight: 700; }
-    .check-row input { width: auto; margin: 0; }
+    .notice { background: var(--surface-2); border: 1px solid var(--border); color: #99f6e4; padding: 10px 14px; border-radius: 12px; margin-bottom: 14px; font-size: 13px; display: none; }
+    .hero { background: linear-gradient(135deg, var(--surface), var(--surface-2)); border: 1px solid var(--border); border-radius: 18px; padding: 20px; margin-bottom: 16px; background-size: cover; background-position: center; }
+    .badge { display: inline-block; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: var(--bg); color: #5eead4; border: 1px solid var(--border); margin-bottom: 8px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    .poster { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; background: var(--surface-2); display: block; }
+    .card-body { padding: 10px; }
+    .title { font-size: 14px; font-weight: 800; margin-bottom: 4px; }
+    .meta { font-size: 12px; color: var(--muted); }
+    .empty { color: var(--muted); font-size: 13px; padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
   </style>
 </head>
 <body>
-  <div class="card row">
-    <div>
-      <h2 style="font-size:18px;">MoviesHub Admin</h2>
-      <div id="authMeta" style="font-size:12px;color:var(--muted);">Firebase RTDB Admin Console</div>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <a class="btn secondary" href="./index.html">← index.html</a>
-      <button id="logoutBtn" class="btn secondary hidden" onclick="logout()">Logout</button>
-    </div>
+  <div class="topbar">
+    <h1 style="font-size:20px;">MoviesHub</h1>
+    <a class="btn secondary" href="./admin.html">Admin Panel</a>
   </div>
 
-  <div id="statusBox" class="status">Ready</div>
+  <div id="noticeBox" class="notice"></div>
 
-  <!-- Login Card -->
-  <div id="loginCard" class="card" style="max-width:440px;margin:0 auto 14px;">
-    <h3 style="margin-bottom:10px;">Admin Login</h3>
-    <label for="loginEmail">Email</label>
-    <input id="loginEmail" type="email" value="nishithshah001@gmail.com" autocomplete="email" />
-    <label for="loginPass">Password</label>
-    <input id="loginPass" type="password" placeholder="Password daalo" autocomplete="current-password" />
-    <button class="btn" style="width:100%;justify-content:center;" onclick="login()">Sign In</button>
-  </div>
+  <section id="heroBox" class="hero">
+    <span id="heroBadge" class="badge">FEATURED</span>
+    <h2 id="heroTitle" style="font-size:24px;margin-bottom:6px;">MoviesHub Catalogue</h2>
+    <p id="heroSub" style="color:var(--muted);font-size:14px;">Published movies & series</p>
+  </section>
 
-  <!-- Admin Dashboard -->
-  <div id="adminPanel" class="hidden">
-    <div class="tabs">
-      <button class="btn" id="tabMoviesBtn" onclick="switchAdminTab('movies')">Movies</button>
-      <button class="btn secondary" id="tabSiteBtn" onclick="switchAdminTab('site')">Hero & Notice</button>
-    </div>
-
-    <div id="sectionMovies">
-      <div class="card">
-        <div class="row" style="margin-bottom:10px;">
-          <h3 id="formHeading">Add New Movie</h3>
-          <button class="btn secondary" onclick="resetMovieForm()">Clear Form</button>
-        </div>
-        <input id="movieId" type="hidden" />
-        <div class="grid-2">
-          <div>
-            <label for="mTitle">Title *</label>
-            <input id="mTitle" placeholder="Movie / Series name" />
-          </div>
-          <div>
-            <label for="mStatus">Status</label>
-            <select id="mStatus">
-              <option value="published">published</option>
-              <option value="draft">draft</option>
-            </select>
-          </div>
-          <div>
-            <label for="mCategory">Category</label>
-            <select id="mCategory">
-              <option value="Movie">Movie</option>
-              <option value="Web Series">Web Series</option>
-              <option value="Shows">Shows</option>
-              <option value="Anime">Anime</option>
-            </select>
-          </div>
-          <div>
-            <label for="mGenre">Genre</label>
-            <select id="mGenre">
-              <option>Comedy Movie</option>
-              <option>Romantic Movie</option>
-              <option>Action Movies</option>
-              <option>Marvel Movie</option>
-              <option>War Movies</option>
-              <option>Reality Shows</option>
-              <option>Crime</option>
-              <option>Mystery</option>
-              <option>Gujarati Movies</option>
-              <option>Tamil Movies</option>
-            </select>
-          </div>
-          <div>
-            <label for="mSection">Section</label>
-            <select id="mSection">
-              <option value="trending">trending</option>
-              <option value="new_releases">new_releases</option>
-              <option value="upcoming">upcoming</option>
-              <option value="catalog">catalog</option>
-            </select>
-          </div>
-          <div>
-            <label for="mYear">Year</label>
-            <input id="mYear" placeholder="2026" />
-          </div>
-          <div>
-            <label for="mLang">Language</label>
-            <input id="mLang" placeholder="Hindi / Gujarati" />
-          </div>
-          <div>
-            <label for="mQuality">Quality</label>
-            <input id="mQuality" placeholder="FHD / 1080p" />
-          </div>
-          <div>
-            <label for="mRating">Rating</label>
-            <input id="mRating" placeholder="8.4" />
-          </div>
-          <div>
-            <label for="mRuntime">Runtime</label>
-            <input id="mRuntime" placeholder="2h 10m" />
-          </div>
-          <div>
-            <label for="mPoster">Poster URL</label>
-            <input id="mPoster" placeholder="https://..." />
-          </div>
-          <div>
-            <label for="mBackdrop">Backdrop URL</label>
-            <input id="mBackdrop" placeholder="https://..." />
-          </div>
-          <div>
-            <label for="mVideoUrl">Video / Stream URL</label>
-            <input id="mVideoUrl" placeholder="https://..." />
-          </div>
-          <div>
-            <label for="mTrailerUrl">Trailer URL</label>
-            <input id="mTrailerUrl" placeholder="https://..." />
-          </div>
-          <div>
-            <label for="mCast">Cast (comma separated)</label>
-            <input id="mCast" placeholder="Actor 1, Actor 2" />
-          </div>
-          <div>
-            <label for="mTags">Tags</label>
-            <input id="mTags" placeholder="action, dubbed" />
-          </div>
-        </div>
-        <label for="mDesc">Description</label>
-        <textarea id="mDesc" placeholder="Short plot summary..."></textarea>
-        <label class="check-row"><input id="mFeatured" type="checkbox" /> Set as Hero Featured</label>
-        <button class="btn" onclick="saveMovie()">Save Movie</button>
-      </div>
-
-      <div class="card">
-        <h3 style="margin-bottom:10px;">All Movies (<span id="movieCount">0</span>)</h3>
-        <div id="moviesList">Loading...</div>
-      </div>
-    </div>
-
-    <div id="sectionSite" class="hidden">
-      <div class="card">
-        <h3 style="margin-bottom:10px;">Hero Banner</h3>
-        <label for="bBadge">Badge</label>
-        <input id="bBadge" placeholder="FEATURED" />
-        <label for="bTitle">Hero Title</label>
-        <input id="bTitle" placeholder="MoviesHub Catalogue" />
-        <label for="bSub">Hero Subtitle</label>
-        <input id="bSub" placeholder="Stream live titles..." />
-        <label for="bBackdrop">Hero Backdrop URL</label>
-        <input id="bBackdrop" placeholder="https://..." />
-        <button class="btn" onclick="saveBanner()">Save Banner</button>
-      </div>
-
-      <div class="card">
-        <h3 style="margin-bottom:10px;">Announcement Strip</h3>
-        <label class="check-row"><input id="aActive" type="checkbox" /> Active</label>
-        <label for="aMessage">Message</label>
-        <input id="aMessage" placeholder="New movies added!" />
-        <button class="btn" onclick="saveAnnouncement()">Save Announcement</button>
-      </div>
-    </div>
+  <h3 style="margin-bottom:10px;">Published Titles (<span id="count">0</span>)</h3>
+  <div id="moviesGrid" class="grid">
+    <div class="empty">Loading...</div>
   </div>
 
   <script src="./firebase-config.js" onerror="void(0)"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <script>
     const FALLBACK_CONFIG = {
@@ -219,257 +68,55 @@
 
     const cfg = Object.assign({}, FALLBACK_CONFIG, window.MOVIESHUB_FIREBASE_CONFIG || {});
     if (!firebase.apps.length) firebase.initializeApp(cfg);
-    const auth = firebase.auth();
     const db = firebase.database();
-
-    let moviesCache = {};
-
-    function setStatus(msg, isErr = false) {
-      const el = document.getElementById("statusBox");
-      el.textContent = msg;
-      el.classList.toggle("err", isErr);
-    }
 
     function esc(s) {
       return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     }
 
-    function switchAdminTab(tab) {
-      document.getElementById("sectionMovies").classList.toggle("hidden", tab !== "movies");
-      document.getElementById("sectionSite").classList.toggle("hidden", tab !== "site");
-      document.getElementById("tabMoviesBtn").classList.toggle("secondary", tab !== "movies");
-      document.getElementById("tabSiteBtn").classList.toggle("secondary", tab !== "site");
-    }
-
-    async function login() {
-      const email = document.getElementById("loginEmail").value.trim();
-      const pass = document.getElementById("loginPass").value;
-      if (!email || !pass) return setStatus("Email aur password dono bharo.", true);
-      try {
-        await auth.signInWithEmailAndPassword(email, pass);
-      } catch (e) {
-        setStatus("Login failed: " + (e.message || e.code), true);
-      }
-    }
-
-    async function logout() {
-      await auth.signOut();
-    }
-
-    auth.onAuthStateChanged(async (user) => {
-      const loginCard = document.getElementById("loginCard");
-      const panel = document.getElementById("adminPanel");
-      const logoutBtn = document.getElementById("logoutBtn");
-      const meta = document.getElementById("authMeta");
-
-      if (!user) {
-        loginCard.classList.remove("hidden");
-        panel.classList.add("hidden");
-        logoutBtn.classList.add("hidden");
-        meta.textContent = "Signed out";
-        setStatus("Admin email aur password se login karo.");
-        return;
-      }
-
-      logoutBtn.classList.remove("hidden");
-      meta.textContent = `${user.email} • UID: ${user.uid}`;
-
-      try {
-        const snap = await db.ref(`admins/${user.uid}`).once("value");
-        if (snap.val() !== true) {
-          loginCard.classList.remove("hidden");
-          panel.classList.add("hidden");
-          setStatus(`Access denied: admins/${user.uid} true nahi hai.`, true);
-          return;
-        }
-        loginCard.classList.add("hidden");
-        panel.classList.remove("hidden");
-        setStatus("Admin verified. Live RTDB connected.");
-        bindListeners();
-      } catch (e) {
-        setStatus("Admin check error: " + (e.code || e.message), true);
+    db.ref("notice").on("value", (snap) => {
+      const n = snap.val() || {};
+      const box = document.getElementById("noticeBox");
+      if (n.active && n.message) {
+        box.textContent = n.message;
+        box.style.display = "block";
+      } else {
+        box.style.display = "none";
       }
     });
 
-    let bound = false;
-    function bindListeners() {
-      if (bound) return;
-      bound = true;
+    db.ref("hero").on("value", (snap) => {
+      const h = snap.val() || {};
+      if (h.heroBadge) document.getElementById("heroBadge").textContent = h.heroBadge;
+      if (h.heroTitle) document.getElementById("heroTitle").textContent = h.heroTitle;
+      if (h.heroSubtitle) document.getElementById("heroSub").textContent = h.heroSubtitle;
+      if (h.heroBackdrop) {
+        document.getElementById("heroBox").style.backgroundImage =
+          `linear-gradient(rgba(11,21,20,0.72), rgba(11,21,20,0.88)), url("${esc(h.heroBackdrop)}")`;
+      }
+    });
 
-      db.ref("movies").on("value", (snap) => {
-        moviesCache = snap.val() || {};
-        renderMoviesList();
-      }, (e) => setStatus("Movies read error: " + e.code, true));
-
-      db.ref("hero").once("value", async (snap) => {
-        let b = snap.val();
-        if (!b) {
-          try {
-            const legacy = await db.ref("banners").once("value");
-            b = legacy.val();
-          } catch (_) {}
-        }
-        b = b || {};
-        document.getElementById("bBadge").value = b.heroBadge || b.badge || "";
-        document.getElementById("bTitle").value = b.heroTitle || b.title || "";
-        document.getElementById("bSub").value = b.heroSubtitle || b.subtitle || "";
-        document.getElementById("bBackdrop").value = b.heroBackdrop || b.backdrop || "";
-      });
-
-      db.ref("notice").once("value", async (snap) => {
-        let a = snap.val();
-        if (!a) {
-          try {
-            const legacy = await db.ref("announcements").once("value");
-            a = legacy.val();
-          } catch (_) {}
-        }
-        a = a || {};
-        document.getElementById("aActive").checked = Boolean(a.active);
-        document.getElementById("aMessage").value = a.message || "";
-      });
-    }
-
-    function renderMoviesList() {
-      const entries = Object.entries(moviesCache).sort((a, b) => (b[1]?.updatedAt || 0) - (a[1]?.updatedAt || 0));
-      document.getElementById("movieCount").textContent = entries.length;
-      const box = document.getElementById("moviesList");
-      if (!entries.length) {
-        box.innerHTML = `<div style="color:var(--muted);font-size:13px;">Abhi koi movie nahi hai.</div>`;
+    db.ref("movies").orderByChild("status").equalTo("published").on("value", (snap) => {
+      const data = snap.val() || {};
+      const list = Object.values(data).sort((a, b) => (b?.updatedAt || 0) - (a?.updatedAt || 0));
+      document.getElementById("count").textContent = list.length;
+      const grid = document.getElementById("moviesGrid");
+      if (!list.length) {
+        grid.innerHTML = `<div class="empty">Abhi koi published movie nahi hai.</div>`;
         return;
       }
-      box.innerHTML = entries.map(([id, m]) => `
-        <div class="movie-item">
-          <div>
-            <strong>${esc(m.title || "Untitled")}</strong>
-            <div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;">
-              <span class="badge">${esc(m.status || "draft")}</span>
-              <span class="badge">${esc(m.category || "Movie")}</span>
-              <span class="badge">${esc(m.genre || "")}</span>
-              ${m.featured ? `<span class="badge">FEATURED</span>` : ""}
-            </div>
+      grid.innerHTML = list.map(m => `
+        <article class="card">
+          ${m.poster ? `<img class="poster" src="${esc(m.poster)}" alt="${esc(m.title || "")}" loading="lazy" />` : `<div class="poster"></div>`}
+          <div class="card-body">
+            <div class="title">${esc(m.title || "Untitled")}</div>
+            <div class="meta">${esc([m.year, m.language, m.quality].filter(Boolean).join(" • "))}</div>
           </div>
-          <div style="display:flex;gap:8px;">
-            <button class="btn secondary" onclick="editMovie('${esc(id)}')">Edit</button>
-            <button class="btn danger" onclick="deleteMovie('${esc(id)}')">Delete</button>
-          </div>
-        </div>
+        </article>
       `).join("");
-    }
-
-    function editMovie(id) {
-      const m = moviesCache[id];
-      if (!m) return;
-      document.getElementById("movieId").value = id;
-      document.getElementById("formHeading").textContent = "Edit Movie";
-      document.getElementById("mTitle").value = m.title || "";
-      document.getElementById("mStatus").value = m.status || "published";
-      document.getElementById("mCategory").value = m.category || "Movie";
-      document.getElementById("mGenre").value = m.genre || "Comedy Movie";
-      document.getElementById("mSection").value = m.section || "trending";
-      document.getElementById("mYear").value = m.year || "";
-      document.getElementById("mLang").value = m.language || "";
-      document.getElementById("mQuality").value = m.quality || "";
-      document.getElementById("mRating").value = m.rating || "";
-      document.getElementById("mRuntime").value = m.runtime || "";
-      document.getElementById("mPoster").value = m.poster || "";
-      document.getElementById("mBackdrop").value = m.backdrop || "";
-      document.getElementById("mVideoUrl").value = m.videoUrl || "";
-      document.getElementById("mTrailerUrl").value = m.trailerUrl || "";
-      document.getElementById("mCast").value = m.cast || "";
-      document.getElementById("mTags").value = m.tags || "";
-      document.getElementById("mDesc").value = m.description || "";
-      document.getElementById("mFeatured").checked = Boolean(m.featured);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function resetMovieForm() {
-      document.getElementById("movieId").value = "";
-      document.getElementById("formHeading").textContent = "Add New Movie";
-      ["mTitle","mYear","mLang","mQuality","mRating","mRuntime","mPoster","mBackdrop","mVideoUrl","mTrailerUrl","mCast","mTags","mDesc"]
-        .forEach(id => document.getElementById(id).value = "");
-      document.getElementById("mStatus").value = "published";
-      document.getElementById("mFeatured").checked = false;
-    }
-
-    async function saveMovie() {
-      const title = document.getElementById("mTitle").value.trim();
-      if (!title) return setStatus("Title zaroori hai.", true);
-
-      const id = document.getElementById("movieId").value.trim();
-      const payload = {
-        title,
-        status: document.getElementById("mStatus").value,
-        category: document.getElementById("mCategory").value,
-        genre: document.getElementById("mGenre").value,
-        section: document.getElementById("mSection").value,
-        year: document.getElementById("mYear").value.trim(),
-        language: document.getElementById("mLang").value.trim(),
-        quality: document.getElementById("mQuality").value.trim(),
-        rating: document.getElementById("mRating").value.trim(),
-        runtime: document.getElementById("mRuntime").value.trim(),
-        poster: document.getElementById("mPoster").value.trim(),
-        backdrop: document.getElementById("mBackdrop").value.trim(),
-        videoUrl: document.getElementById("mVideoUrl").value.trim(),
-        trailerUrl: document.getElementById("mTrailerUrl").value.trim(),
-        cast: document.getElementById("mCast").value.trim(),
-        tags: document.getElementById("mTags").value.trim(),
-        description: document.getElementById("mDesc").value.trim(),
-        featured: document.getElementById("mFeatured").checked,
-        updatedAt: Date.now()
-      };
-
-      try {
-        if (id) {
-          await db.ref(`movies/${id}`).update(payload);
-          setStatus(`Updated: ${title}`);
-        } else {
-          await db.ref("movies").push(payload);
-          setStatus(`Saved & published: ${title}`);
-          resetMovieForm();
-        }
-      } catch (e) {
-        setStatus("Save error: " + (e.code || e.message), true);
-      }
-    }
-
-    async function deleteMovie(id) {
-      if (!confirm("Is movie ko delete karna hai?")) return;
-      try {
-        await db.ref(`movies/${id}`).remove();
-        setStatus("Movie deleted.");
-      } catch (e) {
-        setStatus("Delete error: " + (e.code || e.message), true);
-      }
-    }
-
-    async function saveBanner() {
-      try {
-        await db.ref("hero").set({
-          heroBadge: document.getElementById("bBadge").value.trim(),
-          heroTitle: document.getElementById("bTitle").value.trim(),
-          heroSubtitle: document.getElementById("bSub").value.trim(),
-          heroBackdrop: document.getElementById("bBackdrop").value.trim(),
-          updatedAt: Date.now()
-        });
-        setStatus("Hero banner saved.");
-      } catch (e) {
-        setStatus("Banner error: " + (e.code || e.message), true);
-      }
-    }
-
-    async function saveAnnouncement() {
-      try {
-        await db.ref("notice").set({
-          active: document.getElementById("aActive").checked,
-          message: document.getElementById("aMessage").value.trim(),
-          updatedAt: Date.now()
-        });
-        setStatus("Announcement saved.");
-      } catch (e) {
-        setStatus("Announcement error: " + (e.code || e.message), true);
-      }
-    }
+    }, (err) => {
+      document.getElementById("moviesGrid").innerHTML = `<div class="empty">Load error: ${esc(err.code || err.message)}</div>`;
+    });
   </script>
 </body>
 </html>
