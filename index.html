@@ -378,6 +378,7 @@
 
   <script src="./firebase-config.js" onerror="void(0)"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
 
@@ -431,7 +432,8 @@
     const { escapeHtml, isSafeHttpUrl: isSafeUrl, isDirectVideoUrl: isDirectVideo, isHlsUrl: isHls, getYouTubeId, getVimeoId } = utils;
     const isConfigured = () => Boolean(getActiveFirebaseConfig()?.apiKey && getActiveFirebaseConfig()?.projectId);
 
-    let state = { movies: [], tvChannels: [], banners: {}, ads: {}, announcements: {}, settings: {} };
+    let state = { movies: [], tvChannels: [], banners: {}, ads: {}, announcements: {}, settings: {}, rtdbError: "" };
+    let authState = { user: null, isAdmin: false };
     let splashCfg = (() => {
       try { return Object.assign({ enabled: true, poster: "", title: "", sub: "", seconds: 4 }, JSON.parse(localStorage.getItem(KEYS.splash) || "{}")); }
       catch { return { enabled: true, poster: "", title: "", sub: "", seconds: 4 }; }
@@ -462,7 +464,12 @@
       if (!e.target.closest("input, textarea")) e.preventDefault();
     });
 
-    function saveCache() { try { localStorage.setItem(KEYS.cache, JSON.stringify(state)); } catch {} }
+    function saveCache() {
+      try {
+        const { rtdbError, ...safeState } = state;
+        localStorage.setItem(KEYS.cache, JSON.stringify(safeState));
+      } catch {}
+    }
     function loadCache() {
       try {
         const c = JSON.parse(localStorage.getItem(KEYS.cache) || "null");
@@ -540,9 +547,12 @@
       } else if (!isConfigured()) {
         strip.classList.add("warn");
         text.textContent = "Firebase config बाकी है";
+      } else if (state.rtdbError) {
+        strip.classList.add("warn");
+        text.textContent = `RTDB sync issue (${state.rtdbError}) — Rules/URL चेक करें`;
       } else {
         strip.classList.remove("warn");
-        text.textContent = ann || `Live synced • ${state.movies.length} published titles`;
+        text.textContent = ann || `Live synced (asia-southeast1) • ${state.movies.length} published titles`;
       }
     }
 
@@ -845,6 +855,19 @@
     }
     function clearHistory() { localStorage.removeItem(KEYS.hist); renderMe(); }
     function renderMe() {
+      const greeting = document.getElementById("meGreeting");
+      const subInfo = document.getElementById("meSubInfo");
+      const avatar = document.getElementById("meAvatar");
+      if (authState.user) {
+        const email = authState.user.email || "Admin";
+        avatar.textContent = email[0].toUpperCase();
+        greeting.textContent = authState.isAdmin ? "Admin Signed In" : email;
+        subInfo.textContent = authState.isAdmin ? `UID verified • ${email}` : email;
+      } else {
+        avatar.textContent = "M";
+        greeting.textContent = "Guest";
+        subInfo.textContent = "Local Watchlist & History";
+      }
       const h = getArr(KEYS.hist);
       document.getElementById("historyRow").innerHTML = h.length
         ? h.map(x => `<div class="empty-box" style="min-width:130px;padding:12px;cursor:pointer;" onclick="openDetailsModal('${escapeHtml(x.id)}')">${escapeHtml(x.title)}</div>`).join("")
@@ -908,20 +931,43 @@
       if (!firebase.apps.length) firebase.initializeApp(getActiveFirebaseConfig());
       const db = firebase.database();
 
+      if (typeof firebase.auth === "function") {
+        firebase.auth().onAuthStateChanged((user) => {
+          authState.user = user || null;
+          authState.isAdmin = false;
+          renderMe();
+          if (user) {
+            db.ref(`admins/${user.uid}`).once("value", (snap) => {
+              authState.isAdmin = snap.val() === true;
+              renderMe();
+            }, () => {
+              authState.isAdmin = false;
+              renderMe();
+            });
+          }
+        });
+      }
+
+      const handleDbError = (err) => {
+        state.rtdbError = err?.code || "permission_denied";
+        renderStatus();
+      };
+
       db.ref("movies").orderByChild("status").equalTo("published").on("value", (snap) => {
+        state.rtdbError = "";
         const raw = snap.val() || {};
         state.movies = Object.entries(raw).map(([id, data]) => ({ id, ...data }));
         saveCache(); populateFilters(); renderStatus(); renderHome(); renderFind(); renderMe();
-      }, () => renderStatus());
+      }, handleDbError);
 
       db.ref("tvChannels").on("value", (snap) => {
         state.tvChannels = Object.entries(snap.val() || {}).map(([id, data]) => ({ id, ...data }));
         saveCache(); renderTvChannels();
-      });
-      db.ref("banners").on("value", (snap) => { state.banners = snap.val() || {}; saveCache(); renderHero(); });
-      db.ref("announcements").on("value", (snap) => { state.announcements = snap.val() || {}; saveCache(); renderStatus(); });
-      db.ref("settings").on("value", (snap) => { state.settings = snap.val() || {}; saveCache(); applySplashUi(); });
-      db.ref("ads").on("value", (snap) => { state.ads = snap.val() || {}; saveCache(); maybeShowPromoPopup(); });
+      }, handleDbError);
+      db.ref("banners").on("value", (snap) => { state.banners = snap.val() || {}; saveCache(); renderHero(); }, handleDbError);
+      db.ref("announcements").on("value", (snap) => { state.announcements = snap.val() || {}; saveCache(); renderStatus(); }, handleDbError);
+      db.ref("settings").on("value", (snap) => { state.settings = snap.val() || {}; saveCache(); applySplashUi(); }, handleDbError);
+      db.ref("ads").on("value", (snap) => { state.ads = snap.val() || {}; saveCache(); maybeShowPromoPopup(); }, handleDbError);
     }
 
     function renderAll() { populateFilters(); renderStatus(); renderHome(); renderFind(); renderTvChannels(); renderMe(); }
