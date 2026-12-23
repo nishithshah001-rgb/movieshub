@@ -5,19 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MoviesHub — Admin Panel</title>
   <style>
-    :root {
-      --bg: #0b1514;
-      --surface: #122120;
-      --surface-2: #192d2c;
-      --text: #eef7f6;
-      --muted: #8fa9a6;
-      --accent: #14b8a6;
-      --accent-ink: #04201d;
-      --danger: #ef4444;
-      --border: #243e3c;
-    }
+    :root { --bg: #0b1514; --surface: #122120; --surface-2: #192d2c; --text: #eef7f6; --muted: #8fa9a6; --accent: #14b8a6; --accent-ink: #04201d; --danger: #ef4444; --border: #243e3c; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 920px; margin: 0 auto; }
+    body { background: var(--bg); color: var(--text); padding: 16px; max-width: 980px; margin: 0 auto; }
     .hidden { display: none !important; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -38,279 +28,192 @@
   </style>
 </head>
 <body>
-  <div class="card row">
-    <div>
-      <h2 style="font-size:18px;">MoviesHub Admin</h2>
-      <div id="authMeta" style="font-size:12px;color:var(--muted);">Firebase RTDB Admin Console</div>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <a class="btn secondary" href="./index.html">← index.html</a>
-      <button id="logoutBtn" class="btn secondary hidden" onclick="logout()">Logout</button>
+  <div class="card">
+    <div class="row">
+      <div>
+        <h2>MoviesHub Admin</h2>
+        <div id="authMeta" style="font-size:12px;color:var(--muted);">Firebase RTDB Admin Console</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <a class="btn secondary" href="./index.html">← index.html</a>
+        <button id="logoutBtn" class="btn danger hidden" onclick="logout()">Logout</button>
+      </div>
     </div>
   </div>
 
   <div id="statusBox" class="status">Ready</div>
 
-  <!-- Login Card -->
-  <div id="loginCard" class="card" style="max-width:440px;margin:0 auto 14px;">
+  <div id="loginCard" class="card">
     <h3 style="margin-bottom:10px;">Admin Login</h3>
     <label for="loginEmail">Email</label>
-    <input id="loginEmail" type="email" value="nishithshah001@gmail.com" autocomplete="email" />
+    <input id="loginEmail" type="email" placeholder="admin@example.com" />
     <label for="loginPass">Password</label>
-    <input id="loginPass" type="password" placeholder="Password daalo" autocomplete="current-password" />
-    <button class="btn" style="width:100%;justify-content:center;" onclick="login()">Sign In</button>
+    <input id="loginPass" type="password" placeholder="••••••••" />
+    <button class="btn" onclick="login()">Sign In</button>
   </div>
 
-  <!-- Admin Dashboard -->
   <div id="adminPanel" class="hidden">
     <div class="tabs">
-      <button class="btn" id="tabMoviesBtn" onclick="switchAdminTab('movies')">Movies</button>
-      <button class="btn secondary" id="tabSiteBtn" onclick="switchAdminTab('site')">Hero & Notice</button>
+      <button id="tabMoviesBtn" class="btn" onclick="switchAdminTab('movies')">Movies &amp; Series</button>
+      <button id="tabSiteBtn" class="btn secondary" onclick="switchAdminTab('site')">Hero &amp; Notice</button>
+      <button id="tabTvBtn" class="btn secondary" onclick="switchAdminTab('tv')">TV Channels</button>
     </div>
 
     <div id="sectionMovies">
       <div class="card">
         <div class="row" style="margin-bottom:10px;">
-          <h3 id="formHeading">Add New Movie</h3>
+          <h3 id="formHeading">Add New Movie / Series</h3>
           <button class="btn secondary" onclick="resetMovieForm()">Clear Form</button>
         </div>
         <input id="movieId" type="hidden" />
         <div class="grid-2">
-          <div>
-            <label for="mTitle">Title *</label>
-            <input id="mTitle" placeholder="Movie / Series name" />
-          </div>
-          <div>
-            <label for="mStatus">Status</label>
-            <select id="mStatus">
-              <option value="published">published</option>
-              <option value="draft">draft</option>
-            </select>
-          </div>
-          <div>
-            <label for="mCategory">Category</label>
-            <select id="mCategory">
-              <option value="Movie">Movie</option>
-              <option value="Web Series">Web Series</option>
-              <option value="Shows">Shows</option>
-              <option value="Anime">Anime</option>
-            </select>
-          </div>
-          <div>
-            <label for="mGenre">Genre</label>
-            <select id="mGenre">
-              <option>Comedy Movie</option>
-              <option>Romantic Movie</option>
-              <option>Action Movies</option>
-              <option>Marvel Movie</option>
-              <option>War Movies</option>
-              <option>Reality Shows</option>
-              <option>Crime</option>
-              <option>Mystery</option>
-              <option>Gujarati Movies</option>
-              <option>Tamil Movies</option>
-            </select>
-          </div>
-          <div>
-            <label for="mSection">Section</label>
-            <select id="mSection">
-              <option value="trending">trending</option>
-              <option value="new_releases">new_releases</option>
-              <option value="upcoming">upcoming</option>
-              <option value="catalog">catalog</option>
-            </select>
-          </div>
-          <div>
-            <label for="mYear">Year</label>
-            <input id="mYear" placeholder="2026" />
-          </div>
-          <div>
-            <label for="mLang">Language</label>
-            <input id="mLang" placeholder="Hindi / Gujarati" />
-          </div>
-          <div>
-            <label for="mQuality">Quality</label>
-            <input id="mQuality" placeholder="FHD / 1080p" />
-          </div>
-          <div>
-            <label for="mRating">Rating</label>
-            <input id="mRating" placeholder="8.4" />
-          </div>
-          <div>
-            <label for="mRuntime">Runtime</label>
-            <input id="mRuntime" placeholder="2h 10m" />
-          </div>
-          <div>
-            <label for="mPoster">Poster URL</label>
-            <input id="mPoster" placeholder="https://..." />
-          </div>
-          <div>
-            <label for="mBackdrop">Backdrop URL</label>
-            <input id="mBackdrop" placeholder="https://..." />
-          </div>
-          <div>
-            <label for="mVideoUrl">Video / Stream URL</label>
-            <input id="mVideoUrl" placeholder="https://..." />
-          </div>
-          <div>
-            <label for="mTrailerUrl">Trailer URL</label>
-            <input id="mTrailerUrl" placeholder="https://..." />
-          </div>
-          <div>
-            <label for="mCast">Cast (comma separated)</label>
-            <input id="mCast" placeholder="Actor 1, Actor 2" />
-          </div>
-          <div>
-            <label for="mTags">Tags</label>
-            <input id="mTags" placeholder="action, dubbed" />
-          </div>
+          <div><label for="mTitle">Title *</label><input id="mTitle" /></div>
+          <div><label for="mStatus">Status</label><select id="mStatus"><option value="published">published</option><option value="draft">draft</option></select></div>
+          <div><label for="mCategory">Category</label><select id="mCategory"><option value="Movie">Movie</option><option value="Web Series">Web Series</option><option value="Shows">Shows</option><option value="Anime">Anime</option></select></div>
+          <div><label for="mGenre">Genre</label><select id="mGenre"><option>Comedy Movie</option><option>Romantic Movie</option><option>Action Movies</option><option>Marvel Movie</option><option>War Movies</option><option>Reality Shows</option><option>Crime</option><option>Mystery</option><option>Gujarati Movies</option><option>Tamil Movies</option></select></div>
+          <div><label for="mSection">Section</label><select id="mSection"><option value="trending">trending</option><option value="new_releases">new_releases</option><option value="upcoming">upcoming</option><option value="catalog">catalog</option></select></div>
+          <div><label for="mPlatform">Platform</label><input id="mPlatform" placeholder="NETFLIX / JioHotstar / Z5 / Prime" /></div>
+          <div><label for="mYear">Year</label><input id="mYear" /></div>
+          <div><label for="mLang">Language</label><input id="mLang" /></div>
+          <div><label for="mQuality">Quality</label><input id="mQuality" /></div>
+          <div><label for="mRating">Rating</label><input id="mRating" /></div>
+          <div><label for="mRuntime">Runtime</label><input id="mRuntime" /></div>
+          <div><label for="mReleaseDate">Release Date/Time (72h window)</label><input id="mReleaseDate" type="datetime-local" /></div>
+          <div><label for="mPoster">Poster URL</label><input id="mPoster" /></div>
+          <div><label for="mBackdrop">Backdrop URL</label><input id="mBackdrop" /></div>
+          <div><label for="mVideoUrl">Video / HLS / Embed URL</label><input id="mVideoUrl" /></div>
+          <div><label for="mTrailerUrl">Trailer URL</label><input id="mTrailerUrl" /></div>
+          <div><label for="mCast">Cast</label><input id="mCast" /></div>
+          <div><label for="mTags">Tags</label><input id="mTags" /></div>
         </div>
+        <label for="mSeasonsJson">Seasons &amp; Episodes JSON (for Web Series / Anime)</label>
+        <textarea id="mSeasonsJson" placeholder='[{"season":1,"episodes":[{"ep":1,"title":"Ep 1","url":"https://...m3u8"}]}]'></textarea>
         <label for="mDesc">Description</label>
-        <textarea id="mDesc" placeholder="Short plot summary..."></textarea>
+        <textarea id="mDesc"></textarea>
+        <label class="check-row"><input id="mLatest72h" type="checkbox" /> Enable 72h Premium First (Latest Release)</label>
         <label class="check-row"><input id="mFeatured" type="checkbox" /> Set as Hero Featured</label>
-        <button class="btn" onclick="saveMovie()">Save Movie</button>
+        <button class="btn" onclick="saveMovie()">Save Title</button>
       </div>
-
       <div class="card">
-        <h3 style="margin-bottom:10px;">All Movies (<span id="movieCount">0</span>)</h3>
+        <h3 style="margin-bottom:10px;">All Titles (<span id="movieCount">0</span>)</h3>
         <div id="moviesList">Loading...</div>
       </div>
     </div>
 
     <div id="sectionSite" class="hidden">
       <div class="card">
-        <h3 style="margin-bottom:10px;">Hero Banner</h3>
-        <label for="bBadge">Badge</label>
-        <input id="bBadge" placeholder="FEATURED" />
-        <label for="bTitle">Hero Title</label>
-        <input id="bTitle" placeholder="MoviesHub Catalogue" />
-        <label for="bSub">Hero Subtitle</label>
-        <input id="bSub" placeholder="Stream live titles..." />
-        <label for="bBackdrop">Hero Backdrop URL</label>
-        <input id="bBackdrop" placeholder="https://..." />
+        <h3 style="margin-bottom:10px;">Hero Banner (syncs banners + hero)</h3>
+        <label for="bBadge">Badge</label><input id="bBadge" />
+        <label for="bTitle">Hero Title</label><input id="bTitle" />
+        <label for="bSub">Hero Subtitle</label><input id="bSub" />
+        <label for="bBackdrop">Hero Backdrop URL</label><input id="bBackdrop" />
         <button class="btn" onclick="saveBanner()">Save Banner</button>
       </div>
-
       <div class="card">
-        <h3 style="margin-bottom:10px;">Announcement Strip</h3>
+        <h3 style="margin-bottom:10px;">Announcement Strip (syncs announcements + notice)</h3>
         <label class="check-row"><input id="aActive" type="checkbox" /> Active</label>
-        <label for="aMessage">Message</label>
-        <input id="aMessage" placeholder="New movies added!" />
+        <label for="aMessage">Message</label><input id="aMessage" />
         <button class="btn" onclick="saveAnnouncement()">Save Announcement</button>
+      </div>
+    </div>
+
+    <div id="sectionTv" class="hidden">
+      <div class="card">
+        <h3 style="margin-bottom:10px;">Add / Edit TV Channel</h3>
+        <input id="channelId" type="hidden" />
+        <div class="grid-2">
+          <div><label for="cName">Channel Name *</label><input id="cName" /></div>
+          <div><label for="cCat">Category</label><input id="cCat" placeholder="Live Cricket / News / Movies" /></div>
+          <div><label for="cLang">Language</label><input id="cLang" placeholder="Hindi / English" /></div>
+          <div><label for="cStream">Stream URL (.m3u8 / .mp4 / embed)</label><input id="cStream" /></div>
+        </div>
+        <button class="btn" onclick="saveChannel()">Save Channel</button>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:10px;">Channels (<span id="channelCount">0</span>)</h3>
+        <div id="channelsList">Loading...</div>
       </div>
     </div>
   </div>
 
-  <script src="./firebase-config.js" onerror="void(0)"></script>
+  <script src="./firebase-config.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <script>
-    const FALLBACK_CONFIG = {
-      apiKey: "AIzaSyCSqGJtkw1A-A5cE8HV2jxzu2A_vGoRq3E",
-      authDomain: "movieshub-e26fb.firebaseapp.com",
-      databaseURL: "https://movieshub-e26fb-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "movieshub-e26fb",
-      storageBucket: "movieshub-e26fb.firebasestorage.app",
-      messagingSenderId: "461467699994",
-      appId: "1:461467699994:web:f32a687dc8df67872b3aa3",
-      measurementId: "G-SPJ76KQNBJ"
-    };
-
-    const cfg = Object.assign({}, FALLBACK_CONFIG, window.MOVIESHUB_FIREBASE_CONFIG || {});
+    const cfg = window.MOVIESHUB_FIREBASE_CONFIG;
     if (!firebase.apps.length) firebase.initializeApp(cfg);
     const auth = firebase.auth();
     const db = firebase.database();
-
     let moviesCache = {};
+    let channelsCache = {};
+    let bound = false;
 
     function setStatus(msg, isErr = false) {
       const el = document.getElementById("statusBox");
       el.textContent = msg;
       el.classList.toggle("err", isErr);
     }
-
-    function esc(s) {
-      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-    }
+    function esc(s) { return (window.MHUtils?.escapeHtml || (v => String(v ?? "")))(s); }
 
     function switchAdminTab(tab) {
-      document.getElementById("sectionMovies").classList.toggle("hidden", tab !== "movies");
-      document.getElementById("sectionSite").classList.toggle("hidden", tab !== "site");
-      document.getElementById("tabMoviesBtn").classList.toggle("secondary", tab !== "movies");
-      document.getElementById("tabSiteBtn").classList.toggle("secondary", tab !== "site");
+      ["movies","site","tv"].forEach(t => {
+        document.getElementById("section" + t[0].toUpperCase() + t.slice(1)).classList.toggle("hidden", t !== tab);
+        const btnId = t === "movies" ? "tabMoviesBtn" : t === "site" ? "tabSiteBtn" : "tabTvBtn";
+        document.getElementById(btnId).classList.toggle("secondary", t !== tab);
+      });
     }
 
     async function login() {
       const email = document.getElementById("loginEmail").value.trim();
       const pass = document.getElementById("loginPass").value;
       if (!email || !pass) return setStatus("Email aur password dono bharo.", true);
-      try {
-        await auth.signInWithEmailAndPassword(email, pass);
-      } catch (e) {
-        setStatus("Login failed: " + (e.message || e.code), true);
-      }
+      try { await auth.signInWithEmailAndPassword(email, pass); }
+      catch (e) { setStatus("Login failed: " + (e.message || e.code), true); }
     }
-
-    async function logout() {
-      await auth.signOut();
-    }
+    async function logout() { await auth.signOut(); }
 
     auth.onAuthStateChanged(async (user) => {
       const loginCard = document.getElementById("loginCard");
       const panel = document.getElementById("adminPanel");
       const logoutBtn = document.getElementById("logoutBtn");
       const meta = document.getElementById("authMeta");
-
       if (!user) {
-        loginCard.classList.remove("hidden");
-        panel.classList.add("hidden");
-        logoutBtn.classList.add("hidden");
-        meta.textContent = "Signed out";
-        setStatus("Admin email aur password se login karo.");
+        loginCard.classList.remove("hidden"); panel.classList.add("hidden"); logoutBtn.classList.add("hidden");
+        meta.textContent = "Signed out"; setStatus("Admin email aur password se login karo.");
         return;
       }
-
-      logoutBtn.classList.remove("hidden");
-      meta.textContent = `${user.email} • UID: ${user.uid}`;
-
       try {
         const snap = await db.ref(`admins/${user.uid}`).once("value");
         if (snap.val() !== true) {
-          loginCard.classList.remove("hidden");
-          panel.classList.add("hidden");
+          await auth.signOut();
           setStatus(`Access denied: admins/${user.uid} true nahi hai.`, true);
           return;
         }
-        loginCard.classList.add("hidden");
-        panel.classList.remove("hidden");
+        logoutBtn.classList.remove("hidden");
+        meta.textContent = `${user.email} • UID: ${user.uid}`;
+        loginCard.classList.add("hidden"); panel.classList.remove("hidden");
         setStatus("Admin verified. Live RTDB connected.");
         bindListeners();
       } catch (e) {
+        await auth.signOut();
         setStatus("Admin check error: " + (e.code || e.message), true);
       }
     });
 
-    let bound = false;
     function bindListeners() {
-      if (bound) return;
-      bound = true;
-
-      db.ref("movies").on("value", (snap) => {
-        moviesCache = snap.val() || {};
-        renderMoviesList();
-      }, (e) => setStatus("Movies read error: " + e.code, true));
-
-      db.ref("banners").once("value", (snap) => {
-        const b = snap.val() || {};
+      if (bound) return; bound = true;
+      db.ref("movies").on("value", s => { moviesCache = s.val() || {}; renderMoviesList(); });
+      db.ref("channels").on("value", s => { channelsCache = s.val() || {}; renderChannelsList(); });
+      db.ref("banners").once("value", s => {
+        const b = s.val() || {};
         document.getElementById("bBadge").value = b.heroBadge || "";
         document.getElementById("bTitle").value = b.heroTitle || "";
         document.getElementById("bSub").value = b.heroSubtitle || "";
         document.getElementById("bBackdrop").value = b.heroBackdrop || "";
       });
-
-      db.ref("announcements").once("value", (snap) => {
-        const a = snap.val() || {};
+      db.ref("announcements").once("value", s => {
+        const a = s.val() || {};
         document.getElementById("aActive").checked = Boolean(a.active);
         document.getElementById("aMessage").value = a.message || "";
       });
@@ -320,10 +223,7 @@
       const entries = Object.entries(moviesCache).sort((a, b) => (b[1]?.updatedAt || 0) - (a[1]?.updatedAt || 0));
       document.getElementById("movieCount").textContent = entries.length;
       const box = document.getElementById("moviesList");
-      if (!entries.length) {
-        box.innerHTML = `<div style="color:var(--muted);font-size:13px;">Abhi koi movie nahi hai.</div>`;
-        return;
-      }
+      if (!entries.length) return (box.innerHTML = `<div style="color:var(--muted);font-size:13px;">Abhi koi title nahi hai.</div>`);
       box.innerHTML = entries.map(([id, m]) => `
         <div class="movie-item">
           <div>
@@ -331,8 +231,8 @@
             <div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;">
               <span class="badge">${esc(m.status || "draft")}</span>
               <span class="badge">${esc(m.category || "Movie")}</span>
-              <span class="badge">${esc(m.genre || "")}</span>
-              ${m.featured ? `<span class="badge">FEATURED</span>` : ""}
+              ${m.isLatest72h ? `<span class="badge">72H</span>` : ""}
+              ${Array.isArray(m.seasons) ? `<span class="badge">${m.seasons.length} Seasons</span>` : ""}
             </div>
           </div>
           <div style="display:flex;gap:8px;">
@@ -344,44 +244,43 @@
     }
 
     function editMovie(id) {
-      const m = moviesCache[id];
-      if (!m) return;
+      const m = moviesCache[id]; if (!m) return;
       document.getElementById("movieId").value = id;
-      document.getElementById("formHeading").textContent = "Edit Movie";
-      document.getElementById("mTitle").value = m.title || "";
-      document.getElementById("mStatus").value = m.status || "published";
-      document.getElementById("mCategory").value = m.category || "Movie";
-      document.getElementById("mGenre").value = m.genre || "Comedy Movie";
-      document.getElementById("mSection").value = m.section || "trending";
-      document.getElementById("mYear").value = m.year || "";
-      document.getElementById("mLang").value = m.language || "";
-      document.getElementById("mQuality").value = m.quality || "";
-      document.getElementById("mRating").value = m.rating || "";
-      document.getElementById("mRuntime").value = m.runtime || "";
-      document.getElementById("mPoster").value = m.poster || "";
-      document.getElementById("mBackdrop").value = m.backdrop || "";
-      document.getElementById("mVideoUrl").value = m.videoUrl || "";
-      document.getElementById("mTrailerUrl").value = m.trailerUrl || "";
-      document.getElementById("mCast").value = m.cast || "";
-      document.getElementById("mTags").value = m.tags || "";
-      document.getElementById("mDesc").value = m.description || "";
+      document.getElementById("formHeading").textContent = "Edit Title";
+      const map = {
+        mTitle: m.title, mStatus: m.status || "published", mCategory: m.category || "Movie",
+        mGenre: m.genre || "Comedy Movie", mSection: m.section || "trending", mPlatform: m.platform || "",
+        mYear: m.year || "", mLang: m.language || "", mQuality: m.quality || "", mRating: m.rating || "",
+        mRuntime: m.runtime || "", mReleaseDate: m.releaseDate || "", mPoster: m.poster || "",
+        mBackdrop: m.backdrop || "", mVideoUrl: m.videoUrl || "", mTrailerUrl: m.trailerUrl || "",
+        mCast: m.cast || "", mTags: m.tags || "", mDesc: m.description || "",
+        mSeasonsJson: m.seasons ? JSON.stringify(m.seasons) : ""
+      };
+      Object.entries(map).forEach(([k, v]) => { document.getElementById(k).value = v; });
+      document.getElementById("mLatest72h").checked = Boolean(m.isLatest72h);
       document.getElementById("mFeatured").checked = Boolean(m.featured);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function resetMovieForm() {
       document.getElementById("movieId").value = "";
-      document.getElementById("formHeading").textContent = "Add New Movie";
-      ["mTitle","mYear","mLang","mQuality","mRating","mRuntime","mPoster","mBackdrop","mVideoUrl","mTrailerUrl","mCast","mTags","mDesc"]
-        .forEach(id => document.getElementById(id).value = "");
+      document.getElementById("formHeading").textContent = "Add New Movie / Series";
+      ["mTitle","mPlatform","mYear","mLang","mQuality","mRating","mRuntime","mReleaseDate","mPoster","mBackdrop","mVideoUrl","mTrailerUrl","mCast","mTags","mSeasonsJson","mDesc"]
+        .forEach(id => { document.getElementById(id).value = ""; });
       document.getElementById("mStatus").value = "published";
+      document.getElementById("mLatest72h").checked = false;
       document.getElementById("mFeatured").checked = false;
     }
 
     async function saveMovie() {
       const title = document.getElementById("mTitle").value.trim();
       if (!title) return setStatus("Title zaroori hai.", true);
-
+      let seasons = null;
+      const rawSeasons = document.getElementById("mSeasonsJson").value.trim();
+      if (rawSeasons) {
+        try { seasons = JSON.parse(rawSeasons); }
+        catch { return setStatus("Seasons JSON valid nahi hai.", true); }
+      }
       const id = document.getElementById("movieId").value.trim();
       const payload = {
         title,
@@ -389,11 +288,13 @@
         category: document.getElementById("mCategory").value,
         genre: document.getElementById("mGenre").value,
         section: document.getElementById("mSection").value,
+        platform: document.getElementById("mPlatform").value.trim(),
         year: document.getElementById("mYear").value.trim(),
         language: document.getElementById("mLang").value.trim(),
         quality: document.getElementById("mQuality").value.trim(),
         rating: document.getElementById("mRating").value.trim(),
         runtime: document.getElementById("mRuntime").value.trim(),
+        releaseDate: document.getElementById("mReleaseDate").value,
         poster: document.getElementById("mPoster").value.trim(),
         backdrop: document.getElementById("mBackdrop").value.trim(),
         videoUrl: document.getElementById("mVideoUrl").value.trim(),
@@ -401,58 +302,70 @@
         cast: document.getElementById("mCast").value.trim(),
         tags: document.getElementById("mTags").value.trim(),
         description: document.getElementById("mDesc").value.trim(),
+        seasons,
+        isLatest72h: document.getElementById("mLatest72h").checked,
         featured: document.getElementById("mFeatured").checked,
         updatedAt: Date.now()
       };
-
+      if (!id) payload.createdAt = Date.now();
       try {
-        if (id) {
-          await db.ref(`movies/${id}`).update(payload);
-          setStatus(`Updated: ${title}`);
-        } else {
-          await db.ref("movies").push(payload);
-          setStatus(`Saved & published: ${title}`);
-          resetMovieForm();
-        }
-      } catch (e) {
-        setStatus("Save error: " + (e.code || e.message), true);
-      }
+        if (id) { await db.ref(`movies/${id}`).update(payload); setStatus(`Updated: ${title}`); }
+        else { await db.ref("movies").push(payload); setStatus(`Saved: ${title}`); resetMovieForm(); }
+      } catch (e) { setStatus("Save error: " + (e.code || e.message), true); }
     }
 
     async function deleteMovie(id) {
-      if (!confirm("Is movie ko delete karna hai?")) return;
-      try {
-        await db.ref(`movies/${id}`).remove();
-        setStatus("Movie deleted.");
-      } catch (e) {
-        setStatus("Delete error: " + (e.code || e.message), true);
-      }
+      if (!confirm("Delete karna hai?")) return;
+      await db.ref(`movies/${id}`).remove();
+      setStatus("Deleted.");
     }
 
     async function saveBanner() {
-      try {
-        await db.ref("banners").set({
-          heroBadge: document.getElementById("bBadge").value.trim(),
-          heroTitle: document.getElementById("bTitle").value.trim(),
-          heroSubtitle: document.getElementById("bSub").value.trim(),
-          heroBackdrop: document.getElementById("bBackdrop").value.trim()
-        });
-        setStatus("Hero banner saved.");
-      } catch (e) {
-        setStatus("Banner error: " + (e.code || e.message), true);
-      }
+      const data = {
+        heroBadge: document.getElementById("bBadge").value.trim(),
+        heroTitle: document.getElementById("bTitle").value.trim(),
+        heroSubtitle: document.getElementById("bSub").value.trim(),
+        heroBackdrop: document.getElementById("bBackdrop").value.trim()
+      };
+      await Promise.all([db.ref("banners").set(data), db.ref("hero").set(data)]);
+      setStatus("Banner synced (banners + hero).");
     }
 
     async function saveAnnouncement() {
-      try {
-        await db.ref("announcements").set({
-          active: document.getElementById("aActive").checked,
-          message: document.getElementById("aMessage").value.trim()
-        });
-        setStatus("Announcement saved.");
-      } catch (e) {
-        setStatus("Announcement error: " + (e.code || e.message), true);
-      }
+      const data = {
+        active: document.getElementById("aActive").checked,
+        message: document.getElementById("aMessage").value.trim()
+      };
+      await Promise.all([db.ref("announcements").set(data), db.ref("notice").set(data)]);
+      setStatus("Announcement synced (announcements + notice).");
+    }
+
+    function renderChannelsList() {
+      const entries = Object.entries(channelsCache);
+      document.getElementById("channelCount").textContent = entries.length;
+      const box = document.getElementById("channelsList");
+      box.innerHTML = entries.length
+        ? entries.map(([id, c]) => `<div class="movie-item"><div><strong>${esc(c.name || "")}</strong> <span class="badge">${esc(c.category || "All")}</span></div><button class="btn danger" onclick="deleteChannel('${esc(id)}')">Delete</button></div>`).join("")
+        : `<div style="color:var(--muted);font-size:13px;">No channels yet.</div>`;
+    }
+
+    async function saveChannel() {
+      const name = document.getElementById("cName").value.trim();
+      const streamUrl = document.getElementById("cStream").value.trim();
+      if (!name || !streamUrl) return setStatus("Channel name aur stream URL zaroori hai.", true);
+      const id = document.getElementById("channelId").value.trim();
+      const payload = { name, category: document.getElementById("cCat").value.trim() || "All", language: document.getElementById("cLang").value.trim() || "Hindi", streamUrl };
+      if (id) await db.ref(`channels/${id}`).update(payload);
+      else await db.ref("channels").push(payload);
+      document.getElementById("channelId").value = "";
+      document.getElementById("cName").value = "";
+      document.getElementById("cStream").value = "";
+      setStatus("Channel saved.");
+    }
+
+    async function deleteChannel(id) {
+      await db.ref(`channels/${id}`).remove();
+      setStatus("Channel deleted.");
     }
   </script>
 </body>
