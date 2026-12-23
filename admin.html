@@ -36,7 +36,7 @@
       </div>
       <div style="display:flex;gap:8px;">
         <a class="btn secondary" href="./index.html">← index.html</a>
-        <button id="logoutBtn" class="btn danger hidden" onclick="logout()">Logout</button>
+        <button id="logoutBtn" class="btn danger hidden" type="button">Logout</button>
       </div>
     </div>
   </div>
@@ -49,21 +49,21 @@
     <input id="loginEmail" type="email" placeholder="admin@example.com" />
     <label for="loginPass">Password</label>
     <input id="loginPass" type="password" placeholder="••••••••" />
-    <button class="btn" onclick="login()">Sign In</button>
+    <button id="loginBtn" class="btn" type="button">Sign In</button>
   </div>
 
   <div id="adminPanel" class="hidden">
     <div class="tabs">
-      <button id="tabMoviesBtn" class="btn" onclick="switchAdminTab('movies')">Movies &amp; Series</button>
-      <button id="tabSiteBtn" class="btn secondary" onclick="switchAdminTab('site')">Hero &amp; Notice</button>
-      <button id="tabTvBtn" class="btn secondary" onclick="switchAdminTab('tv')">TV Channels</button>
+      <button id="tabMoviesBtn" class="btn" type="button" data-tab="movies">Movies &amp; Series</button>
+      <button id="tabSiteBtn" class="btn secondary" type="button" data-tab="site">Hero &amp; Notice</button>
+      <button id="tabTvBtn" class="btn secondary" type="button" data-tab="tv">TV Channels</button>
     </div>
 
     <div id="sectionMovies">
       <div class="card">
         <div class="row" style="margin-bottom:10px;">
           <h3 id="formHeading">Add New Movie / Series</h3>
-          <button class="btn secondary" onclick="resetMovieForm()">Clear Form</button>
+          <button id="clearFormBtn" class="btn secondary" type="button">Clear Form</button>
         </div>
         <input id="movieId" type="hidden" />
         <div class="grid-2">
@@ -92,7 +92,7 @@
         <textarea id="mDesc"></textarea>
         <label class="check-row"><input id="mLatest72h" type="checkbox" /> Enable 72h Premium First (Latest Release)</label>
         <label class="check-row"><input id="mFeatured" type="checkbox" /> Set as Hero Featured</label>
-        <button class="btn" onclick="saveMovie()">Save Title</button>
+        <button id="saveMovieBtn" class="btn" type="button">Save Title</button>
       </div>
       <div class="card">
         <h3 style="margin-bottom:10px;">All Titles (<span id="movieCount">0</span>)</h3>
@@ -107,13 +107,13 @@
         <label for="bTitle">Hero Title</label><input id="bTitle" />
         <label for="bSub">Hero Subtitle</label><input id="bSub" />
         <label for="bBackdrop">Hero Backdrop URL</label><input id="bBackdrop" />
-        <button class="btn" onclick="saveBanner()">Save Banner</button>
+        <button id="saveBannerBtn" class="btn" type="button">Save Banner</button>
       </div>
       <div class="card">
         <h3 style="margin-bottom:10px;">Announcement Strip (syncs announcements + notice)</h3>
         <label class="check-row"><input id="aActive" type="checkbox" /> Active</label>
         <label for="aMessage">Message</label><input id="aMessage" />
-        <button class="btn" onclick="saveAnnouncement()">Save Announcement</button>
+        <button id="saveAnnouncementBtn" class="btn" type="button">Save Announcement</button>
       </div>
     </div>
 
@@ -127,7 +127,7 @@
           <div><label for="cLang">Language</label><input id="cLang" placeholder="Hindi / English" /></div>
           <div><label for="cStream">Stream URL (.m3u8 / .mp4 / embed)</label><input id="cStream" /></div>
         </div>
-        <button class="btn" onclick="saveChannel()">Save Channel</button>
+        <button id="saveChannelBtn" class="btn" type="button">Save Channel</button>
       </div>
       <div class="card">
         <h3 style="margin-bottom:10px;">Channels (<span id="channelCount">0</span>)</h3>
@@ -145,6 +145,7 @@
     if (!firebase.apps.length) firebase.initializeApp(cfg);
     const auth = firebase.auth();
     const db = firebase.database();
+    const U = window.MHUtils;
     let moviesCache = {};
     let channelsCache = {};
     let bound = false;
@@ -154,14 +155,15 @@
       el.textContent = msg;
       el.classList.toggle("err", isErr);
     }
-    function esc(s) { return (window.MHUtils?.escapeHtml || (v => String(v ?? "")))(s); }
+    function esc(s) { return (U?.escapeHtml || (v => String(v ?? "")))(s); }
 
     function switchAdminTab(tab) {
       ["movies","site","tv"].forEach(t => {
         document.getElementById("section" + t[0].toUpperCase() + t.slice(1)).classList.toggle("hidden", t !== tab);
-        const btnId = t === "movies" ? "tabMoviesBtn" : t === "site" ? "tabSiteBtn" : "tabTvBtn";
-        document.getElementById(btnId).classList.toggle("secondary", t !== tab);
       });
+      document.getElementById("tabMoviesBtn").classList.toggle("secondary", tab !== "movies");
+      document.getElementById("tabSiteBtn").classList.toggle("secondary", tab !== "site");
+      document.getElementById("tabTvBtn").classList.toggle("secondary", tab !== "tv");
     }
 
     async function login() {
@@ -231,13 +233,14 @@
             <div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;">
               <span class="badge">${esc(m.status || "draft")}</span>
               <span class="badge">${esc(m.category || "Movie")}</span>
+              ${m.featured ? `<span class="badge">FEATURED</span>` : ""}
               ${m.isLatest72h ? `<span class="badge">72H</span>` : ""}
               ${Array.isArray(m.seasons) ? `<span class="badge">${m.seasons.length} Seasons</span>` : ""}
             </div>
           </div>
           <div style="display:flex;gap:8px;">
-            <button class="btn secondary" onclick="editMovie('${esc(id)}')">Edit</button>
-            <button class="btn danger" onclick="deleteMovie('${esc(id)}')">Delete</button>
+            <button class="btn secondary" type="button" data-action="edit" data-id="${esc(id)}">Edit</button>
+            <button class="btn danger" type="button" data-action="delete" data-id="${esc(id)}">Delete</button>
           </div>
         </div>
       `).join("");
@@ -345,7 +348,7 @@
       document.getElementById("channelCount").textContent = entries.length;
       const box = document.getElementById("channelsList");
       box.innerHTML = entries.length
-        ? entries.map(([id, c]) => `<div class="movie-item"><div><strong>${esc(c.name || "")}</strong> <span class="badge">${esc(c.category || "All")}</span></div><button class="btn danger" onclick="deleteChannel('${esc(id)}')">Delete</button></div>`).join("")
+        ? entries.map(([id, c]) => `<div class="movie-item"><div><strong>${esc(c.name || "")}</strong> <span class="badge">${esc(c.category || "All")}</span></div><button class="btn danger" type="button" data-tv-del="${esc(id)}">Delete</button></div>`).join("")
         : `<div style="color:var(--muted);font-size:13px;">No channels yet.</div>`;
     }
 
@@ -363,10 +366,30 @@
       setStatus("Channel saved.");
     }
 
-    async function deleteChannel(id) {
-      await db.ref(`channels/${id}`).remove();
+    document.getElementById("loginBtn").addEventListener("click", login);
+    document.getElementById("logoutBtn").addEventListener("click", logout);
+    document.getElementById("tabMoviesBtn").addEventListener("click", () => switchAdminTab("movies"));
+    document.getElementById("tabSiteBtn").addEventListener("click", () => switchAdminTab("site"));
+    document.getElementById("tabTvBtn").addEventListener("click", () => switchAdminTab("tv"));
+    document.getElementById("clearFormBtn").addEventListener("click", resetMovieForm);
+    document.getElementById("saveMovieBtn").addEventListener("click", saveMovie);
+    document.getElementById("saveBannerBtn").addEventListener("click", saveBanner);
+    document.getElementById("saveAnnouncementBtn").addEventListener("click", saveAnnouncement);
+    document.getElementById("saveChannelBtn").addEventListener("click", saveChannel);
+
+    document.getElementById("moviesList").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-action][data-id]");
+      if (!btn) return;
+      if (btn.dataset.action === "edit") editMovie(btn.dataset.id);
+      if (btn.dataset.action === "delete") deleteMovie(btn.dataset.id);
+    });
+
+    document.getElementById("channelsList").addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-tv-del]");
+      if (!btn) return;
+      await db.ref(`channels/${btn.dataset.tvDel}`).remove();
       setStatus("Channel deleted.");
-    }
+    });
   </script>
 </body>
 </html>
