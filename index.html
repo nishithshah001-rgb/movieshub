@@ -90,37 +90,37 @@
 </head>
 <body>
   <div id="splashScreen" class="splash">
-    <button id="skipBtn" class="skip-btn" onclick="dismissSplash()">5s skip</button>
+    <button id="skipBtn" class="skip-btn" type="button">5s skip</button>
     <div class="splash-mid">Startup Slot</div>
     <div class="splash-foot">MoviesHub</div>
   </div>
 
   <header class="top-bar">
-    <input id="searchInput" class="search-box" type="search" placeholder="Search..." oninput="renderView()" />
-    <button class="pill ghost" onclick="openPlansModal()">Earn</button>
-    <button class="pill" onclick="openPlansModal()">Plans</button>
+    <input id="searchInput" class="search-box" type="search" placeholder="Search..." />
+    <button class="pill ghost" type="button" data-open-plans="1">Earn</button>
+    <button class="pill" type="button" data-open-plans="1">Plans</button>
   </header>
 
   <nav id="homeSubTabs" class="sub-tabs">
-    <button class="sub-tab active" data-sub="Home" onclick="setSubTab('Home')">Home</button>
-    <button class="sub-tab" data-sub="Shows" onclick="setSubTab('Shows')">Shows</button>
-    <button class="sub-tab" data-sub="Movie" onclick="setSubTab('Movie')">Movie</button>
-    <button class="sub-tab" data-sub="Anime" onclick="setSubTab('Anime')">Anime</button>
+    <button class="sub-tab active" type="button" data-sub="Home">Home</button>
+    <button class="sub-tab" type="button" data-sub="Shows">Shows</button>
+    <button class="sub-tab" type="button" data-sub="Movie">Movie</button>
+    <button class="sub-tab" type="button" data-sub="Anime">Anime</button>
   </nav>
 
   <div id="noticeBox" class="notice"></div>
   <main id="appView"><div class="empty-slot">Loading...</div></main>
 
-  <div id="modalBg" class="modal-bg" onclick="if(event.target===this)tryCloseModal()">
+  <div id="modalBg" class="modal-bg">
     <div id="modalBox" class="modal"></div>
   </div>
 
   <nav class="bottom-nav">
-    <button class="nav-btn active" data-nav="home" onclick="setNav('home')">🏠<span>Home</span></button>
-    <button class="nav-btn" data-nav="find" onclick="setNav('find')">🔎<span>Find</span></button>
-    <button class="nav-btn" data-nav="tv" onclick="setNav('tv')">📺<span>TV</span></button>
-    <button class="nav-btn" data-nav="download" onclick="setNav('download')">⬇️<span>Download</span></button>
-    <button class="nav-btn" data-nav="me" onclick="setNav('me')">😎<span>Me</span></button>
+    <button class="nav-btn active" type="button" data-nav="home">🏠<span>Home</span></button>
+    <button class="nav-btn" type="button" data-nav="find">🔎<span>Find</span></button>
+    <button class="nav-btn" type="button" data-nav="tv">📺<span>TV</span></button>
+    <button class="nav-btn" type="button" data-nav="download">⬇️<span>Download</span></button>
+    <button class="nav-btn" type="button" data-nav="me">😎<span>Me</span></button>
   </nav>
 
   <script src="./firebase-config.js"></script>
@@ -140,14 +140,15 @@
     const TV_CATS = ["All", "History", "Favorite", "Live Cricket", "Sports", "News", "Movies", "Music", "Entertainment", "Kids", "Lifestyle", "Spiritual", "Educational", "LIVE NEWS", "Bengali News Live"];
 
     let movies = [];
+    const moviesById = new Map();
     let channels = [];
-    let heroData = {};
-    let noticeData = {};
+    let channelsFiltered = [];
+    let heroData = {}, noticeData = {}, bannerRaw = {}, heroRaw = {};
     let navTab = "home", subTab = "Home", selectedLang = "";
     let findType = "All Type", findGenre = "All Genre", findPlatform = "All Platform", sortMode = "default";
     let tvCat = "All", tvLang = "All", activeChannel = null;
     let dlTab = "download", modalMode = "movie", selectedPlan = "3m";
-    let activeMovie = null, activeSeasonIdx = 0, activeEpisodeUrl = "";
+    let activeMovie = null, activeSeasonIdx = 0;
     let hlsInstance = null;
 
     let splashLeft = 5;
@@ -164,7 +165,6 @@
       const hay = `${m.section||""} ${m.category||""} ${m.genre||""} ${m.tags||""} ${m.language||""} ${m.title||""}`.toLowerCase();
       return kws.some(k => hay.includes(k));
     }
-
     function destroyHls() { if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; } }
 
     function renderPlayerInto(containerId, url) {
@@ -198,23 +198,27 @@
       renderView();
       if (n === "tv" && activeChannel) renderPlayerInto("tvPlayer", activeChannel.streamUrl);
     }
-    function setSubTab(s) { subTab = s; document.querySelectorAll(".sub-tab").forEach(b => b.classList.toggle("active", b.dataset.sub === s)); renderView(); }
+    function setSubTab(s) {
+      subTab = s;
+      document.querySelectorAll(".sub-tab").forEach(b => b.classList.toggle("active", b.dataset.sub === s));
+      renderView();
+    }
 
     function cardSlotHtml(m, opts = {}) {
       const win = U.get72hWindow(m, isSubscribed());
-      const safeJson = JSON.stringify(m).replace(/'/g, "&#39;");
+      const id = m._id || "";
       const card = `
-        <article class="card" onclick='openMovie(${safeJson})'>
+        <article class="card" data-movie-id="${U.escapeHtml(id)}">
           <div class="poster-slot">
             ${m.poster && U.isSafeHttpUrl(m.poster) ? `<img class="poster-img" src="${U.escapeHtml(m.poster)}" loading="lazy" />` : ""}
-            ${win.active ? `<span class="tag-lock">72h • ${win.hoursLeft}h</span>` : ""}
+            ${win.locked ? `<span class="tag-lock">72h • ${win.hoursLeft}h</span>` : ""}
             ${m.language ? `<span class="tag-lang">${U.escapeHtml(m.language)}</span>` : ""}
             ${m.quality ? `<span class="tag-qual">${U.escapeHtml(m.quality)}</span>` : ""}
             ${m.rating ? `<span class="tag-rate">${U.escapeHtml(m.rating)}</span>` : ""}
           </div>
           <div class="card-title">${U.escapeHtml(m.title || "")}</div>
           <div class="card-meta">${U.escapeHtml([m.category, m.genre].filter(Boolean).join(" • "))}</div>
-          ${opts.listBtn ? `<button class="list-chip-btn" onclick="event.stopPropagation();toggleFav('${U.escapeHtml(m.title || "")}')">+ List</button>` : ""}
+          ${opts.listBtn ? `<button class="list-chip-btn" type="button" data-fav-id="${U.escapeHtml(id)}">+ List</button>` : ""}
         </article>
       `;
       return opts.rank != null ? `<div class="rank-wrap"><span class="rank-num">${opts.rank}</span>${card}</div>` : card;
@@ -231,7 +235,7 @@
 
     function sectionBlock(title, items, opts = {}) {
       return `
-        <div class="sec-head"><div class="sec-title">${U.escapeHtml(title)}</div><button class="sec-more" onclick="setNav('find')">More &gt;</button></div>
+        <div class="sec-head"><div class="sec-title">${U.escapeHtml(title)}</div><button class="sec-more" type="button" data-go-find="1">More &gt;</button></div>
         ${items.length ? `<div class="h-row">${items.slice(0,12).map((m,i) => cardSlotHtml(m, {rank:opts.ranked?i+1:null, listBtn:!!opts.listBtn})).join("")}</div>` : `<div class="empty-slot">Empty slot</div>`}
       `;
     }
@@ -240,7 +244,8 @@
       const base = getBaseFiltered();
       const heroStyle = heroData.heroBackdrop && U.isSafeHttpUrl(heroData.heroBackdrop)
         ? `style="background-image:linear-gradient(180deg,rgba(12,13,16,0.18),rgba(12,13,16,0.95)),url('${U.escapeHtml(heroData.heroBackdrop)}')"` : "";
-      const featured = base[0];
+      const featured = base.find(m => Boolean(m && m.featured)) || base[0];
+
       const rows = subTab === "Shows"
         ? [["Popular TV Shows & WebSeries", base.filter(m=>hasKw(m,["series","show"]))], ["Crime Series", base.filter(m=>hasKw(m,["crime"]))], ["Hilarious Comedy", base.filter(m=>hasKw(m,["comedy"]))]]
         : subTab === "Movie"
@@ -269,11 +274,11 @@
           <span class="badge">${U.escapeHtml(heroData.heroBadge || "FEATURED")}</span>
           <h2 style="font-size:22px;margin-bottom:6px;">${U.escapeHtml(heroData.heroTitle || "")}</h2>
           <p style="color:var(--muted);font-size:13px;margin-bottom:12px;">${U.escapeHtml(heroData.heroSubtitle || "")}</p>
-          ${featured ? `<button class="btn" onclick='openMovie(${JSON.stringify(featured).replace(/'/g,"&#39;")})'>▶ PLAY</button>` : ""}
+          ${featured ? `<button class="btn" type="button" data-movie-id="${U.escapeHtml(featured._id || "")}">▶ PLAY</button>` : ""}
         </section>
-        <div class="promo-banner"><span>72h Premium First (Latest Only) • After 72h Free with Ads</span><button class="pill" onclick="openPlansModal()">Plans</button></div>
-        <div class="sec-head"><div class="sec-title">Explore In Your Language</div>${selectedLang?`<button class="chip active" onclick="selectedLang='';renderView()">Clear</button>`:""}</div>
-        <div class="h-row">${LANGUAGES.map(l=>`<div class="lang-tile ${selectedLang===l?"active":""}" onclick="selectedLang=selectedLang==='${l}'?'':'${l}';renderView()"><strong>${l}</strong><span style="font-size:11px;color:var(--muted);">Filter</span></div>`).join("")}</div>
+        <div class="promo-banner"><span>72h Premium First (Latest Only) • After 72h Free with Ads</span><button class="pill" type="button" data-open-plans="1">Plans</button></div>
+        <div class="sec-head"><div class="sec-title">Explore In Your Language</div>${selectedLang?`<button class="chip active" type="button" data-clear-lang="1">Clear</button>`:""}</div>
+        <div class="h-row">${LANGUAGES.map(l=>`<div class="lang-tile ${selectedLang===l?"active":""}" data-lang="${l}"><strong>${l}</strong><span style="font-size:11px;color:var(--muted);">Filter</span></div>`).join("")}</div>
       `;
       for (const [title, items, opts] of rows) html += sectionBlock(title, items, opts || {});
       return html;
@@ -295,37 +300,32 @@
       if (sortMode==="rating") filtered = [...filtered].sort((a,b)=>(Number(b.rating)||0)-(Number(a.rating)||0));
       if (sortMode==="latest") filtered = [...filtered].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
       return `
-        <div class="chip-row">${FIND_TYPES.map(t=>`<button class="chip ${findType===t?"active":""}" onclick="findType='${t}';renderView()">${t}</button>`).join("")}</div>
-        <div class="chip-row">${FIND_GENRES.map(g=>`<button class="chip ${findGenre===g?"active":""}" onclick="findGenre='${g}';renderView()">${g}</button>`).join("")}</div>
-        <div class="chip-row">${FIND_PLATFORMS.map(p=>`<button class="chip ${findPlatform===p?"active":""}" onclick="findPlatform='${p}';renderView()">${p}</button>`).join("")}</div>
-        <div class="toolbar"><span>Results (${filtered.length})</span><select class="select-mini" onchange="sortMode=this.value;renderView()"><option value="default">Default</option><option value="latest">Latest</option><option value="rating">Top Score</option></select></div>
+        <div class="chip-row">${FIND_TYPES.map(t=>`<button class="chip ${findType===t?"active":""}" type="button" data-find-type="${t}">${t}</button>`).join("")}</div>
+        <div class="chip-row">${FIND_GENRES.map(g=>`<button class="chip ${findGenre===g?"active":""}" type="button" data-find-genre="${g}">${g}</button>`).join("")}</div>
+        <div class="chip-row">${FIND_PLATFORMS.map(p=>`<button class="chip ${findPlatform===p?"active":""}" type="button" data-find-platform="${p}">${p}</button>`).join("")}</div>
+        <div class="toolbar"><span>Results (${filtered.length})</span><select id="sortSelect" class="select-mini"><option value="default" ${sortMode==="default"?"selected":""}>Default</option><option value="latest" ${sortMode==="latest"?"selected":""}>Latest</option><option value="rating" ${sortMode==="rating"?"selected":""}>Top Score</option></select></div>
         ${filtered.length ? `<div class="grid-3">${filtered.map(m=>cardSlotHtml(m)).join("")}</div>` : `<div class="empty-slot">Empty slot</div>`}
       `;
     }
 
     function renderTV() {
-      const list = channels.filter(c => (tvCat==="All"||(c.category||"All")===tvCat) && (tvLang==="All"||(c.language||"")===tvLang));
+      channelsFiltered = channels.filter(c => (tvCat==="All"||(c.category||"All")===tvCat) && (tvLang==="All"||(c.language||"")===tvLang));
       return `
         <div id="tvPlayer" class="player-box"><div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;">${activeChannel?U.escapeHtml(activeChannel.name):"Select channel"}</div></div>
-        <div class="chip-row">${["All","Hindi","English"].map(l=>`<button class="chip ${tvLang===l?"active":""}" onclick="tvLang='${l}';renderView()">${l}</button>`).join("")}</div>
+        <div class="chip-row">${["All","Hindi","English"].map(l=>`<button class="chip ${tvLang===l?"active":""}" type="button" data-tv-lang="${l}">${l}</button>`).join("")}</div>
         <div class="tv-split">
-          <aside class="tv-cats">${TV_CATS.map(c=>`<button class="tv-cat ${tvCat===c?"active":""}" onclick="tvCat='${c}';renderView()">${c}</button>`).join("")}</aside>
-          <section class="tv-list">${list.length ? list.map((c,i)=>`<div class="row-item" onclick='selectChannel(${i})'><span>${U.escapeHtml(c.name||"")}</span><span class="badge">LIVE</span></div>`).join("") : `<div class="empty-slot">Channels slot</div>`}</section>
+          <aside class="tv-cats">${TV_CATS.map(c=>`<button class="tv-cat ${tvCat===c?"active":""}" type="button" data-tv-cat="${c}">${c}</button>`).join("")}</aside>
+          <section class="tv-list">${channelsFiltered.length ? channelsFiltered.map((c,i)=>`<div class="row-item" data-tv-idx="${i}"><span>${U.escapeHtml(c.name||"")}</span><span class="badge">LIVE</span></div>`).join("") : `<div class="empty-slot">Channels slot</div>`}</section>
         </div>
       `;
-    }
-    function selectChannel(i) {
-      const list = channels.filter(c => (tvCat==="All"||(c.category||"All")===tvCat) && (tvLang==="All"||(c.language||"")===tvLang));
-      activeChannel = list[i] || null;
-      if (activeChannel) renderPlayerInto("tvPlayer", activeChannel.streamUrl);
     }
 
     function renderDownload() {
       const favs = JSON.parse(localStorage.getItem("mh_favs") || "[]");
       return `
-        <div class="sub-tabs"><button class="sub-tab ${dlTab==="download"?"active":""}" onclick="dlTab='download';renderView()">Download</button><button class="sub-tab ${dlTab==="share"?"active":""}" onclick="dlTab='share';renderView()">Data-free sharing</button></div>
-        <div class="panel"><h3 style="margin-bottom:6px;">${dlTab==="download"?`Saved (${favs.length})`:"Data-free sharing"}</h3><p style="color:var(--muted);font-size:13px;margin-bottom:12px;">${favs.length?favs.map(U.escapeHtml).join(", "):"Empty slot"}</p><button class="btn secondary" onclick="setNav('find')">Browse Catalog</button></div>
-        <div class="panel"><div class="badge">Premium Exclusive</div><button class="btn" style="width:100%;margin-top:10px;" onclick="openPlansModal()">👑 Subscribe now</button></div>
+        <div class="sub-tabs"><button class="sub-tab ${dlTab==="download"?"active":""}" type="button" data-dl-tab="download">Download</button><button class="sub-tab ${dlTab==="share"?"active":""}" type="button" data-dl-tab="share">Data-free sharing</button></div>
+        <div class="panel"><h3 style="margin-bottom:6px;">${dlTab==="download"?`Saved (${favs.length})`:"Data-free sharing"}</h3><p style="color:var(--muted);font-size:13px;margin-bottom:12px;">${favs.length?favs.map(U.escapeHtml).join(", "):"Empty slot"}</p><button class="btn secondary" type="button" data-go-find="1">Browse Catalog</button></div>
+        <div class="panel"><div class="badge">Premium Exclusive</div><button class="btn" type="button" style="width:100%;margin-top:10px;" data-open-plans="1">👑 Subscribe now</button></div>
       `;
     }
 
@@ -334,8 +334,8 @@
       const favs = JSON.parse(localStorage.getItem("mh_favs") || "[]");
       const rows = ["Parental Controls","Device Authorization Center","Share App","App Language","Preferred Playback Language","Download App for TV","Clear Cache","Version Update","Contact Us","Help Center","Term of Use","Privacy Policy","Delete Account"];
       return `
-        <div class="panel"><div class="row-item" style="padding-top:0;cursor:default;"><div><strong>Membership</strong><div style="font-size:12px;color:var(--muted);">${active?"Active (Demo)":"Free with Ads"}</div></div><button class="pill" onclick="openPlansModal()">Plans</button></div></div>
-        <div class="offer-card"><div class="row-item" style="padding:0;border:none;"><div><div class="badge">Offer</div><strong>Limited Plan</strong></div><button class="pill" onclick="openPlansModal()">Get</button></div></div>
+        <div class="panel"><div class="row-item" style="padding-top:0;cursor:default;"><div><strong>Membership</strong><div style="font-size:12px;color:var(--muted);">${active?"Active (Demo)":"Free with Ads"}</div></div><button class="pill" type="button" data-open-plans="1">Plans</button></div></div>
+        <div class="offer-card"><div class="row-item" style="padding:0;border:none;"><div><div class="badge">Offer</div><strong>Limited Plan</strong></div><button class="pill" type="button" data-open-plans="1">Get</button></div></div>
         <div class="panel"><div class="sec-title" style="margin-bottom:8px;">My Watchlist (${favs.length})</div><p style="color:var(--muted);font-size:13px;">${favs.length?favs.map(U.escapeHtml).join(", "):"Empty slot"}</p></div>
         <div class="panel">${rows.map(r=>`<div class="row-item" style="cursor:default;"><span>${r}</span><span style="color:var(--muted);">&gt;</span></div>`).join("")}</div>
       `;
@@ -348,37 +348,38 @@
       else if (navTab==="tv") box.innerHTML = renderTV();
       else if (navTab==="download") box.innerHTML = renderDownload();
       else box.innerHTML = renderMe();
+      const sortEl = document.getElementById("sortSelect");
+      if (sortEl) sortEl.addEventListener("change", () => { sortMode = sortEl.value; renderView(); });
     }
 
     function openMovie(m) {
       activeMovie = m; activeSeasonIdx = 0; modalMode = "movie";
       const win = U.get72hWindow(m, isSubscribed());
       const seasons = Array.isArray(m.seasons) ? m.seasons : [];
-      activeEpisodeUrl = seasons[0]?.episodes?.[0]?.url || m.videoUrl || "";
       const favs = JSON.parse(localStorage.getItem("mh_favs") || "[]");
       const saved = favs.includes(m.title);
 
       document.getElementById("modalBox").innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;"><h3>${U.escapeHtml(m.title||"")}</h3><button class="btn secondary" onclick="closeModal()">Close</button></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;"><h3>${U.escapeHtml(m.title||"")}</h3><button class="btn secondary" type="button" data-close-modal="1">Close</button></div>
         ${win.locked ? `
-          <div class="panel" style="border-color:var(--accent);"><strong style="color:var(--accent);">72h Premium First (${win.hoursLeft}h left)</strong><p style="font-size:12px;color:var(--muted);margin:6px 0 10px;">Subscription ke baad ya 72h ke baad free with ads.</p><button class="btn" onclick="openPlansModal()">Plans</button></div>
+          <div class="panel" style="border-color:var(--accent);"><strong style="color:var(--accent);">72h Premium First (${win.hoursLeft}h left)</strong><p style="font-size:12px;color:var(--muted);margin:6px 0 10px;">Subscription ke baad ya 72h ke baad free with ads.</p><button class="btn" type="button" data-open-plans="1">Plans</button></div>
         ` : `
           <div id="modalPlayer" class="player-box"></div>
           ${seasons.length ? `
-            <div class="chip-row">${seasons.map((s,i)=>`<button class="chip ${i===0?"active":""}" onclick="switchSeason(${i})">S${U.escapeHtml(s.season||i+1)}</button>`).join("")}</div>
+            <div class="chip-row">${seasons.map((s,i)=>`<button class="chip ${i===0?"active":""}" type="button" data-season-idx="${i}">S${U.escapeHtml(s.season||i+1)}</button>`).join("")}</div>
             <div id="episodeChips" class="chip-row"></div>
           ` : ""}
           <p style="font-size:13px;color:var(--muted);margin:10px 0;">${U.escapeHtml(m.description||"")}</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            ${m.trailerUrl && U.isSafeHttpUrl(m.trailerUrl) ? `<button class="btn secondary" onclick="renderPlayerInto('modalPlayer','${U.escapeHtml(m.trailerUrl)}')">Trailer</button>` : ""}
-            <button class="btn secondary" onclick="toggleFav('${U.escapeHtml(m.title||"")}')">${saved?"✓ Saved":"+ List"}</button>
+            ${m.trailerUrl && U.isSafeHttpUrl(m.trailerUrl) ? `<button class="btn secondary" type="button" data-play-trailer="1">Trailer</button>` : ""}
+            <button class="btn secondary" type="button" data-fav-id="${U.escapeHtml(m._id||"")}">${saved?"✓ Saved":"+ List"}</button>
           </div>
         `}
       `;
       document.getElementById("modalBg").classList.add("open");
       if (!win.locked) {
         if (seasons.length) switchSeason(0);
-        else renderPlayerInto("modalPlayer", activeEpisodeUrl);
+        else renderPlayerInto("modalPlayer", m.videoUrl || "");
       }
     }
 
@@ -387,7 +388,7 @@
       const eps = activeMovie?.seasons?.[idx]?.episodes || [];
       const box = document.getElementById("episodeChips");
       if (!box) return;
-      box.innerHTML = eps.map((e,i)=>`<button class="chip ${i===0?"active":""}" onclick="renderPlayerInto('modalPlayer','${U.escapeHtml(e.url||"")}')">${U.escapeHtml(e.title||`Ep ${i+1}`)}</button>`).join("");
+      box.innerHTML = eps.map((e,i)=>`<button class="chip ${i===0?"active":""}" type="button" data-ep-idx="${i}">${U.escapeHtml(e.title||`Ep ${i+1}`)}</button>`).join("");
       if (eps[0]?.url) renderPlayerInto("modalPlayer", eps[0].url);
     }
 
@@ -396,11 +397,11 @@
       const plans = [["1m","1 Month","₹100",30],["3m","3 Months","₹259",90],["6m","6 Months","₹499",180]];
       const cur = plans.find(p=>p[0]===selectedPlan) || plans[1];
       document.getElementById("modalBox").innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h3>Premium Plan</h3><button class="btn secondary" onclick="tryCloseModal()">Close</button></div>
-        <div class="plan-grid">${plans.map(([id,l,pr])=>`<div class="plan-card ${selectedPlan===id?"active":""}" onclick="selectedPlan='${id}';openPlansModal()"><div>${l}</div><strong style="color:var(--accent);">${pr}</strong></div>`).join("")}</div>
-        <div class="pay-line" onclick="activateDemoPlan(${cur[3]})"><span>UPI (line01)</span><span>${cur[2]} &gt;</span></div>
-        <div class="pay-line" onclick="activateDemoPlan(${cur[3]})"><span>UPI (line02)</span><span>${cur[2]} &gt;</span></div>
-        <div class="pay-line" onclick="activateDemoPlan(${cur[3]})"><span>Card</span><span>${cur[2]} &gt;</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h3>Premium Plan</h3><button class="btn secondary" type="button" data-try-close="1">Close</button></div>
+        <div class="plan-grid">${plans.map(([id,l,pr])=>`<div class="plan-card ${selectedPlan===id?"active":""}" data-plan-id="${id}"><div>${l}</div><strong style="color:var(--accent);">${pr}</strong></div>`).join("")}</div>
+        <div class="pay-line" data-demo-days="${cur[3]}"><span>UPI (line01)</span><span>${cur[2]} &gt;</span></div>
+        <div class="pay-line" data-demo-days="${cur[3]}"><span>UPI (line02)</span><span>${cur[2]} &gt;</span></div>
+        <div class="pay-line" data-demo-days="${cur[3]}"><span>Card</span><span>${cur[2]} &gt;</span></div>
       `;
       document.getElementById("modalBg").classList.add("open");
     }
@@ -408,13 +409,63 @@
     function tryCloseModal() {
       if (modalMode === "plans") {
         modalMode = "exit_offer";
-        document.getElementById("modalBox").innerHTML = `<h3 style="margin-bottom:8px;">Cancel order?</h3><p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Limited offer</p><div style="display:flex;gap:8px;"><button class="btn secondary" style="flex:1;" onclick="closeModal()">Leave</button><button class="btn" style="flex:1;" onclick="activateDemoPlan(30)">Payment</button></div>`;
+        document.getElementById("modalBox").innerHTML = `<h3 style="margin-bottom:8px;">Cancel order?</h3><p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Limited offer</p><div style="display:flex;gap:8px;"><button class="btn secondary" type="button" style="flex:1;" data-close-modal="1">Leave</button><button class="btn" type="button" style="flex:1;" data-demo-days="30">Payment</button></div>`;
       } else closeModal();
     }
 
     function activateDemoPlan(days) { localStorage.setItem("mh_sub_until", String(Date.now() + days*86400000)); closeModal(); renderView(); }
-    function toggleFav(title) { const favs = JSON.parse(localStorage.getItem("mh_favs")||"[]"); const next = favs.includes(title)?favs.filter(x=>x!==title):[...favs,title]; localStorage.setItem("mh_favs",JSON.stringify(next)); renderView(); }
+    function toggleFavById(id) {
+      const m = moviesById.get(id);
+      const title = m?.title || id;
+      if (!title) return;
+      const favs = JSON.parse(localStorage.getItem("mh_favs")||"[]");
+      const next = favs.includes(title)?favs.filter(x=>x!==title):[...favs,title];
+      localStorage.setItem("mh_favs",JSON.stringify(next));
+      renderView();
+    }
     function closeModal() { destroyHls(); modalMode = "movie"; document.getElementById("modalBg").classList.remove("open"); }
+
+    document.getElementById("skipBtn").addEventListener("click", dismissSplash);
+    document.getElementById("searchInput").addEventListener("input", renderView);
+    document.querySelectorAll(".sub-tab[data-sub]").forEach(b => b.addEventListener("click", () => setSubTab(b.dataset.sub)));
+    document.querySelectorAll(".nav-btn[data-nav]").forEach(b => b.addEventListener("click", () => setNav(b.dataset.nav)));
+    document.body.addEventListener("click", (e) => {
+      if (e.target.closest("[data-open-plans]")) return openPlansModal();
+      if (e.target.closest("[data-go-find]")) return setNav("find");
+      if (e.target.closest("[data-clear-lang]")) { selectedLang = ""; return renderView(); }
+      const langTile = e.target.closest("[data-lang]");
+      if (langTile) { const l = langTile.dataset.lang; selectedLang = selectedLang === l ? "" : l; return renderView(); }
+      const ft = e.target.closest("[data-find-type]");
+      if (ft) { findType = ft.dataset.findType; return renderView(); }
+      const fg = e.target.closest("[data-find-genre]");
+      if (fg) { findGenre = fg.dataset.findGenre; return renderView(); }
+      const fp = e.target.closest("[data-find-platform]");
+      if (fp) { findPlatform = fp.dataset.findPlatform; return renderView(); }
+      const tvl = e.target.closest("[data-tv-lang]");
+      if (tvl) { tvLang = tvl.dataset.tvLang; return renderView(); }
+      const tvc = e.target.closest("[data-tv-cat]");
+      if (tvc) { tvCat = tvc.dataset.tvCat; return renderView(); }
+      const tvi = e.target.closest("[data-tv-idx]");
+      if (tvi) { activeChannel = channelsFiltered[Number(tvi.dataset.tvIdx)] || null; if (activeChannel) renderPlayerInto("tvPlayer", activeChannel.streamUrl); return; }
+      const dlt = e.target.closest("[data-dl-tab]");
+      if (dlt) { dlTab = dlt.dataset.dlTab; return renderView(); }
+      const favBtn = e.target.closest("[data-fav-id]");
+      if (favBtn) { e.stopPropagation(); return toggleFavById(favBtn.dataset.favId); }
+      const movieCard = e.target.closest("[data-movie-id]");
+      if (movieCard) { const m = moviesById.get(movieCard.dataset.movieId); if (m) openMovie(m); return; }
+      if (e.target.closest("[data-close-modal]")) return closeModal();
+      if (e.target.closest("[data-try-close]")) return tryCloseModal();
+      const planCard = e.target.closest("[data-plan-id]");
+      if (planCard) { selectedPlan = planCard.dataset.planId; return openPlansModal(); }
+      const payBtn = e.target.closest("[data-demo-days]");
+      if (payBtn) return activateDemoPlan(Number(payBtn.dataset.demoDays));
+      const sBtn = e.target.closest("[data-season-idx]");
+      if (sBtn) return switchSeason(Number(sBtn.dataset.seasonIdx));
+      const epBtn = e.target.closest("[data-ep-idx]");
+      if (epBtn) { const ep = activeMovie?.seasons?.[activeSeasonIdx]?.episodes?.[Number(epBtn.dataset.epIdx)]; if (ep?.url) renderPlayerInto("modalPlayer", ep.url); return; }
+      if (e.target.closest("[data-play-trailer]") && activeMovie?.trailerUrl) return renderPlayerInto("modalPlayer", activeMovie.trailerUrl);
+      if (e.target === document.getElementById("modalBg")) return tryCloseModal();
+    });
 
     function syncNotice() {
       const n = Object.assign({}, noticeData);
@@ -425,14 +476,17 @@
     db.ref("announcements").on("value", s => { noticeData = Object.assign({}, noticeData, s.val()||{}); syncNotice(); });
     db.ref("notice").on("value", s => { noticeData = Object.assign({}, noticeData, s.val()||{}); syncNotice(); });
 
-    let bannerRaw = {}, heroRaw = {};
     function syncHero() { heroData = Object.assign({}, heroRaw, bannerRaw); renderView(); }
     db.ref("banners").on("value", s => { bannerRaw = s.val()||{}; syncHero(); });
     db.ref("hero").on("value", s => { heroRaw = s.val()||{}; syncHero(); });
 
     db.ref("channels").on("value", s => { channels = Object.values(s.val()||{}); if (navTab==="tv") renderView(); });
     db.ref("movies").orderByChild("status").equalTo("published").on("value", s => {
-      movies = Object.values(s.val()||{}).sort((a,b)=>(b?.updatedAt||0)-(a?.updatedAt||0));
+      const raw = s.val() || {};
+      moviesById.clear();
+      movies = Object.entries(raw)
+        .map(([id, m]) => { const item = Object.assign({ _id: id }, m || {}); moviesById.set(id, item); return item; })
+        .sort((a,b) => (b?.updatedAt||0) - (a?.updatedAt||0));
       renderView();
     }, err => { document.getElementById("appView").innerHTML = `<div class="empty-slot">Load error: ${U.escapeHtml(err.code||err.message)}</div>`; });
   </script>
