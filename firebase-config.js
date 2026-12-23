@@ -27,10 +27,16 @@ window.MHUtils = {
     }
   },
   isDirectVideoUrl(value) {
-    return /\.(mp4|webm|ogg)(\?.*)?$/i.test(String(value || "").trim());
+    return (
+      this.isSafeHttpUrl(value) &&
+      /\.(mp4|webm|ogg)(\?.*)?$/i.test(String(value || "").trim())
+    );
   },
   isHlsUrl(value) {
-    return /\.m3u8(\?.*)?$/i.test(String(value || "").trim());
+    return (
+      this.isSafeHttpUrl(value) &&
+      /\.m3u8(\?.*)?$/i.test(String(value || "").trim())
+    );
   },
   getYouTubeId(value) {
     const match = String(value || "").match(
