@@ -20,17 +20,17 @@ window.MHUtils = {
   },
   isSafeHttpUrl(value) {
     try {
-      const parsed = new URL(String(value || ""));
+      const parsed = new URL(String(value || "").trim());
       return parsed.protocol === "https:" || parsed.protocol === "http:";
     } catch {
       return false;
     }
   },
   isDirectVideoUrl(value) {
-    return /\.(mp4|webm|ogg)(\?.*)?$/i.test(String(value || ""));
+    return /\.(mp4|webm|ogg)(\?.*)?$/i.test(String(value || "").trim());
   },
   isHlsUrl(value) {
-    return /\.m3u8(\?.*)?$/i.test(String(value || ""));
+    return /\.m3u8(\?.*)?$/i.test(String(value || "").trim());
   },
   getYouTubeId(value) {
     const match = String(value || "").match(
@@ -41,6 +41,23 @@ window.MHUtils = {
   getVimeoId(value) {
     const match = String(value || "").match(/vimeo\.com\/(?:video\/)?(\d+)/);
     return match ? match[1] : "";
+  },
+  getEmbedUrl(value) {
+    if (!this.isSafeHttpUrl(value)) return "";
+    const yt = this.getYouTubeId(value);
+    if (yt) return `https://www.youtube-nocookie.com/embed/${yt}`;
+    const vm = this.getVimeoId(value);
+    if (vm) return `https://player.vimeo.com/video/${vm}`;
+    return "";
+  },
+  get72hWindow(item, isSubscribed = false) {
+    const ms72 = 72 * 60 * 60 * 1000;
+    const raw = item?.releaseDate || item?.releaseTimestamp || (item?.isLatest72h ? item?.createdAt : 0);
+    const ts = typeof raw === "number" ? raw : Date.parse(raw || "");
+    if (!ts || Number.isNaN(ts)) return { active: false, locked: false, hoursLeft: 0 };
+    const rem = (ts + ms72) - Date.now();
+    if (rem <= 0) return { active: false, locked: false, hoursLeft: 0 };
+    return { active: true, locked: !isSubscribed, hoursLeft: Math.ceil(rem / 3600000) };
   },
   isConfigured() {
     const cfg = window.MOVIESHUB_FIREBASE_CONFIG;
