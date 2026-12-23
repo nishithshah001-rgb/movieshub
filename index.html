@@ -315,7 +315,7 @@
         <div class="chip-row">${["All","Hindi","English"].map(l=>`<button class="chip ${tvLang===l?"active":""}" type="button" data-tv-lang="${l}">${l}</button>`).join("")}</div>
         <div class="tv-split">
           <aside class="tv-cats">${TV_CATS.map(c=>`<button class="tv-cat ${tvCat===c?"active":""}" type="button" data-tv-cat="${c}">${c}</button>`).join("")}</aside>
-          <section class="tv-list">${channelsFiltered.length ? channelsFiltered.map((c,i)=>`<div class="row-item" data-tv-idx="${i}"><span>${U.escapeHtml(c.name||"")}</span><span class="badge">LIVE</span></div>`).join("") : `<div class="empty-slot">Channels slot</div>`}</section>
+          <section class="tv-list">${channelsFiltered.length ? channelsFiltered.map((c,i)=>`<div class="row-item ${activeChannel?._id===c._id?"active":""}" data-tv-idx="${i}"><span>${U.escapeHtml(c.name||"")}</span><span class="badge">LIVE</span></div>`).join("") : `<div class="empty-slot">Channels slot</div>`}</section>
         </div>
       `;
     }
@@ -385,11 +385,28 @@
 
     function switchSeason(idx) {
       activeSeasonIdx = idx;
+
+      document.querySelectorAll("[data-season-idx]").forEach(btn => {
+        btn.classList.toggle(
+          "active",
+          Number(btn.dataset.seasonIdx) === idx
+        );
+      });
+
       const eps = activeMovie?.seasons?.[idx]?.episodes || [];
       const box = document.getElementById("episodeChips");
       if (!box) return;
-      box.innerHTML = eps.map((e,i)=>`<button class="chip ${i===0?"active":""}" type="button" data-ep-idx="${i}">${U.escapeHtml(e.title||`Ep ${i+1}`)}</button>`).join("");
-      if (eps[0]?.url) renderPlayerInto("modalPlayer", eps[0].url);
+
+      box.innerHTML = eps.map((e, i) => `
+        <button class="chip ${i === 0 ? "active" : ""}"
+          type="button" data-ep-idx="${i}">
+          ${U.escapeHtml(e.title || `Ep ${i + 1}`)}
+        </button>
+      `).join("");
+
+      if (eps[0]?.url) {
+        renderPlayerInto("modalPlayer", eps[0].url);
+      }
     }
 
     function openPlansModal() {
@@ -414,15 +431,28 @@
     }
 
     function activateDemoPlan(days) { localStorage.setItem("mh_sub_until", String(Date.now() + days*86400000)); closeModal(); renderView(); }
+
     function toggleFavById(id) {
       const m = moviesById.get(id);
       const title = m?.title || id;
       if (!title) return;
-      const favs = JSON.parse(localStorage.getItem("mh_favs")||"[]");
-      const next = favs.includes(title)?favs.filter(x=>x!==title):[...favs,title];
-      localStorage.setItem("mh_favs",JSON.stringify(next));
+
+      const favs = JSON.parse(localStorage.getItem("mh_favs") || "[]");
+      const next = favs.includes(title)
+        ? favs.filter(x => x !== title)
+        : [...favs, title];
+
+      localStorage.setItem("mh_favs", JSON.stringify(next));
+
+      if (activeMovie?._id === id &&
+          document.getElementById("modalBg").classList.contains("open")) {
+        const btn = document.querySelector("#modalBox [data-fav-id]");
+        if (btn) btn.textContent = next.includes(title) ? "✓ Saved" : "+ List";
+      }
+
       renderView();
     }
+
     function closeModal() { destroyHls(); modalMode = "movie"; document.getElementById("modalBg").classList.remove("open"); }
 
     document.getElementById("skipBtn").addEventListener("click", dismissSplash);
@@ -446,7 +476,12 @@
       const tvc = e.target.closest("[data-tv-cat]");
       if (tvc) { tvCat = tvc.dataset.tvCat; return renderView(); }
       const tvi = e.target.closest("[data-tv-idx]");
-      if (tvi) { activeChannel = channelsFiltered[Number(tvi.dataset.tvIdx)] || null; if (activeChannel) renderPlayerInto("tvPlayer", activeChannel.streamUrl); return; }
+      if (tvi) {
+        activeChannel = channelsFiltered[Number(tvi.dataset.tvIdx)] || null;
+        renderView();
+        if (activeChannel) renderPlayerInto("tvPlayer", activeChannel.streamUrl);
+        return;
+      }
       const dlt = e.target.closest("[data-dl-tab]");
       if (dlt) { dlTab = dlt.dataset.dlTab; return renderView(); }
       const favBtn = e.target.closest("[data-fav-id]");
@@ -462,7 +497,16 @@
       const sBtn = e.target.closest("[data-season-idx]");
       if (sBtn) return switchSeason(Number(sBtn.dataset.seasonIdx));
       const epBtn = e.target.closest("[data-ep-idx]");
-      if (epBtn) { const ep = activeMovie?.seasons?.[activeSeasonIdx]?.episodes?.[Number(epBtn.dataset.epIdx)]; if (ep?.url) renderPlayerInto("modalPlayer", ep.url); return; }
+      if (epBtn) {
+        const idx = Number(epBtn.dataset.epIdx);
+        const ep = activeMovie?.seasons?.[activeSeasonIdx]?.episodes?.[idx];
+        if (ep?.url) {
+          epBtn.parentElement.querySelectorAll(".chip").forEach(b => b.classList.remove("active"));
+          epBtn.classList.add("active");
+          renderPlayerInto("modalPlayer", ep.url);
+        }
+        return;
+      }
       if (e.target.closest("[data-play-trailer]") && activeMovie?.trailerUrl) return renderPlayerInto("modalPlayer", activeMovie.trailerUrl);
       if (e.target === document.getElementById("modalBg")) return tryCloseModal();
     });
@@ -480,7 +524,17 @@
     db.ref("banners").on("value", s => { bannerRaw = s.val()||{}; syncHero(); });
     db.ref("hero").on("value", s => { heroRaw = s.val()||{}; syncHero(); });
 
-    db.ref("channels").on("value", s => { channels = Object.values(s.val()||{}); if (navTab==="tv") renderView(); });
+    db.ref("channels").on("value", s => {
+      channels = Object.entries(s.val() || {}).map(([id, c]) => ({
+        _id: id,
+        ...(c || {})
+      }));
+      if (activeChannel) {
+        activeChannel = channels.find(c => c._id === activeChannel._id) || null;
+      }
+      if (navTab === "tv") renderView();
+    });
+
     db.ref("movies").orderByChild("status").equalTo("published").on("value", s => {
       const raw = s.val() || {};
       moviesById.clear();
