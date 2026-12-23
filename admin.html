@@ -278,13 +278,22 @@
     async function saveMovie() {
       const title = document.getElementById("mTitle").value.trim();
       if (!title) return setStatus("Title zaroori hai.", true);
-      let seasons = null;
-      const rawSeasons = document.getElementById("mSeasonsJson").value.trim();
-      if (rawSeasons) {
-        try { seasons = JSON.parse(rawSeasons); }
-        catch { return setStatus("Seasons JSON valid nahi hai.", true); }
-      }
+
       const id = document.getElementById("movieId").value.trim();
+      const rawSeasons = document.getElementById("mSeasonsJson").value.trim();
+
+      let seasons = id ? (moviesCache[id]?.seasons ?? null) : null;
+      if (rawSeasons) {
+        try {
+          seasons = JSON.parse(rawSeasons);
+          if (!Array.isArray(seasons)) {
+            return setStatus("Seasons JSON array hona chahiye.", true);
+          }
+        } catch {
+          return setStatus("Seasons JSON valid nahi hai.", true);
+        }
+      }
+
       const payload = {
         title,
         status: document.getElementById("mStatus").value,
@@ -310,6 +319,19 @@
         featured: document.getElementById("mFeatured").checked,
         updatedAt: Date.now()
       };
+
+      const urlFields = [
+        ["Poster", payload.poster],
+        ["Backdrop", payload.backdrop],
+        ["Video", payload.videoUrl],
+        ["Trailer", payload.trailerUrl]
+      ];
+      for (const [name, url] of urlFields) {
+        if (url && !U?.isSafeHttpUrl?.(url)) {
+          return setStatus(name + " URL valid nahi hai. HTTP/HTTPS URL dalo.", true);
+        }
+      }
+
       if (!id) payload.createdAt = Date.now();
       try {
         if (id) { await db.ref(`movies/${id}`).update(payload); setStatus(`Updated: ${title}`); }
@@ -319,8 +341,12 @@
 
     async function deleteMovie(id) {
       if (!confirm("Delete karna hai?")) return;
-      await db.ref(`movies/${id}`).remove();
-      setStatus("Deleted.");
+      try {
+        await db.ref(`movies/${id}`).remove();
+        setStatus("Movie deleted successfully.");
+      } catch (e) {
+        setStatus("Delete error: " + (e.code || e.message), true);
+      }
     }
 
     async function saveBanner() {
@@ -330,8 +356,15 @@
         heroSubtitle: document.getElementById("bSub").value.trim(),
         heroBackdrop: document.getElementById("bBackdrop").value.trim()
       };
-      await Promise.all([db.ref("banners").set(data), db.ref("hero").set(data)]);
-      setStatus("Banner synced (banners + hero).");
+      if (data.heroBackdrop && !U?.isSafeHttpUrl?.(data.heroBackdrop)) {
+        return setStatus("Hero backdrop URL valid nahi hai.", true);
+      }
+      try {
+        await Promise.all([db.ref("banners").set(data), db.ref("hero").set(data)]);
+        setStatus("Banner synced successfully.");
+      } catch (e) {
+        setStatus("Banner save error: " + (e.code || e.message), true);
+      }
     }
 
     async function saveAnnouncement() {
@@ -339,8 +372,12 @@
         active: document.getElementById("aActive").checked,
         message: document.getElementById("aMessage").value.trim()
       };
-      await Promise.all([db.ref("announcements").set(data), db.ref("notice").set(data)]);
-      setStatus("Announcement synced (announcements + notice).");
+      try {
+        await Promise.all([db.ref("announcements").set(data), db.ref("notice").set(data)]);
+        setStatus("Announcement synced successfully.");
+      } catch (e) {
+        setStatus("Announcement error: " + (e.code || e.message), true);
+      }
     }
 
     function renderChannelsList() {
@@ -356,14 +393,21 @@
       const name = document.getElementById("cName").value.trim();
       const streamUrl = document.getElementById("cStream").value.trim();
       if (!name || !streamUrl) return setStatus("Channel name aur stream URL zaroori hai.", true);
+      if (!U?.isSafeHttpUrl?.(streamUrl)) {
+        return setStatus("Valid HTTP/HTTPS stream URL dalo.", true);
+      }
       const id = document.getElementById("channelId").value.trim();
       const payload = { name, category: document.getElementById("cCat").value.trim() || "All", language: document.getElementById("cLang").value.trim() || "Hindi", streamUrl };
-      if (id) await db.ref(`channels/${id}`).update(payload);
-      else await db.ref("channels").push(payload);
-      document.getElementById("channelId").value = "";
-      document.getElementById("cName").value = "";
-      document.getElementById("cStream").value = "";
-      setStatus("Channel saved.");
+      try {
+        if (id) await db.ref(`channels/${id}`).update(payload);
+        else await db.ref("channels").push(payload);
+        document.getElementById("channelId").value = "";
+        document.getElementById("cName").value = "";
+        document.getElementById("cStream").value = "";
+        setStatus("Channel saved.");
+      } catch (e) {
+        setStatus("Channel save error: " + (e.code || e.message), true);
+      }
     }
 
     document.getElementById("loginBtn").addEventListener("click", login);
@@ -387,8 +431,12 @@
     document.getElementById("channelsList").addEventListener("click", async (e) => {
       const btn = e.target.closest("button[data-tv-del]");
       if (!btn) return;
-      await db.ref(`channels/${btn.dataset.tvDel}`).remove();
-      setStatus("Channel deleted.");
+      try {
+        await db.ref(`channels/${btn.dataset.tvDel}`).remove();
+        setStatus("Channel deleted.");
+      } catch (e) {
+        setStatus("Channel delete error: " + (e.code || e.message), true);
+      }
     });
   </script>
 </body>
